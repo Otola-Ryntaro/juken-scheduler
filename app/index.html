@@ -1,0 +1,23 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>受験パターンシミュレーター 女子校版</title>
+<style>body{font-family:system-ui,sans-serif;margin:16px;line-height:1.5}table{border-collapse:collapse;width:100%}td,th{border:1px solid #ccc;padding:6px;font-size:14px}.safe{background:#d9f2d9}.ok{background:#fff3b0}.challenge{background:#ffd8a8}.hard{background:#ffc9c9} .card{border:1px solid #ddd;border-radius:8px;padding:10px;margin:6px 0}@media print{button,input,select{display:none}}</style></head>
+<body>
+<h1>中学受験パターンシミュレーター（女子校版・首都圏）</h1>
+<p>自分の偏差値（四谷大塚基準）: <input id="my" type="number" value="60" style="width:80px"> <button onclick="render()">色分け更新</button> <button onclick="window.print()">PDF出力（印刷）</button></p>
+<p>合格率目安: Aライン80%を基準にした近似です。差 +3以上=安全85%+ / 0〜+2=適正65-84% / -1〜-2=チャレンジ40-64% / -3以下=高チャレンジ&lt;40%</p>
+<h2>偏差値一覧から選ぶ</h2><div id="list"></div>
+<h2>スケジュール帳（パターンA）</h2><div id="cal"></div>
+<h2>分岐シミュレーション</h2><p>各受験の結果を選ぶと「次にやること」が変わります。</p><div id="branch"></div>
+<script>
+let DATA=null, pattern={}, results={};
+fetch('../data/schools.json').then(r=>r.json()).then(d=>{DATA=d;render()}).catch(()=>{document.getElementById('list').textContent='schools.jsonを同じ階層に置いてローカルサーバで開いてください (例: python3 -m http.server)'});
+function prob(diff){ if(diff>=3)return 88; if(diff>=0)return 65+diff*6; if(diff>=-2)return 52+diff*6; return Math.max(15,40+(diff+3)*5)}
+function cls(diff){return diff>=3?'safe':diff>=0?'ok':diff>=-2?'challenge':'hard'}
+function render(){ if(!DATA)return; const my=+document.getElementById('my').value;
+ let h='<table><tr><th>学校</th><th>県</th><th>四谷80</th><th>試験日</th><th>科目</th><th>英検</th><th>帰国</th><th>差 / 目安</th><th>追加</th></tr>';
+ DATA.schools.forEach(s=>s.exams.forEach(e=>{const d=my-s.hensachi.yotsuya80; h+=`<tr class="${cls(d)}"><td>${s.name} ${e.label}</td><td>${s.prefecture}</td><td>${s.hensachi.yotsuya80}</td><td>${e.date} ${e.slot}</td><td>${e.subjects}</td><td>${e.eiken||'-'}</td><td>${e.returnee?'あり':'-'}</td><td>${d>=0?'+':''}${d} / ${prob(d)}%</td><td><button onclick="add('${s.name} ${e.label}','${e.date} ${e.slot}')">パターンへ</button></td></tr>`}));
+ document.getElementById('list').innerHTML=h+'</table>'; renderCal(); renderBranch();}
+function add(name,when){ pattern[when]=name; renderCal()}
+function renderCal(){ let h=''; Object.keys(pattern).sort().forEach(k=>{h+=`<div class="card"><b>${k}</b> : ${pattern[k]}　結果 <select onchange="results['${k}']=this.value;renderBranch()"><option value="">未定</option><option>合格</option><option>不合格</option></select></div>`}); document.getElementById('cal').innerHTML=h||'まだ未設定です。一覧から追加してください。'}
+function renderBranch(){ let msgs=[]; Object.entries(results).forEach(([k,v])=>{ if(v==='合格')msgs.push(`${k} 合格 → 以後の安全枠は見直し可。チャレンジ枠を残し、手続締切を確認`); if(v==='不合格')msgs.push(`${k} 不合格 → 次のバッファー／下振れ枠の出願締切（前日締切が多い）を確認し即出願`)}); document.getElementById('branch').innerHTML=msgs.length?msgs.map(m=>`<div class="card">${m}</div>`).join(''):'結果を入れると次の行動がここに出ます。'}
+</script></body></html>

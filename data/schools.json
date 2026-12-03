@@ -1,0 +1,1724 @@
+{
+  "meta": {
+    "year": 2027,
+    "basis": "四谷大塚80%偏差値 第3回/第5回合不合",
+    "updated": "2026-12-04",
+    "disclaimer": "未公表分はprovisional。必ず各校要項で最終確認"
+  },
+  "schools": [
+    {
+      "school_id": "s01",
+      "name": "桜蔭",
+      "prefecture": "東京",
+      "type": "女子校",
+      "hensachi": {
+        "yotsuya80": 70,
+        "sapix80": 62,
+        "shutoken_note": "首都圏模試は母集団が異なり四谷より+8〜10程度に出る傾向。個別値はSOURCES参照"
+      },
+      "courses": [
+        "一般"
+      ],
+      "eiken_summary": null,
+      "returnee_summary": false,
+      "note": "235名・面接あり",
+      "exams": [
+        {
+          "exam_id": "01-1",
+          "label": "一般",
+          "date": "2027-02-01",
+          "slot": "AM",
+          "subjects": "4科",
+          "fee_jpy": 25000,
+          "application_deadline": "2027-01-16",
+          "result_date": "2027-02-02",
+          "enrollment_deadline": "2027-02-03",
+          "provisional": false,
+          "eiken": null,
+          "returnee": false
+        }
+      ]
+    },
+    {
+      "school_id": "s02",
+      "name": "女子学院",
+      "prefecture": "東京",
+      "type": "女子校",
+      "hensachi": {
+        "yotsuya80": 67,
+        "sapix80": 60,
+        "shutoken_note": "首都圏模試は母集団が異なり四谷より+8〜10程度に出る傾向。個別値はSOURCES参照"
+      },
+      "courses": [
+        "一般"
+      ],
+      "eiken_summary": null,
+      "returnee_summary": false,
+      "note": "1回のみ",
+      "exams": [
+        {
+          "exam_id": "02-1",
+          "label": "一般",
+          "date": "2027-02-01",
+          "slot": "AM",
+          "subjects": "4科",
+          "fee_jpy": 27000,
+          "application_deadline": "2027-01-25",
+          "result_date": "2027-02-02",
+          "enrollment_deadline": "2027-02-03",
+          "provisional": false,
+          "eiken": null,
+          "returnee": false
+        }
+      ]
+    },
+    {
+      "school_id": "s03",
+      "name": "雙葉",
+      "prefecture": "東京",
+      "type": "女子校",
+      "hensachi": {
+        "yotsuya80": 66,
+        "sapix80": 58,
+        "shutoken_note": "首都圏模試は母集団が異なり四谷より+8〜10程度に出る傾向。個別値はSOURCES参照"
+      },
+      "courses": [
+        "一般"
+      ],
+      "eiken_summary": null,
+      "returnee_summary": false,
+      "note": "1回のみ",
+      "exams": [
+        {
+          "exam_id": "03-1",
+          "label": "一般",
+          "date": "2027-02-01",
+          "slot": "AM",
+          "subjects": "4科",
+          "fee_jpy": 25000,
+          "application_deadline": null,
+          "result_date": "2027-02-02",
+          "enrollment_deadline": null,
+          "provisional": true,
+          "eiken": null,
+          "returnee": false
+        }
+      ]
+    },
+    {
+      "school_id": "s04",
+      "name": "豊島岡女子学園",
+      "prefecture": "東京",
+      "type": "女子校",
+      "hensachi": {
+        "yotsuya80": 68,
+        "sapix80": 61,
+        "shutoken_note": "首都圏模試は母集団が異なり四谷より+8〜10程度に出る傾向。個別値はSOURCES参照"
+      },
+      "courses": [
+        "一般"
+      ],
+      "eiken_summary": null,
+      "returnee_summary": "一般枠内+5点（4科）",
+      "note": "帰国は一般枠内優遇",
+      "exams": [
+        {
+          "exam_id": "04-1",
+          "label": "第1回",
+          "date": "2027-02-02",
+          "slot": "AM",
+          "subjects": "4科",
+          "fee_jpy": 25000,
+          "application_deadline": null,
+          "result_date": "2027-02-02",
+          "enrollment_deadline": null,
+          "provisional": true,
+          "eiken": null,
+          "returnee": "一般枠内+5点（4科）"
+        },
+        {
+          "exam_id": "04-2",
+          "label": "第2回",
+          "date": "2027-02-03",
+          "slot": "AM",
+          "subjects": "4科",
+          "fee_jpy": 25000,
+          "application_deadline": null,
+          "result_date": "2027-02-03",
+          "enrollment_deadline": null,
+          "provisional": true,
+          "eiken": null,
+          "returnee": "一般枠内+5点（4科）"
+        },
+        {
+          "exam_id": "04-3",
+          "label": "第3回",
+          "date": "2027-02-04",
+          "slot": "AM",
+          "subjects": "4科",
+          "fee_jpy": 25000,
+          "application_deadline": null,
+          "result_date": "2027-02-04",
+          "enrollment_deadline": null,
+          "provisional": true,
+          "eiken": null,
+          "returnee": "一般枠内+5点（4科）"
+        }
+      ]
+    },
+    {
+      "school_id": "s05",
+      "name": "吉祥女子",
+      "prefecture": "東京",
+      "type": "女子校",
+      "hensachi": {
+        "yotsuya80": 64,
+        "sapix80": 56,
+        "shutoken_note": "首都圏模試は母集団が異なり四谷より+8〜10程度に出る傾向。個別値はSOURCES参照"
+      },
+      "courses": [
+        "一般"
+      ],
+      "eiken_summary": null,
+      "returnee_summary": false,
+      "note": "",
+      "exams": [
+        {
+          "exam_id": "05-1",
+          "label": "第1回",
+          "date": "2027-02-01",
+          "slot": "AM",
+          "subjects": "4科",
+          "fee_jpy": 25000,
+          "application_deadline": null,
+          "result_date": "2027-02-01",
+          "enrollment_deadline": null,
+          "provisional": true,
+          "eiken": null,
+          "returnee": false
+        },
+        {
+          "exam_id": "05-2",
+          "label": "第2回",
+          "date": "2027-02-02",
+          "slot": "AM",
+          "subjects": "4科",
+          "fee_jpy": 25000,
+          "application_deadline": null,
+          "result_date": "2027-02-02",
+          "enrollment_deadline": null,
+          "provisional": true,
+          "eiken": null,
+          "returnee": false
+        }
+      ]
+    },
+    {
+      "school_id": "s06",
+      "name": "鷗友学園女子",
+      "prefecture": "東京",
+      "type": "女子校",
+      "hensachi": {
+        "yotsuya80": 62,
+        "sapix80": 54,
+        "shutoken_note": "首都圏模試は母集団が異なり四谷より+8〜10程度に出る傾向。個別値はSOURCES参照"
+      },
+      "courses": [
+        "一般"
+      ],
+      "eiken_summary": null,
+      "returnee_summary": false,
+      "note": "第2回 四谷65（回により上昇）",
+      "exams": [
+        {
+          "exam_id": "06-1",
+          "label": "第1回",
+          "date": "2027-02-01",
+          "slot": "AM",
+          "subjects": "4科",
+          "fee_jpy": 25000,
+          "application_deadline": null,
+          "result_date": "2027-02-02",
+          "enrollment_deadline": null,
+          "provisional": true,
+          "eiken": null,
+          "returnee": false
+        },
+        {
+          "exam_id": "06-2",
+          "label": "第2回",
+          "date": "2027-02-03",
+          "slot": "AM",
+          "subjects": "4科",
+          "fee_jpy": 25000,
+          "application_deadline": null,
+          "result_date": "2027-02-04",
+          "enrollment_deadline": null,
+          "provisional": true,
+          "eiken": null,
+          "returnee": false
+        }
+      ]
+    },
+    {
+      "school_id": "s07",
+      "name": "洗足学園",
+      "prefecture": "神奈川",
+      "type": "女子校",
+      "hensachi": {
+        "yotsuya80": 66,
+        "sapix80": 58,
+        "shutoken_note": "首都圏模試は母集団が異なり四谷より+8〜10程度に出る傾向。個別値はSOURCES参照"
+      },
+      "courses": [
+        "一般",
+        "帰国生"
+      ],
+      "eiken_summary": null,
+      "returnee_summary": true,
+      "note": "",
+      "exams": [
+        {
+          "exam_id": "07-1",
+          "label": "第1回",
+          "date": "2027-02-01",
+          "slot": "AM",
+          "subjects": "4科",
+          "fee_jpy": 25000,
+          "application_deadline": null,
+          "result_date": "2027-02-01",
+          "enrollment_deadline": null,
+          "provisional": true,
+          "eiken": null,
+          "returnee": true
+        },
+        {
+          "exam_id": "07-2",
+          "label": "第2回",
+          "date": "2027-02-02",
+          "slot": "AM",
+          "subjects": "4科",
+          "fee_jpy": 25000,
+          "application_deadline": null,
+          "result_date": "2027-02-02",
+          "enrollment_deadline": null,
+          "provisional": true,
+          "eiken": null,
+          "returnee": true
+        },
+        {
+          "exam_id": "07-3",
+          "label": "第3回",
+          "date": "2027-02-05",
+          "slot": "AM",
+          "subjects": "4科",
+          "fee_jpy": 25000,
+          "application_deadline": null,
+          "result_date": "2027-02-05",
+          "enrollment_deadline": null,
+          "provisional": true,
+          "eiken": null,
+          "returnee": true
+        },
+        {
+          "exam_id": "07-4",
+          "label": "帰国生",
+          "date": "2027-01-10",
+          "slot": "AM",
+          "subjects": "英 or 国算英",
+          "fee_jpy": 25000,
+          "application_deadline": null,
+          "result_date": "2027-01-11",
+          "enrollment_deadline": null,
+          "provisional": true,
+          "eiken": null,
+          "returnee": true
+        }
+      ]
+    },
+    {
+      "school_id": "s08",
+      "name": "フェリス女学院",
+      "prefecture": "神奈川",
+      "type": "女子校",
+      "hensachi": {
+        "yotsuya80": 63,
+        "sapix80": 52,
+        "shutoken_note": "首都圏模試は母集団が異なり四谷より+8〜10程度に出る傾向。個別値はSOURCES参照"
+      },
+      "courses": [
+        "一般"
+      ],
+      "eiken_summary": null,
+      "returnee_summary": false,
+      "note": "180名・面接なし・発表同日22:30",
+      "exams": [
+        {
+          "exam_id": "08-1",
+          "label": "一般",
+          "date": "2027-02-01",
+          "slot": "AM",
+          "subjects": "4科",
+          "fee_jpy": 25000,
+          "application_deadline": "2027-01-25",
+          "result_date": "2027-02-01",
+          "enrollment_deadline": "2027-02-03",
+          "provisional": false,
+          "eiken": null,
+          "returnee": false
+        }
+      ]
+    },
+    {
+      "school_id": "s09",
+      "name": "白百合学園",
+      "prefecture": "東京",
+      "type": "女子校",
+      "hensachi": {
+        "yotsuya80": 62,
+        "sapix80": 54,
+        "shutoken_note": "首都圏模試は母集団が異なり四谷より+8〜10程度に出る傾向。個別値はSOURCES参照"
+      },
+      "courses": [
+        "一般"
+      ],
+      "eiken_summary": null,
+      "returnee_summary": false,
+      "note": "例年2/2",
+      "exams": [
+        {
+          "exam_id": "09-1",
+          "label": "一般",
+          "date": "2027-02-02",
+          "slot": "AM",
+          "subjects": "4科",
+          "fee_jpy": 25000,
+          "application_deadline": null,
+          "result_date": "2027-02-03",
+          "enrollment_deadline": null,
+          "provisional": true,
+          "eiken": null,
+          "returnee": false
+        }
+      ]
+    },
+    {
+      "school_id": "s10",
+      "name": "立教女学院",
+      "prefecture": "東京",
+      "type": "女子校",
+      "hensachi": {
+        "yotsuya80": 60,
+        "sapix80": 52,
+        "shutoken_note": "首都圏模試は母集団が異なり四谷より+8〜10程度に出る傾向。個別値はSOURCES参照"
+      },
+      "courses": [
+        "一般"
+      ],
+      "eiken_summary": null,
+      "returnee_summary": false,
+      "note": "",
+      "exams": [
+        {
+          "exam_id": "10-1",
+          "label": "一般",
+          "date": "2027-02-01",
+          "slot": "AM",
+          "subjects": "4科",
+          "fee_jpy": 25000,
+          "application_deadline": null,
+          "result_date": "2027-02-02",
+          "enrollment_deadline": null,
+          "provisional": true,
+          "eiken": null,
+          "returnee": false
+        }
+      ]
+    },
+    {
+      "school_id": "s11",
+      "name": "東洋英和女学院",
+      "prefecture": "東京",
+      "type": "女子校",
+      "hensachi": {
+        "yotsuya80": 60,
+        "sapix80": 52,
+        "shutoken_note": "首都圏模試は母集団が異なり四谷より+8〜10程度に出る傾向。個別値はSOURCES参照"
+      },
+      "courses": [
+        "一般",
+        "帰国生"
+      ],
+      "eiken_summary": null,
+      "returnee_summary": true,
+      "note": "",
+      "exams": [
+        {
+          "exam_id": "11-1",
+          "label": "A日程",
+          "date": "2027-02-01",
+          "slot": "AM",
+          "subjects": "4科",
+          "fee_jpy": 25000,
+          "application_deadline": null,
+          "result_date": "2027-02-02",
+          "enrollment_deadline": null,
+          "provisional": true,
+          "eiken": null,
+          "returnee": true
+        },
+        {
+          "exam_id": "11-2",
+          "label": "B日程",
+          "date": "2027-02-03",
+          "slot": "AM",
+          "subjects": "4科",
+          "fee_jpy": 25000,
+          "application_deadline": null,
+          "result_date": "2027-02-04",
+          "enrollment_deadline": null,
+          "provisional": true,
+          "eiken": null,
+          "returnee": true
+        },
+        {
+          "exam_id": "11-3",
+          "label": "帰国生",
+          "date": "2027-02-02",
+          "slot": "AM",
+          "subjects": "2科（国算）",
+          "fee_jpy": 25000,
+          "application_deadline": null,
+          "result_date": "2027-02-03",
+          "enrollment_deadline": null,
+          "provisional": true,
+          "eiken": null,
+          "returnee": true
+        }
+      ]
+    },
+    {
+      "school_id": "s12",
+      "name": "大妻",
+      "prefecture": "東京",
+      "type": "女子校",
+      "hensachi": {
+        "yotsuya80": 56,
+        "sapix80": 48,
+        "shutoken_note": "首都圏模試は母集団が異なり四谷より+8〜10程度に出る傾向。個別値はSOURCES参照"
+      },
+      "courses": [
+        "一般"
+      ],
+      "eiken_summary": "あり（回による）",
+      "returnee_summary": false,
+      "note": "",
+      "exams": [
+        {
+          "exam_id": "12-1",
+          "label": "第1回",
+          "date": "2027-02-01",
+          "slot": "AM",
+          "subjects": "4科/2科",
+          "fee_jpy": 25000,
+          "application_deadline": null,
+          "result_date": "2027-02-01",
+          "enrollment_deadline": null,
+          "provisional": true,
+          "eiken": "あり（回による）",
+          "returnee": false
+        },
+        {
+          "exam_id": "12-2",
+          "label": "第2回",
+          "date": "2027-02-02",
+          "slot": "AM",
+          "subjects": "4科/2科",
+          "fee_jpy": 25000,
+          "application_deadline": null,
+          "result_date": "2027-02-02",
+          "enrollment_deadline": null,
+          "provisional": true,
+          "eiken": "あり（回による）",
+          "returnee": false
+        },
+        {
+          "exam_id": "12-3",
+          "label": "第3回",
+          "date": "2027-02-03",
+          "slot": "PM",
+          "subjects": "2科",
+          "fee_jpy": 25000,
+          "application_deadline": null,
+          "result_date": "2027-02-03",
+          "enrollment_deadline": null,
+          "provisional": true,
+          "eiken": "あり（回による）",
+          "returnee": false
+        }
+      ]
+    },
+    {
+      "school_id": "s13",
+      "name": "共立女子",
+      "prefecture": "東京",
+      "type": "女子校",
+      "hensachi": {
+        "yotsuya80": 58,
+        "sapix80": 50,
+        "shutoken_note": "首都圏模試は母集団が異なり四谷より+8〜10程度に出る傾向。個別値はSOURCES参照"
+      },
+      "courses": [
+        "一般",
+        "英語4技能型",
+        "合科型"
+      ],
+      "eiken_summary": "2/3午後 英検で最大+10点",
+      "returnee_summary": true,
+      "note": "",
+      "exams": [
+        {
+          "exam_id": "13-1",
+          "label": "第1回",
+          "date": "2027-02-01",
+          "slot": "AM",
+          "subjects": "4科",
+          "fee_jpy": 25000,
+          "application_deadline": null,
+          "result_date": "2027-02-02",
+          "enrollment_deadline": null,
+          "provisional": true,
+          "eiken": "2/3午後 英検で最大+10点",
+          "returnee": true
+        },
+        {
+          "exam_id": "13-2",
+          "label": "第2回",
+          "date": "2027-02-02",
+          "slot": "AM",
+          "subjects": "4科",
+          "fee_jpy": 25000,
+          "application_deadline": null,
+          "result_date": "2027-02-03",
+          "enrollment_deadline": null,
+          "provisional": true,
+          "eiken": "2/3午後 英検で最大+10点",
+          "returnee": true
+        },
+        {
+          "exam_id": "13-3",
+          "label": "第3回 午後",
+          "date": "2027-02-03",
+          "slot": "PM",
+          "subjects": "2科+英語/合科",
+          "fee_jpy": 25000,
+          "application_deadline": null,
+          "result_date": "2027-02-04",
+          "enrollment_deadline": null,
+          "provisional": true,
+          "eiken": "2/3午後 英検で最大+10点",
+          "returnee": true
+        }
+      ]
+    },
+    {
+      "school_id": "s14",
+      "name": "山脇学園",
+      "prefecture": "東京",
+      "type": "女子校",
+      "hensachi": {
+        "yotsuya80": 58,
+        "sapix80": 50,
+        "shutoken_note": "首都圏模試は母集団が異なり四谷より+8〜10程度に出る傾向。個別値はSOURCES参照"
+      },
+      "courses": [
+        "一般",
+        "英語"
+      ],
+      "eiken_summary": "英語入試は英検3級相当以上が条件、級で優遇",
+      "returnee_summary": false,
+      "note": "",
+      "exams": [
+        {
+          "exam_id": "14-1",
+          "label": "A方式",
+          "date": "2027-02-01",
+          "slot": "AM",
+          "subjects": "4科/2科",
+          "fee_jpy": 25000,
+          "application_deadline": null,
+          "result_date": "2027-02-01",
+          "enrollment_deadline": null,
+          "provisional": true,
+          "eiken": "英語入試は英検3級相当以上が条件、級で優遇",
+          "returnee": false
+        },
+        {
+          "exam_id": "14-2",
+          "label": "午後 国語/算数",
+          "date": "2027-02-01",
+          "slot": "PM",
+          "subjects": "1科",
+          "fee_jpy": 25000,
+          "application_deadline": null,
+          "result_date": "2027-02-01",
+          "enrollment_deadline": null,
+          "provisional": true,
+          "eiken": "英語入試は英検3級相当以上が条件、級で優遇",
+          "returnee": false
+        },
+        {
+          "exam_id": "14-3",
+          "label": "英語特別",
+          "date": "2027-02-02",
+          "slot": "AM",
+          "subjects": "2科",
+          "fee_jpy": 25000,
+          "application_deadline": null,
+          "result_date": "2027-02-02",
+          "enrollment_deadline": null,
+          "provisional": true,
+          "eiken": "英語入試は英検3級相当以上が条件、級で優遇",
+          "returnee": false
+        }
+      ]
+    },
+    {
+      "school_id": "s15",
+      "name": "富士見",
+      "prefecture": "東京",
+      "type": "女子校",
+      "hensachi": {
+        "yotsuya80": 57,
+        "sapix80": 49,
+        "shutoken_note": "首都圏模試は母集団が異なり四谷より+8〜10程度に出る傾向。個別値はSOURCES参照"
+      },
+      "courses": [
+        "一般"
+      ],
+      "eiken_summary": null,
+      "returnee_summary": false,
+      "note": "",
+      "exams": [
+        {
+          "exam_id": "15-1",
+          "label": "第1回",
+          "date": "2027-02-01",
+          "slot": "AM",
+          "subjects": "4科/2科",
+          "fee_jpy": 25000,
+          "application_deadline": null,
+          "result_date": "2027-02-01",
+          "enrollment_deadline": null,
+          "provisional": true,
+          "eiken": null,
+          "returnee": false
+        },
+        {
+          "exam_id": "15-2",
+          "label": "第2回",
+          "date": "2027-02-02",
+          "slot": "AM",
+          "subjects": "4科/2科",
+          "fee_jpy": 25000,
+          "application_deadline": null,
+          "result_date": "2027-02-02",
+          "enrollment_deadline": null,
+          "provisional": true,
+          "eiken": null,
+          "returnee": false
+        }
+      ]
+    },
+    {
+      "school_id": "s16",
+      "name": "三輪田学園",
+      "prefecture": "東京",
+      "type": "女子校",
+      "hensachi": {
+        "yotsuya80": 55,
+        "sapix80": 47,
+        "shutoken_note": "首都圏模試は母集団が異なり四谷より+8〜10程度に出る傾向。個別値はSOURCES参照"
+      },
+      "courses": [
+        "一般"
+      ],
+      "eiken_summary": "英検で受験資格/優遇あり",
+      "returnee_summary": false,
+      "note": "",
+      "exams": [
+        {
+          "exam_id": "16-1",
+          "label": "第1回",
+          "date": "2027-02-01",
+          "slot": "AM",
+          "subjects": "4科/2科",
+          "fee_jpy": 25000,
+          "application_deadline": null,
+          "result_date": "2027-02-01",
+          "enrollment_deadline": null,
+          "provisional": true,
+          "eiken": "英検で受験資格/優遇あり",
+          "returnee": false
+        },
+        {
+          "exam_id": "16-2",
+          "label": "第2回",
+          "date": "2027-02-02",
+          "slot": "AM",
+          "subjects": "4科/2科",
+          "fee_jpy": 25000,
+          "application_deadline": null,
+          "result_date": "2027-02-02",
+          "enrollment_deadline": null,
+          "provisional": true,
+          "eiken": "英検で受験資格/優遇あり",
+          "returnee": false
+        }
+      ]
+    },
+    {
+      "school_id": "s17",
+      "name": "品川女子学院",
+      "prefecture": "東京",
+      "type": "女子校",
+      "hensachi": {
+        "yotsuya80": 55,
+        "sapix80": 47,
+        "shutoken_note": "首都圏模試は母集団が異なり四谷より+8〜10程度に出る傾向。個別値はSOURCES参照"
+      },
+      "courses": [
+        "一般",
+        "算数午後"
+      ],
+      "eiken_summary": null,
+      "returnee_summary": false,
+      "note": "",
+      "exams": [
+        {
+          "exam_id": "17-1",
+          "label": "第1回",
+          "date": "2027-02-01",
+          "slot": "AM",
+          "subjects": "4科/2科",
+          "fee_jpy": 25000,
+          "application_deadline": null,
+          "result_date": "2027-02-02",
+          "enrollment_deadline": null,
+          "provisional": true,
+          "eiken": null,
+          "returnee": false
+        },
+        {
+          "exam_id": "17-2",
+          "label": "第2回",
+          "date": "2027-02-02",
+          "slot": "PM",
+          "subjects": "2科/算数",
+          "fee_jpy": 25000,
+          "application_deadline": null,
+          "result_date": "2027-02-03",
+          "enrollment_deadline": null,
+          "provisional": true,
+          "eiken": null,
+          "returnee": false
+        }
+      ]
+    },
+    {
+      "school_id": "s18",
+      "name": "恵泉女学園",
+      "prefecture": "東京",
+      "type": "女子校",
+      "hensachi": {
+        "yotsuya80": 55,
+        "sapix80": 47,
+        "shutoken_note": "首都圏模試は母集団が異なり四谷より+8〜10程度に出る傾向。個別値はSOURCES参照"
+      },
+      "courses": [
+        "一般"
+      ],
+      "eiken_summary": null,
+      "returnee_summary": false,
+      "note": "",
+      "exams": [
+        {
+          "exam_id": "18-1",
+          "label": "第1回",
+          "date": "2027-02-01",
+          "slot": "AM",
+          "subjects": "4科/2科",
+          "fee_jpy": 25000,
+          "application_deadline": null,
+          "result_date": "2027-02-02",
+          "enrollment_deadline": null,
+          "provisional": true,
+          "eiken": null,
+          "returnee": false
+        },
+        {
+          "exam_id": "18-2",
+          "label": "第2回",
+          "date": "2027-02-03",
+          "slot": "AM",
+          "subjects": "4科/2科",
+          "fee_jpy": 25000,
+          "application_deadline": null,
+          "result_date": "2027-02-04",
+          "enrollment_deadline": null,
+          "provisional": true,
+          "eiken": null,
+          "returnee": false
+        }
+      ]
+    },
+    {
+      "school_id": "s19",
+      "name": "頌栄女子学院",
+      "prefecture": "東京",
+      "type": "女子校",
+      "hensachi": {
+        "yotsuya80": 60,
+        "sapix80": 52,
+        "shutoken_note": "首都圏模試は母集団が異なり四谷より+8〜10程度に出る傾向。個別値はSOURCES参照"
+      },
+      "courses": [
+        "一般",
+        "帰国生"
+      ],
+      "eiken_summary": "一般英語利用あり",
+      "returnee_summary": true,
+      "note": "",
+      "exams": [
+        {
+          "exam_id": "19-1",
+          "label": "第1回",
+          "date": "2027-02-01",
+          "slot": "AM",
+          "subjects": "4科",
+          "fee_jpy": 25000,
+          "application_deadline": null,
+          "result_date": "2027-02-02",
+          "enrollment_deadline": null,
+          "provisional": true,
+          "eiken": "一般英語利用あり",
+          "returnee": true
+        },
+        {
+          "exam_id": "19-2",
+          "label": "第2回",
+          "date": "2027-02-05",
+          "slot": "AM",
+          "subjects": "4科",
+          "fee_jpy": 25000,
+          "application_deadline": null,
+          "result_date": "2027-02-06",
+          "enrollment_deadline": null,
+          "provisional": true,
+          "eiken": "一般英語利用あり",
+          "returnee": true
+        },
+        {
+          "exam_id": "19-3",
+          "label": "帰国生",
+          "date": "2026-12-06",
+          "slot": "AM",
+          "subjects": "要確認",
+          "fee_jpy": 25000,
+          "application_deadline": null,
+          "result_date": null,
+          "enrollment_deadline": null,
+          "provisional": true,
+          "eiken": "一般英語利用あり",
+          "returnee": true
+        }
+      ]
+    },
+    {
+      "school_id": "s20",
+      "name": "光塩女子学院",
+      "prefecture": "東京",
+      "type": "女子校",
+      "hensachi": {
+        "yotsuya80": 54,
+        "sapix80": 46,
+        "shutoken_note": "首都圏模試は母集団が異なり四谷より+8〜10程度に出る傾向。個別値はSOURCES参照"
+      },
+      "courses": [
+        "一般"
+      ],
+      "eiken_summary": null,
+      "returnee_summary": false,
+      "note": "",
+      "exams": [
+        {
+          "exam_id": "20-1",
+          "label": "第1回",
+          "date": "2027-02-01",
+          "slot": "AM",
+          "subjects": "4科/2科",
+          "fee_jpy": 25000,
+          "application_deadline": null,
+          "result_date": "2027-02-01",
+          "enrollment_deadline": null,
+          "provisional": true,
+          "eiken": null,
+          "returnee": false
+        },
+        {
+          "exam_id": "20-2",
+          "label": "第2回",
+          "date": "2027-02-02",
+          "slot": "PM",
+          "subjects": "2科",
+          "fee_jpy": 25000,
+          "application_deadline": null,
+          "result_date": "2027-02-02",
+          "enrollment_deadline": null,
+          "provisional": true,
+          "eiken": null,
+          "returnee": false
+        }
+      ]
+    },
+    {
+      "school_id": "s21",
+      "name": "浦和明の星女子",
+      "prefecture": "埼玉",
+      "type": "女子校",
+      "hensachi": {
+        "yotsuya80": 63,
+        "sapix80": 55,
+        "shutoken_note": "首都圏模試は母集団が異なり四谷より+8〜10程度に出る傾向。個別値はSOURCES参照"
+      },
+      "courses": [
+        "一般"
+      ],
+      "eiken_summary": null,
+      "returnee_summary": false,
+      "note": "1月前受けの最重要校",
+      "exams": [
+        {
+          "exam_id": "21-1",
+          "label": "第1回",
+          "date": "2027-01-14",
+          "slot": "AM",
+          "subjects": "4科",
+          "fee_jpy": 25000,
+          "application_deadline": null,
+          "result_date": "2027-01-16",
+          "enrollment_deadline": null,
+          "provisional": true,
+          "eiken": null,
+          "returnee": false
+        },
+        {
+          "exam_id": "21-2",
+          "label": "第2回",
+          "date": "2027-02-04",
+          "slot": "AM",
+          "subjects": "4科",
+          "fee_jpy": 25000,
+          "application_deadline": null,
+          "result_date": "2027-02-05",
+          "enrollment_deadline": null,
+          "provisional": true,
+          "eiken": null,
+          "returnee": false
+        }
+      ]
+    },
+    {
+      "school_id": "s22",
+      "name": "淑徳与野",
+      "prefecture": "埼玉",
+      "type": "女子校",
+      "hensachi": {
+        "yotsuya80": 57,
+        "sapix80": 49,
+        "shutoken_note": "首都圏模試は母集団が異なり四谷より+8〜10程度に出る傾向。個別値はSOURCES参照"
+      },
+      "courses": [
+        "医進",
+        "特進"
+      ],
+      "eiken_summary": null,
+      "returnee_summary": false,
+      "note": "",
+      "exams": [
+        {
+          "exam_id": "22-1",
+          "label": "第1回",
+          "date": "2027-01-13",
+          "slot": "AM",
+          "subjects": "4科",
+          "fee_jpy": 25000,
+          "application_deadline": null,
+          "result_date": "2027-01-14",
+          "enrollment_deadline": null,
+          "provisional": true,
+          "eiken": null,
+          "returnee": false
+        },
+        {
+          "exam_id": "22-2",
+          "label": "第2回",
+          "date": "2027-01-19",
+          "slot": "AM",
+          "subjects": "4科",
+          "fee_jpy": 25000,
+          "application_deadline": null,
+          "result_date": "2027-01-20",
+          "enrollment_deadline": null,
+          "provisional": true,
+          "eiken": null,
+          "returnee": false
+        }
+      ]
+    },
+    {
+      "school_id": "s23",
+      "name": "大妻嵐山",
+      "prefecture": "埼玉",
+      "type": "女子校",
+      "hensachi": {
+        "yotsuya80": 48,
+        "sapix80": 40,
+        "shutoken_note": "首都圏模試は母集団が異なり四谷より+8〜10程度に出る傾向。個別値はSOURCES参照"
+      },
+      "courses": [
+        "一般"
+      ],
+      "eiken_summary": "あり",
+      "returnee_summary": false,
+      "note": "",
+      "exams": [
+        {
+          "exam_id": "23-1",
+          "label": "第1回",
+          "date": "2027-01-11",
+          "slot": "AM",
+          "subjects": "4科/2科",
+          "fee_jpy": 20000,
+          "application_deadline": null,
+          "result_date": "2027-01-12",
+          "enrollment_deadline": null,
+          "provisional": true,
+          "eiken": "あり",
+          "returnee": false
+        }
+      ]
+    },
+    {
+      "school_id": "s24",
+      "name": "横浜雙葉",
+      "prefecture": "神奈川",
+      "type": "女子校",
+      "hensachi": {
+        "yotsuya80": 54,
+        "sapix80": 46,
+        "shutoken_note": "首都圏模試は母集団が異なり四谷より+8〜10程度に出る傾向。個別値はSOURCES参照"
+      },
+      "courses": [
+        "一般"
+      ],
+      "eiken_summary": null,
+      "returnee_summary": false,
+      "note": "",
+      "exams": [
+        {
+          "exam_id": "24-1",
+          "label": "1期",
+          "date": "2027-02-01",
+          "slot": "AM",
+          "subjects": "4科",
+          "fee_jpy": 25000,
+          "application_deadline": null,
+          "result_date": "2027-02-02",
+          "enrollment_deadline": null,
+          "provisional": true,
+          "eiken": null,
+          "returnee": false
+        },
+        {
+          "exam_id": "24-2",
+          "label": "2期",
+          "date": "2027-02-02",
+          "slot": "AM",
+          "subjects": "4科",
+          "fee_jpy": 25000,
+          "application_deadline": null,
+          "result_date": "2027-02-03",
+          "enrollment_deadline": null,
+          "provisional": true,
+          "eiken": null,
+          "returnee": false
+        }
+      ]
+    },
+    {
+      "school_id": "s25",
+      "name": "横浜共立学園",
+      "prefecture": "神奈川",
+      "type": "女子校",
+      "hensachi": {
+        "yotsuya80": 54,
+        "sapix80": 47,
+        "shutoken_note": "首都圏模試は母集団が異なり四谷より+8〜10程度に出る傾向。個別値はSOURCES参照"
+      },
+      "courses": [
+        "一般"
+      ],
+      "eiken_summary": null,
+      "returnee_summary": false,
+      "note": "四谷 A50/B54",
+      "exams": [
+        {
+          "exam_id": "25-1",
+          "label": "A日程",
+          "date": "2027-02-01",
+          "slot": "AM",
+          "subjects": "4科",
+          "fee_jpy": 25000,
+          "application_deadline": null,
+          "result_date": "2027-02-02",
+          "enrollment_deadline": null,
+          "provisional": true,
+          "eiken": null,
+          "returnee": false
+        },
+        {
+          "exam_id": "25-2",
+          "label": "B日程",
+          "date": "2027-02-03",
+          "slot": "AM",
+          "subjects": "4科",
+          "fee_jpy": 25000,
+          "application_deadline": null,
+          "result_date": "2027-02-04",
+          "enrollment_deadline": null,
+          "provisional": true,
+          "eiken": null,
+          "returnee": false
+        }
+      ]
+    },
+    {
+      "school_id": "s26",
+      "name": "清泉女学院",
+      "prefecture": "神奈川",
+      "type": "女子校",
+      "hensachi": {
+        "yotsuya80": 52,
+        "sapix80": 44,
+        "shutoken_note": "首都圏模試は母集団が異なり四谷より+8〜10程度に出る傾向。個別値はSOURCES参照"
+      },
+      "courses": [
+        "一般",
+        "帰国生"
+      ],
+      "eiken_summary": null,
+      "returnee_summary": true,
+      "note": "",
+      "exams": [
+        {
+          "exam_id": "26-1",
+          "label": "第1回",
+          "date": "2027-02-01",
+          "slot": "AM",
+          "subjects": "4科/2科",
+          "fee_jpy": 25000,
+          "application_deadline": null,
+          "result_date": "2027-02-01",
+          "enrollment_deadline": null,
+          "provisional": true,
+          "eiken": null,
+          "returnee": true
+        },
+        {
+          "exam_id": "26-2",
+          "label": "第2回",
+          "date": "2027-02-02",
+          "slot": "AM",
+          "subjects": "4科/2科",
+          "fee_jpy": 25000,
+          "application_deadline": null,
+          "result_date": "2027-02-02",
+          "enrollment_deadline": null,
+          "provisional": true,
+          "eiken": null,
+          "returnee": true
+        },
+        {
+          "exam_id": "26-3",
+          "label": "帰国生",
+          "date": "2026-12-07",
+          "slot": "AM",
+          "subjects": "要確認",
+          "fee_jpy": 25000,
+          "application_deadline": null,
+          "result_date": null,
+          "enrollment_deadline": null,
+          "provisional": true,
+          "eiken": null,
+          "returnee": true
+        }
+      ]
+    },
+    {
+      "school_id": "s27",
+      "name": "カリタス女子",
+      "prefecture": "神奈川",
+      "type": "女子校",
+      "hensachi": {
+        "yotsuya80": 50,
+        "sapix80": 42,
+        "shutoken_note": "首都圏模試は母集団が異なり四谷より+8〜10程度に出る傾向。個別値はSOURCES参照"
+      },
+      "courses": [
+        "一般"
+      ],
+      "eiken_summary": null,
+      "returnee_summary": false,
+      "note": "",
+      "exams": [
+        {
+          "exam_id": "27-1",
+          "label": "第1回",
+          "date": "2027-02-01",
+          "slot": "AM",
+          "subjects": "4科/2科",
+          "fee_jpy": 25000,
+          "application_deadline": null,
+          "result_date": "2027-02-01",
+          "enrollment_deadline": null,
+          "provisional": true,
+          "eiken": null,
+          "returnee": false
+        },
+        {
+          "exam_id": "27-2",
+          "label": "第2回",
+          "date": "2027-02-02",
+          "slot": "AM",
+          "subjects": "4科/2科",
+          "fee_jpy": 25000,
+          "application_deadline": null,
+          "result_date": "2027-02-02",
+          "enrollment_deadline": null,
+          "provisional": true,
+          "eiken": null,
+          "returnee": false
+        },
+        {
+          "exam_id": "27-3",
+          "label": "第3回",
+          "date": "2027-02-03",
+          "slot": "AM",
+          "subjects": "4科/2科",
+          "fee_jpy": 25000,
+          "application_deadline": null,
+          "result_date": "2027-02-03",
+          "enrollment_deadline": null,
+          "provisional": true,
+          "eiken": null,
+          "returnee": false
+        }
+      ]
+    },
+    {
+      "school_id": "s28",
+      "name": "湘南白百合学園",
+      "prefecture": "神奈川",
+      "type": "女子校",
+      "hensachi": {
+        "yotsuya80": 56,
+        "sapix80": 48,
+        "shutoken_note": "首都圏模試は母集団が異なり四谷より+8〜10程度に出る傾向。個別値はSOURCES参照"
+      },
+      "courses": [
+        "一般"
+      ],
+      "eiken_summary": null,
+      "returnee_summary": false,
+      "note": "",
+      "exams": [
+        {
+          "exam_id": "28-1",
+          "label": "一般",
+          "date": "2027-02-02",
+          "slot": "AM",
+          "subjects": "4科",
+          "fee_jpy": 25000,
+          "application_deadline": null,
+          "result_date": "2027-02-03",
+          "enrollment_deadline": null,
+          "provisional": true,
+          "eiken": null,
+          "returnee": false
+        }
+      ]
+    },
+    {
+      "school_id": "s29",
+      "name": "聖心女子学院",
+      "prefecture": "東京",
+      "type": "女子校",
+      "hensachi": {
+        "yotsuya80": 58,
+        "sapix80": 50,
+        "shutoken_note": "首都圏模試は母集団が異なり四谷より+8〜10程度に出る傾向。個別値はSOURCES参照"
+      },
+      "courses": [
+        "一般",
+        "帰国生"
+      ],
+      "eiken_summary": null,
+      "returnee_summary": true,
+      "note": "",
+      "exams": [
+        {
+          "exam_id": "29-1",
+          "label": "一般",
+          "date": "2027-02-01",
+          "slot": "AM",
+          "subjects": "4科",
+          "fee_jpy": 25000,
+          "application_deadline": null,
+          "result_date": "2027-02-02",
+          "enrollment_deadline": null,
+          "provisional": true,
+          "eiken": null,
+          "returnee": true
+        },
+        {
+          "exam_id": "29-2",
+          "label": "帰国生",
+          "date": "2026-12-22",
+          "slot": "AM",
+          "subjects": "2科（国算）",
+          "fee_jpy": 25000,
+          "application_deadline": null,
+          "result_date": null,
+          "enrollment_deadline": null,
+          "provisional": true,
+          "eiken": null,
+          "returnee": true
+        }
+      ]
+    },
+    {
+      "school_id": "s30",
+      "name": "国府台女子学院",
+      "prefecture": "千葉",
+      "type": "女子校",
+      "hensachi": {
+        "yotsuya80": 52,
+        "sapix80": 44,
+        "shutoken_note": "首都圏模試は母集団が異なり四谷より+8〜10程度に出る傾向。個別値はSOURCES参照"
+      },
+      "courses": [
+        "一般"
+      ],
+      "eiken_summary": null,
+      "returnee_summary": false,
+      "note": "",
+      "exams": [
+        {
+          "exam_id": "30-1",
+          "label": "第1回",
+          "date": "2027-01-21",
+          "slot": "AM",
+          "subjects": "4科",
+          "fee_jpy": 20000,
+          "application_deadline": null,
+          "result_date": "2027-01-22",
+          "enrollment_deadline": null,
+          "provisional": true,
+          "eiken": null,
+          "returnee": false
+        },
+        {
+          "exam_id": "30-2",
+          "label": "第2回",
+          "date": "2027-02-02",
+          "slot": "AM",
+          "subjects": "4科",
+          "fee_jpy": 20000,
+          "application_deadline": null,
+          "result_date": "2027-02-03",
+          "enrollment_deadline": null,
+          "provisional": true,
+          "eiken": null,
+          "returnee": false
+        }
+      ]
+    },
+    {
+      "school_id": "s31",
+      "name": "渋谷教育学園幕張 [共学参考]",
+      "prefecture": "千葉",
+      "type": "共学（参考）",
+      "hensachi": {
+        "yotsuya80": 70,
+        "sapix80": 64,
+        "shutoken_note": "首都圏模試は母集団が異なり四谷より+8〜10程度に出る傾向。個別値はSOURCES参照"
+      },
+      "courses": [
+        "一般"
+      ],
+      "eiken_summary": null,
+      "returnee_summary": true,
+      "note": "",
+      "exams": [
+        {
+          "exam_id": "31-1",
+          "label": "1次",
+          "date": "2027-01-22",
+          "slot": "AM",
+          "subjects": "4科",
+          "fee_jpy": 25000,
+          "application_deadline": null,
+          "result_date": "2027-01-24",
+          "enrollment_deadline": null,
+          "provisional": true,
+          "eiken": null,
+          "returnee": true
+        },
+        {
+          "exam_id": "31-2",
+          "label": "2次",
+          "date": "2027-02-02",
+          "slot": "AM",
+          "subjects": "4科",
+          "fee_jpy": 25000,
+          "application_deadline": null,
+          "result_date": "2027-02-03",
+          "enrollment_deadline": null,
+          "provisional": true,
+          "eiken": null,
+          "returnee": true
+        }
+      ]
+    },
+    {
+      "school_id": "s32",
+      "name": "市川 [共学参考]",
+      "prefecture": "千葉",
+      "type": "共学（参考）",
+      "hensachi": {
+        "yotsuya80": 65,
+        "sapix80": 58,
+        "shutoken_note": "首都圏模試は母集団が異なり四谷より+8〜10程度に出る傾向。個別値はSOURCES参照"
+      },
+      "courses": [
+        "一般"
+      ],
+      "eiken_summary": null,
+      "returnee_summary": false,
+      "note": "",
+      "exams": [
+        {
+          "exam_id": "32-1",
+          "label": "第1回",
+          "date": "2027-01-20",
+          "slot": "AM",
+          "subjects": "4科",
+          "fee_jpy": 25000,
+          "application_deadline": null,
+          "result_date": "2027-01-21",
+          "enrollment_deadline": null,
+          "provisional": true,
+          "eiken": null,
+          "returnee": false
+        },
+        {
+          "exam_id": "32-2",
+          "label": "第2回",
+          "date": "2027-02-04",
+          "slot": "AM",
+          "subjects": "4科",
+          "fee_jpy": 25000,
+          "application_deadline": null,
+          "result_date": "2027-02-05",
+          "enrollment_deadline": null,
+          "provisional": true,
+          "eiken": null,
+          "returnee": false
+        }
+      ]
+    },
+    {
+      "school_id": "s33",
+      "name": "栄東 [共学参考]",
+      "prefecture": "埼玉",
+      "type": "共学（参考）",
+      "hensachi": {
+        "yotsuya80": 63,
+        "sapix80": 53,
+        "shutoken_note": "首都圏模試は母集団が異なり四谷より+8〜10程度に出る傾向。個別値はSOURCES参照"
+      },
+      "courses": [
+        "難関大",
+        "東大特待"
+      ],
+      "eiken_summary": null,
+      "returnee_summary": false,
+      "note": "",
+      "exams": [
+        {
+          "exam_id": "33-1",
+          "label": "A日程",
+          "date": "2027-01-10",
+          "slot": "AM",
+          "subjects": "4科",
+          "fee_jpy": 25000,
+          "application_deadline": null,
+          "result_date": "2027-01-12",
+          "enrollment_deadline": null,
+          "provisional": true,
+          "eiken": null,
+          "returnee": false
+        },
+        {
+          "exam_id": "33-2",
+          "label": "東大特待",
+          "date": "2027-01-12",
+          "slot": "AM",
+          "subjects": "4科/算数",
+          "fee_jpy": 25000,
+          "application_deadline": null,
+          "result_date": "2027-01-14",
+          "enrollment_deadline": null,
+          "provisional": true,
+          "eiken": null,
+          "returnee": false
+        },
+        {
+          "exam_id": "33-3",
+          "label": "B日程",
+          "date": "2027-01-18",
+          "slot": "AM",
+          "subjects": "4科",
+          "fee_jpy": 25000,
+          "application_deadline": null,
+          "result_date": "2027-01-20",
+          "enrollment_deadline": null,
+          "provisional": true,
+          "eiken": null,
+          "returnee": false
+        }
+      ]
+    },
+    {
+      "school_id": "s34",
+      "name": "昭和学院秀英 [共学参考]",
+      "prefecture": "千葉",
+      "type": "共学（参考）",
+      "hensachi": {
+        "yotsuya80": 60,
+        "sapix80": 51,
+        "shutoken_note": "首都圏模試は母集団が異なり四谷より+8〜10程度に出る傾向。個別値はSOURCES参照"
+      },
+      "courses": [
+        "一般"
+      ],
+      "eiken_summary": null,
+      "returnee_summary": false,
+      "note": "",
+      "exams": [
+        {
+          "exam_id": "34-1",
+          "label": "第1回",
+          "date": "2027-01-22",
+          "slot": "AM",
+          "subjects": "4科",
+          "fee_jpy": 25000,
+          "application_deadline": null,
+          "result_date": "2027-01-23",
+          "enrollment_deadline": null,
+          "provisional": true,
+          "eiken": null,
+          "returnee": false
+        },
+        {
+          "exam_id": "34-2",
+          "label": "午後特別",
+          "date": "2027-01-20",
+          "slot": "PM",
+          "subjects": "2科",
+          "fee_jpy": 25000,
+          "application_deadline": null,
+          "result_date": "2027-01-21",
+          "enrollment_deadline": null,
+          "provisional": true,
+          "eiken": null,
+          "returnee": false
+        }
+      ]
+    },
+    {
+      "school_id": "s35",
+      "name": "広尾学園 [共学参考]",
+      "prefecture": "東京",
+      "type": "共学（参考）",
+      "hensachi": {
+        "yotsuya80": 65,
+        "sapix80": 59,
+        "shutoken_note": "首都圏模試は母集団が異なり四谷より+8〜10程度に出る傾向。個別値はSOURCES参照"
+      },
+      "courses": [
+        "本科",
+        "医進サイエンス",
+        "インターナショナルSG/AG"
+      ],
+      "eiken_summary": "インターナショナルは資格要件あり",
+      "returnee_summary": true,
+      "note": "",
+      "exams": [
+        {
+          "exam_id": "35-1",
+          "label": "第1回",
+          "date": "2027-02-01",
+          "slot": "AM",
+          "subjects": "4科",
+          "fee_jpy": 30000,
+          "application_deadline": null,
+          "result_date": "2027-02-01",
+          "enrollment_deadline": null,
+          "provisional": true,
+          "eiken": "インターナショナルは資格要件あり",
+          "returnee": true
+        },
+        {
+          "exam_id": "35-2",
+          "label": "第2回",
+          "date": "2027-02-01",
+          "slot": "PM",
+          "subjects": "4科",
+          "fee_jpy": 30000,
+          "application_deadline": null,
+          "result_date": "2027-02-02",
+          "enrollment_deadline": null,
+          "provisional": true,
+          "eiken": "インターナショナルは資格要件あり",
+          "returnee": true
+        },
+        {
+          "exam_id": "35-3",
+          "label": "第3回",
+          "date": "2027-02-03",
+          "slot": "AM",
+          "subjects": "4科",
+          "fee_jpy": 30000,
+          "application_deadline": null,
+          "result_date": "2027-02-03",
+          "enrollment_deadline": null,
+          "provisional": true,
+          "eiken": "インターナショナルは資格要件あり",
+          "returnee": true
+        }
+      ]
+    }
+  ]
+}
