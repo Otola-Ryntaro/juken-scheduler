@@ -2,10 +2,11 @@
   "meta": {
     "year": 2027,
     "basis": "四谷大塚 第5回合不合判定テスト 80%偏差値（入試回単位）",
-    "updated": "2026-12-04-v2",
+    "updated": "2026-12-04-v3",
     "disclaimer": "四谷大塚一覧は全2421件・最低30。女子校（東京・神奈川・千葉・埼玉）で偏差値50以下は287入試回。v2では30-50帯を重点追加し、既存校の値も四谷基準で修正。未確認の締切等はprovisional",
     "total_yotsuya_entries": 2421,
-    "girls_1to3ken_le50_entries": 287
+    "girls_1to3ken_le50_entries": 287,
+    "note_v3": "2/4-2/6以降の入試回を四谷大塚再調査から補充"
   },
   "schools": [
     {
@@ -760,6 +761,21 @@
           "eiken": null,
           "returnee": false,
           "hensachi_yotsuya80": 49
+        },
+        {
+          "exam_id": "s15-x3",
+          "label": "第3回",
+          "date": "2027-02-03",
+          "slot": "AM",
+          "subjects": "4科/2科",
+          "fee_jpy": 25000,
+          "application_deadline": null,
+          "result_date": null,
+          "enrollment_deadline": null,
+          "provisional": true,
+          "eiken": null,
+          "returnee": false,
+          "hensachi_yotsuya80": 49
         }
       ]
     },
@@ -809,6 +825,36 @@
           "eiken": "英検で受験資格/優遇あり",
           "returnee": false,
           "hensachi_yotsuya80": 48
+        },
+        {
+          "exam_id": "s16-x3",
+          "label": "第3回 午前 4科",
+          "date": "2027-02-04",
+          "slot": "AM",
+          "subjects": "4科",
+          "fee_jpy": 25000,
+          "application_deadline": null,
+          "result_date": null,
+          "enrollment_deadline": null,
+          "provisional": true,
+          "eiken": null,
+          "returnee": false,
+          "hensachi_yotsuya80": 50
+        },
+        {
+          "exam_id": "s16-x4",
+          "label": "第2回 午前 4科",
+          "date": "2027-02-02",
+          "slot": "AM",
+          "subjects": "4科",
+          "fee_jpy": 25000,
+          "application_deadline": null,
+          "result_date": null,
+          "enrollment_deadline": null,
+          "provisional": true,
+          "eiken": null,
+          "returnee": false,
+          "hensachi_yotsuya80": 49
         }
       ]
     },
@@ -1022,6 +1068,21 @@
           "eiken": null,
           "returnee": false,
           "hensachi_yotsuya80": 42
+        },
+        {
+          "exam_id": "s20-x3",
+          "label": "4日",
+          "date": "2027-02-04",
+          "slot": "AM",
+          "subjects": "4科/2科",
+          "fee_jpy": 25000,
+          "application_deadline": null,
+          "result_date": null,
+          "enrollment_deadline": null,
+          "provisional": true,
+          "eiken": null,
+          "returnee": false,
+          "hensachi_yotsuya80": 42
         }
       ]
     },
@@ -1204,6 +1265,51 @@
           "eiken": null,
           "returnee": false,
           "hensachi_yotsuya80": 46
+        },
+        {
+          "exam_id": "s24-x3",
+          "label": "第4回",
+          "date": "2027-02-04",
+          "slot": "AM",
+          "subjects": "4科",
+          "fee_jpy": 25000,
+          "application_deadline": null,
+          "result_date": null,
+          "enrollment_deadline": null,
+          "provisional": true,
+          "eiken": null,
+          "returnee": false,
+          "hensachi_yotsuya80": 38
+        },
+        {
+          "exam_id": "s24-x4",
+          "label": "第5回",
+          "date": "2027-02-05",
+          "slot": "AM",
+          "subjects": "4科",
+          "fee_jpy": 25000,
+          "application_deadline": null,
+          "result_date": null,
+          "enrollment_deadline": null,
+          "provisional": true,
+          "eiken": null,
+          "returnee": false,
+          "hensachi_yotsuya80": 35
+        },
+        {
+          "exam_id": "s24-x5",
+          "label": "第3回",
+          "date": "2027-02-03",
+          "slot": "AM",
+          "subjects": "4科",
+          "fee_jpy": 25000,
+          "application_deadline": null,
+          "result_date": null,
+          "enrollment_deadline": null,
+          "provisional": true,
+          "eiken": null,
+          "returnee": false,
+          "hensachi_yotsuya80": 39
         }
       ]
     },
@@ -1317,6 +1423,51 @@
           "provisional": true,
           "eiken": null,
           "returnee": true,
+          "hensachi_yotsuya80": 44
+        },
+        {
+          "exam_id": "s26-x4",
+          "label": "4期",
+          "date": "2027-02-04",
+          "slot": "AM",
+          "subjects": "4科/2科",
+          "fee_jpy": 25000,
+          "application_deadline": null,
+          "result_date": null,
+          "enrollment_deadline": null,
+          "provisional": true,
+          "eiken": null,
+          "returnee": false,
+          "hensachi_yotsuya80": 50
+        },
+        {
+          "exam_id": "s26-x5",
+          "label": "2期",
+          "date": "2027-02-02",
+          "slot": "AM",
+          "subjects": "4科/2科",
+          "fee_jpy": 25000,
+          "application_deadline": null,
+          "result_date": null,
+          "enrollment_deadline": null,
+          "provisional": true,
+          "eiken": null,
+          "returnee": false,
+          "hensachi_yotsuya80": 44
+        },
+        {
+          "exam_id": "s26-x6",
+          "label": "3期",
+          "date": "2027-02-03",
+          "slot": "AM",
+          "subjects": "4科/2科",
+          "fee_jpy": 25000,
+          "application_deadline": null,
+          "result_date": null,
+          "enrollment_deadline": null,
+          "provisional": true,
+          "eiken": null,
+          "returnee": false,
           "hensachi_yotsuya80": 44
         }
       ]
@@ -1515,6 +1666,21 @@
           "eiken": null,
           "returnee": false,
           "hensachi_yotsuya80": 50
+        },
+        {
+          "exam_id": "s30-x3",
+          "label": "第2回",
+          "date": "2027-02-05",
+          "slot": "AM",
+          "subjects": "4科",
+          "fee_jpy": 25000,
+          "application_deadline": null,
+          "result_date": null,
+          "enrollment_deadline": null,
+          "provisional": true,
+          "eiken": null,
+          "returnee": false,
+          "hensachi_yotsuya80": 46
         }
       ]
     },
@@ -1842,6 +2008,21 @@
           "eiken": null,
           "returnee": false,
           "hensachi_yotsuya80": 43
+        },
+        {
+          "exam_id": "s36-x3",
+          "label": "特待 第4回 4科",
+          "date": "2027-02-05",
+          "slot": "AM",
+          "subjects": "4科",
+          "fee_jpy": 25000,
+          "application_deadline": null,
+          "result_date": null,
+          "enrollment_deadline": null,
+          "provisional": true,
+          "eiken": null,
+          "returnee": false,
+          "hensachi_yotsuya80": 50
         }
       ]
     },
@@ -1921,6 +2102,21 @@
           "eiken": null,
           "returnee": false,
           "hensachi_yotsuya80": 38
+        },
+        {
+          "exam_id": "s37-x5",
+          "label": "基礎学力型 第3回",
+          "date": "2027-02-06",
+          "slot": "AM",
+          "subjects": "基礎2科",
+          "fee_jpy": 25000,
+          "application_deadline": null,
+          "result_date": null,
+          "enrollment_deadline": null,
+          "provisional": true,
+          "eiken": null,
+          "returnee": false,
+          "hensachi_yotsuya80": 42
         }
       ]
     },
@@ -1970,6 +2166,21 @@
           "eiken": null,
           "returnee": false,
           "hensachi_yotsuya80": 43
+        },
+        {
+          "exam_id": "s38-x3",
+          "label": "S特待 4日午後",
+          "date": "2027-02-04",
+          "slot": "PM",
+          "subjects": "適性/1科",
+          "fee_jpy": 25000,
+          "application_deadline": null,
+          "result_date": null,
+          "enrollment_deadline": null,
+          "provisional": true,
+          "eiken": null,
+          "returnee": false,
+          "hensachi_yotsuya80": 44
         }
       ]
     },
@@ -2049,6 +2260,21 @@
           "eiken": null,
           "returnee": false,
           "hensachi_yotsuya80": 43
+        },
+        {
+          "exam_id": "s39-x5",
+          "label": "第3回 4科",
+          "date": "2027-02-02",
+          "slot": "AM",
+          "subjects": "4科",
+          "fee_jpy": 25000,
+          "application_deadline": null,
+          "result_date": null,
+          "enrollment_deadline": null,
+          "provisional": true,
+          "eiken": null,
+          "returnee": false,
+          "hensachi_yotsuya80": 39
         }
       ]
     },
@@ -2090,6 +2316,36 @@
           "date": "2027-02-01",
           "slot": "AM",
           "subjects": "4科",
+          "fee_jpy": 25000,
+          "application_deadline": null,
+          "result_date": null,
+          "enrollment_deadline": null,
+          "provisional": true,
+          "eiken": null,
+          "returnee": false,
+          "hensachi_yotsuya80": 35
+        },
+        {
+          "exam_id": "s40-x3",
+          "label": "第5回",
+          "date": "2027-02-04",
+          "slot": "AM",
+          "subjects": "4科/探究",
+          "fee_jpy": 25000,
+          "application_deadline": null,
+          "result_date": null,
+          "enrollment_deadline": null,
+          "provisional": true,
+          "eiken": null,
+          "returnee": false,
+          "hensachi_yotsuya80": 35
+        },
+        {
+          "exam_id": "s40-x4",
+          "label": "第6回 得意科目型",
+          "date": "2027-02-05",
+          "slot": "AM",
+          "subjects": "得意科目",
           "fee_jpy": 25000,
           "application_deadline": null,
           "result_date": null,
@@ -2147,6 +2403,21 @@
           "eiken": null,
           "returnee": false,
           "hensachi_yotsuya80": 41
+        },
+        {
+          "exam_id": "s41-x3",
+          "label": "一般 4日午後 4科",
+          "date": "2027-02-04",
+          "slot": "PM",
+          "subjects": "4科",
+          "fee_jpy": 25000,
+          "application_deadline": null,
+          "result_date": null,
+          "enrollment_deadline": null,
+          "provisional": true,
+          "eiken": null,
+          "returnee": false,
+          "hensachi_yotsuya80": 38
         }
       ]
     },
@@ -2275,6 +2546,21 @@
           "eiken": null,
           "returnee": false,
           "hensachi_yotsuya80": 36
+        },
+        {
+          "exam_id": "s43-x4",
+          "label": "第5回",
+          "date": "2027-02-03",
+          "slot": "AM",
+          "subjects": "4科/2科",
+          "fee_jpy": 25000,
+          "application_deadline": null,
+          "result_date": null,
+          "enrollment_deadline": null,
+          "provisional": true,
+          "eiken": null,
+          "returnee": false,
+          "hensachi_yotsuya80": 35
         }
       ]
     },
@@ -2324,6 +2610,21 @@
           "eiken": null,
           "returnee": false,
           "hensachi_yotsuya80": 40
+        },
+        {
+          "exam_id": "s44-x3",
+          "label": "2科特待 第3回",
+          "date": "2027-02-05",
+          "slot": "AM",
+          "subjects": "2科",
+          "fee_jpy": 25000,
+          "application_deadline": null,
+          "result_date": null,
+          "enrollment_deadline": null,
+          "provisional": true,
+          "eiken": null,
+          "returnee": false,
+          "hensachi_yotsuya80": 39
         }
       ]
     },
@@ -2388,6 +2689,51 @@
           "eiken": null,
           "returnee": false,
           "hensachi_yotsuya80": 40
+        },
+        {
+          "exam_id": "s45-x4",
+          "label": "4日午後 3科",
+          "date": "2027-02-04",
+          "slot": "PM",
+          "subjects": "3科",
+          "fee_jpy": 25000,
+          "application_deadline": null,
+          "result_date": null,
+          "enrollment_deadline": null,
+          "provisional": true,
+          "eiken": null,
+          "returnee": false,
+          "hensachi_yotsuya80": 37
+        },
+        {
+          "exam_id": "s45-x5",
+          "label": "5日午後 3科",
+          "date": "2027-02-05",
+          "slot": "PM",
+          "subjects": "3科",
+          "fee_jpy": 25000,
+          "application_deadline": null,
+          "result_date": null,
+          "enrollment_deadline": null,
+          "provisional": true,
+          "eiken": null,
+          "returnee": false,
+          "hensachi_yotsuya80": 35
+        },
+        {
+          "exam_id": "s45-x6",
+          "label": "3日午前 3科",
+          "date": "2027-02-03",
+          "slot": "AM",
+          "subjects": "3科",
+          "fee_jpy": 25000,
+          "application_deadline": null,
+          "result_date": null,
+          "enrollment_deadline": null,
+          "provisional": true,
+          "eiken": null,
+          "returnee": false,
+          "hensachi_yotsuya80": 37
         }
       ]
     },
@@ -2452,6 +2798,21 @@
           "eiken": null,
           "returnee": false,
           "hensachi_yotsuya80": 46
+        },
+        {
+          "exam_id": "s46-x4",
+          "label": "第5回 アドバンスト",
+          "date": "2027-02-04",
+          "slot": "AM",
+          "subjects": "4科/2科",
+          "fee_jpy": 25000,
+          "application_deadline": null,
+          "result_date": null,
+          "enrollment_deadline": null,
+          "provisional": true,
+          "eiken": null,
+          "returnee": false,
+          "hensachi_yotsuya80": 45
         }
       ]
     },
@@ -2501,6 +2862,21 @@
           "eiken": null,
           "returnee": false,
           "hensachi_yotsuya80": 46
+        },
+        {
+          "exam_id": "s47-x3",
+          "label": "第6回",
+          "date": "2027-02-04",
+          "slot": "AM",
+          "subjects": "4科",
+          "fee_jpy": 25000,
+          "application_deadline": null,
+          "result_date": null,
+          "enrollment_deadline": null,
+          "provisional": true,
+          "eiken": null,
+          "returnee": false,
+          "hensachi_yotsuya80": 50
         }
       ]
     },
@@ -2565,6 +2941,21 @@
           "eiken": null,
           "returnee": false,
           "hensachi_yotsuya80": 46
+        },
+        {
+          "exam_id": "s48-x4",
+          "label": "本科 A",
+          "date": "2027-02-01",
+          "slot": "AM",
+          "subjects": "4科",
+          "fee_jpy": 25000,
+          "application_deadline": null,
+          "result_date": null,
+          "enrollment_deadline": null,
+          "provisional": true,
+          "eiken": null,
+          "returnee": false,
+          "hensachi_yotsuya80": 50
         }
       ]
     },
@@ -2791,6 +3182,21 @@
           "eiken": null,
           "returnee": false,
           "hensachi_yotsuya80": 39
+        },
+        {
+          "exam_id": "s52-x4",
+          "label": "特待選抜 第2回",
+          "date": "2027-02-04",
+          "slot": "AM",
+          "subjects": "4科",
+          "fee_jpy": 25000,
+          "application_deadline": null,
+          "result_date": null,
+          "enrollment_deadline": null,
+          "provisional": true,
+          "eiken": null,
+          "returnee": false,
+          "hensachi_yotsuya80": 39
         }
       ]
     },
@@ -2855,6 +3261,21 @@
           "eiken": null,
           "returnee": false,
           "hensachi_yotsuya80": 37
+        },
+        {
+          "exam_id": "s53-x4",
+          "label": "第4回 4科",
+          "date": "2027-02-04",
+          "slot": "AM",
+          "subjects": "4科",
+          "fee_jpy": 25000,
+          "application_deadline": null,
+          "result_date": null,
+          "enrollment_deadline": null,
+          "provisional": true,
+          "eiken": null,
+          "returnee": false,
+          "hensachi_yotsuya80": 38
         }
       ]
     },
@@ -2919,6 +3340,21 @@
           "eiken": null,
           "returnee": false,
           "hensachi_yotsuya80": 47
+        },
+        {
+          "exam_id": "s54-x4",
+          "label": "第4回",
+          "date": "2027-02-04",
+          "slot": "AM",
+          "subjects": "4科/2科",
+          "fee_jpy": 25000,
+          "application_deadline": null,
+          "result_date": null,
+          "enrollment_deadline": null,
+          "provisional": true,
+          "eiken": null,
+          "returnee": false,
+          "hensachi_yotsuya80": 38
         }
       ]
     },
@@ -3047,6 +3483,66 @@
           "eiken": null,
           "returnee": false,
           "hensachi_yotsuya80": 50
+        },
+        {
+          "exam_id": "s56-x4",
+          "label": "5日午後",
+          "date": "2027-02-05",
+          "slot": "PM",
+          "subjects": "4科",
+          "fee_jpy": 25000,
+          "application_deadline": null,
+          "result_date": null,
+          "enrollment_deadline": null,
+          "provisional": true,
+          "eiken": null,
+          "returnee": false,
+          "hensachi_yotsuya80": 37
+        },
+        {
+          "exam_id": "s56-x5",
+          "label": "6日午前 4科",
+          "date": "2027-02-06",
+          "slot": "AM",
+          "subjects": "4科",
+          "fee_jpy": 25000,
+          "application_deadline": null,
+          "result_date": null,
+          "enrollment_deadline": null,
+          "provisional": true,
+          "eiken": null,
+          "returnee": false,
+          "hensachi_yotsuya80": 37
+        },
+        {
+          "exam_id": "s56-x6",
+          "label": "7日午前 4科",
+          "date": "2027-02-07",
+          "slot": "AM",
+          "subjects": "4科",
+          "fee_jpy": 25000,
+          "application_deadline": null,
+          "result_date": null,
+          "enrollment_deadline": null,
+          "provisional": true,
+          "eiken": null,
+          "returnee": false,
+          "hensachi_yotsuya80": 37
+        },
+        {
+          "exam_id": "s56-x7",
+          "label": "8日午前 4科",
+          "date": "2027-02-08",
+          "slot": "AM",
+          "subjects": "4科",
+          "fee_jpy": 25000,
+          "application_deadline": null,
+          "result_date": null,
+          "enrollment_deadline": null,
+          "provisional": true,
+          "eiken": null,
+          "returnee": false,
+          "hensachi_yotsuya80": 37
         }
       ]
     },
@@ -3111,6 +3607,21 @@
           "eiken": null,
           "returnee": false,
           "hensachi_yotsuya80": 35
+        },
+        {
+          "exam_id": "s57-x4",
+          "label": "第4回 4科",
+          "date": "2027-02-05",
+          "slot": "AM",
+          "subjects": "4科",
+          "fee_jpy": 25000,
+          "application_deadline": null,
+          "result_date": null,
+          "enrollment_deadline": null,
+          "provisional": true,
+          "eiken": null,
+          "returnee": false,
+          "hensachi_yotsuya80": 35
         }
       ]
     },
@@ -3165,6 +3676,21 @@
           "exam_id": "58-3",
           "label": "第6回",
           "date": "2027-02-05",
+          "slot": "AM",
+          "subjects": "4科/2科",
+          "fee_jpy": 25000,
+          "application_deadline": null,
+          "result_date": null,
+          "enrollment_deadline": null,
+          "provisional": true,
+          "eiken": null,
+          "returnee": false,
+          "hensachi_yotsuya80": 36
+        },
+        {
+          "exam_id": "s58-x4",
+          "label": "第5回",
+          "date": "2027-02-04",
           "slot": "AM",
           "subjects": "4科/2科",
           "fee_jpy": 25000,
@@ -3386,6 +3912,51 @@
           "eiken": null,
           "returnee": false,
           "hensachi_yotsuya80": 33
+        },
+        {
+          "exam_id": "s62-x4",
+          "label": "第4回 4科",
+          "date": "2027-02-04",
+          "slot": "AM",
+          "subjects": "4科",
+          "fee_jpy": 25000,
+          "application_deadline": null,
+          "result_date": null,
+          "enrollment_deadline": null,
+          "provisional": true,
+          "eiken": null,
+          "returnee": false,
+          "hensachi_yotsuya80": 33
+        },
+        {
+          "exam_id": "s62-x5",
+          "label": "第5回",
+          "date": "2027-02-06",
+          "slot": "AM",
+          "subjects": "4科",
+          "fee_jpy": 25000,
+          "application_deadline": null,
+          "result_date": null,
+          "enrollment_deadline": null,
+          "provisional": true,
+          "eiken": null,
+          "returnee": false,
+          "hensachi_yotsuya80": 33
+        },
+        {
+          "exam_id": "s62-x6",
+          "label": "第3回",
+          "date": "2027-02-03",
+          "slot": "AM",
+          "subjects": "4科",
+          "fee_jpy": 25000,
+          "application_deadline": null,
+          "result_date": null,
+          "enrollment_deadline": null,
+          "provisional": true,
+          "eiken": null,
+          "returnee": false,
+          "hensachi_yotsuya80": 33
         }
       ]
     },
@@ -3450,6 +4021,21 @@
           "eiken": null,
           "returnee": false,
           "hensachi_yotsuya80": 30
+        },
+        {
+          "exam_id": "s63-x4",
+          "label": "第3回",
+          "date": "2027-02-02",
+          "slot": "AM",
+          "subjects": "2科",
+          "fee_jpy": 25000,
+          "application_deadline": null,
+          "result_date": null,
+          "enrollment_deadline": null,
+          "provisional": true,
+          "eiken": null,
+          "returnee": false,
+          "hensachi_yotsuya80": 31
         }
       ]
     },
@@ -3504,6 +4090,51 @@
           "exam_id": "64-3",
           "label": "第2回 午前",
           "date": "2027-02-03",
+          "slot": "AM",
+          "subjects": "4科",
+          "fee_jpy": 25000,
+          "application_deadline": null,
+          "result_date": null,
+          "enrollment_deadline": null,
+          "provisional": true,
+          "eiken": null,
+          "returnee": false,
+          "hensachi_yotsuya80": 31
+        },
+        {
+          "exam_id": "s64-x4",
+          "label": "第4回",
+          "date": "2027-02-05",
+          "slot": "AM",
+          "subjects": "4科",
+          "fee_jpy": 25000,
+          "application_deadline": null,
+          "result_date": null,
+          "enrollment_deadline": null,
+          "provisional": true,
+          "eiken": null,
+          "returnee": false,
+          "hensachi_yotsuya80": 31
+        },
+        {
+          "exam_id": "s64-x5",
+          "label": "第5回",
+          "date": "2027-02-06",
+          "slot": "AM",
+          "subjects": "4科",
+          "fee_jpy": 25000,
+          "application_deadline": null,
+          "result_date": null,
+          "enrollment_deadline": null,
+          "provisional": true,
+          "eiken": null,
+          "returnee": false,
+          "hensachi_yotsuya80": 31
+        },
+        {
+          "exam_id": "s64-x6",
+          "label": "第6回",
+          "date": "2027-02-10",
           "slot": "AM",
           "subjects": "4科",
           "fee_jpy": 25000,
@@ -3642,6 +4273,51 @@
           "eiken": null,
           "returnee": false,
           "hensachi_yotsuya80": 31
+        },
+        {
+          "exam_id": "s66-x4",
+          "label": "セレクト3",
+          "date": "2027-02-03",
+          "slot": "AM",
+          "subjects": "2科/1科",
+          "fee_jpy": 25000,
+          "application_deadline": null,
+          "result_date": null,
+          "enrollment_deadline": null,
+          "provisional": true,
+          "eiken": null,
+          "returnee": false,
+          "hensachi_yotsuya80": 30
+        },
+        {
+          "exam_id": "s66-x5",
+          "label": "セレクト4",
+          "date": "2027-02-04",
+          "slot": "AM",
+          "subjects": "2科/1科",
+          "fee_jpy": 25000,
+          "application_deadline": null,
+          "result_date": null,
+          "enrollment_deadline": null,
+          "provisional": true,
+          "eiken": null,
+          "returnee": false,
+          "hensachi_yotsuya80": 30
+        },
+        {
+          "exam_id": "s66-x6",
+          "label": "セレクト5",
+          "date": "2027-02-04",
+          "slot": "AM",
+          "subjects": "2科/1科",
+          "fee_jpy": 25000,
+          "application_deadline": null,
+          "result_date": null,
+          "enrollment_deadline": null,
+          "provisional": true,
+          "eiken": null,
+          "returnee": false,
+          "hensachi_yotsuya80": 31
         }
       ]
     },
@@ -3696,6 +4372,21 @@
           "exam_id": "67-3",
           "label": "第4回",
           "date": "2027-02-05",
+          "slot": "AM",
+          "subjects": "4科/2科",
+          "fee_jpy": 25000,
+          "application_deadline": null,
+          "result_date": null,
+          "enrollment_deadline": null,
+          "provisional": true,
+          "eiken": null,
+          "returnee": false,
+          "hensachi_yotsuya80": 30
+        },
+        {
+          "exam_id": "s67-x4",
+          "label": "第3回",
+          "date": "2027-02-03",
           "slot": "AM",
           "subjects": "4科/2科",
           "fee_jpy": 25000,
@@ -3883,6 +4574,36 @@
           "eiken": null,
           "returnee": false,
           "hensachi_yotsuya80": 50
+        },
+        {
+          "exam_id": "s70-x2",
+          "label": "第1回",
+          "date": "2027-02-01",
+          "slot": "AM",
+          "subjects": "4科",
+          "fee_jpy": 25000,
+          "application_deadline": null,
+          "result_date": null,
+          "enrollment_deadline": null,
+          "provisional": true,
+          "eiken": null,
+          "returnee": false,
+          "hensachi_yotsuya80": 50
+        },
+        {
+          "exam_id": "s70-x3",
+          "label": "第2回",
+          "date": "2027-02-03",
+          "slot": "AM",
+          "subjects": "4科",
+          "fee_jpy": 25000,
+          "application_deadline": null,
+          "result_date": null,
+          "enrollment_deadline": null,
+          "provisional": true,
+          "eiken": null,
+          "returnee": false,
+          "hensachi_yotsuya80": 50
         }
       ]
     },
@@ -3996,6 +4717,36 @@
           "eiken": null,
           "returnee": false,
           "hensachi_yotsuya80": 43
+        },
+        {
+          "exam_id": "s72-x4",
+          "label": "第4回",
+          "date": "2027-02-04",
+          "slot": "AM",
+          "subjects": "4科",
+          "fee_jpy": 25000,
+          "application_deadline": null,
+          "result_date": null,
+          "enrollment_deadline": null,
+          "provisional": true,
+          "eiken": null,
+          "returnee": false,
+          "hensachi_yotsuya80": 38
+        },
+        {
+          "exam_id": "s72-x5",
+          "label": "第5回",
+          "date": "2027-02-05",
+          "slot": "AM",
+          "subjects": "4科",
+          "fee_jpy": 25000,
+          "application_deadline": null,
+          "result_date": null,
+          "enrollment_deadline": null,
+          "provisional": true,
+          "eiken": null,
+          "returnee": false,
+          "hensachi_yotsuya80": 35
         }
       ]
     },
@@ -4060,6 +4811,21 @@
           "eiken": null,
           "returnee": false,
           "hensachi_yotsuya80": 40
+        },
+        {
+          "exam_id": "s73-x4",
+          "label": "国語・算数 第1回",
+          "date": "2027-02-03",
+          "slot": "AM",
+          "subjects": "2科",
+          "fee_jpy": 25000,
+          "application_deadline": null,
+          "result_date": null,
+          "enrollment_deadline": null,
+          "provisional": true,
+          "eiken": null,
+          "returnee": false,
+          "hensachi_yotsuya80": 34
         }
       ]
     },
@@ -4124,6 +4890,51 @@
           "eiken": null,
           "returnee": false,
           "hensachi_yotsuya80": 33
+        },
+        {
+          "exam_id": "s74-x4",
+          "label": "第4回",
+          "date": "2027-02-05",
+          "slot": "AM",
+          "subjects": "4科/2科",
+          "fee_jpy": 25000,
+          "application_deadline": null,
+          "result_date": null,
+          "enrollment_deadline": null,
+          "provisional": true,
+          "eiken": null,
+          "returnee": false,
+          "hensachi_yotsuya80": 33
+        },
+        {
+          "exam_id": "s74-x5",
+          "label": "第5回",
+          "date": "2027-02-05",
+          "slot": "AM",
+          "subjects": "4科/2科",
+          "fee_jpy": 25000,
+          "application_deadline": null,
+          "result_date": null,
+          "enrollment_deadline": null,
+          "provisional": true,
+          "eiken": null,
+          "returnee": false,
+          "hensachi_yotsuya80": 35
+        },
+        {
+          "exam_id": "s74-x6",
+          "label": "第3回 4科",
+          "date": "2027-02-02",
+          "slot": "AM",
+          "subjects": "4科",
+          "fee_jpy": 25000,
+          "application_deadline": null,
+          "result_date": null,
+          "enrollment_deadline": null,
+          "provisional": true,
+          "eiken": null,
+          "returnee": false,
+          "hensachi_yotsuya80": 33
         }
       ]
     },
@@ -4178,6 +4989,36 @@
           "exam_id": "75-3",
           "label": "第2回 4科",
           "date": "2027-02-02",
+          "slot": "AM",
+          "subjects": "4科",
+          "fee_jpy": 25000,
+          "application_deadline": null,
+          "result_date": null,
+          "enrollment_deadline": null,
+          "provisional": true,
+          "eiken": null,
+          "returnee": false,
+          "hensachi_yotsuya80": 32
+        },
+        {
+          "exam_id": "s75-x4",
+          "label": "第3回 特待",
+          "date": "2027-02-03",
+          "slot": "AM",
+          "subjects": "4科",
+          "fee_jpy": 25000,
+          "application_deadline": null,
+          "result_date": null,
+          "enrollment_deadline": null,
+          "provisional": true,
+          "eiken": null,
+          "returnee": false,
+          "hensachi_yotsuya80": 40
+        },
+        {
+          "exam_id": "s75-x5",
+          "label": "第3回 4科",
+          "date": "2027-02-03",
           "slot": "AM",
           "subjects": "4科",
           "fee_jpy": 25000,
@@ -4252,6 +5093,81 @@
           "eiken": null,
           "returnee": false,
           "hensachi_yotsuya80": 48
+        },
+        {
+          "exam_id": "s76-x4",
+          "label": "B5",
+          "date": "2027-02-03",
+          "slot": "AM",
+          "subjects": "4科",
+          "fee_jpy": 25000,
+          "application_deadline": null,
+          "result_date": null,
+          "enrollment_deadline": null,
+          "provisional": true,
+          "eiken": null,
+          "returnee": false,
+          "hensachi_yotsuya80": 40
+        },
+        {
+          "exam_id": "s76-x5",
+          "label": "B6",
+          "date": "2027-02-03",
+          "slot": "AM",
+          "subjects": "4科",
+          "fee_jpy": 25000,
+          "application_deadline": null,
+          "result_date": null,
+          "enrollment_deadline": null,
+          "provisional": true,
+          "eiken": null,
+          "returnee": false,
+          "hensachi_yotsuya80": 40
+        },
+        {
+          "exam_id": "s76-x6",
+          "label": "B7",
+          "date": "2027-02-03",
+          "slot": "AM",
+          "subjects": "4科",
+          "fee_jpy": 25000,
+          "application_deadline": null,
+          "result_date": null,
+          "enrollment_deadline": null,
+          "provisional": true,
+          "eiken": null,
+          "returnee": false,
+          "hensachi_yotsuya80": 39
+        },
+        {
+          "exam_id": "s76-x7",
+          "label": "B8",
+          "date": "2027-02-04",
+          "slot": "AM",
+          "subjects": "4科",
+          "fee_jpy": 25000,
+          "application_deadline": null,
+          "result_date": null,
+          "enrollment_deadline": null,
+          "provisional": true,
+          "eiken": null,
+          "returnee": false,
+          "hensachi_yotsuya80": 36
+        },
+        {
+          "exam_id": "s76-x8",
+          "label": "B9",
+          "date": "2027-02-04",
+          "slot": "AM",
+          "subjects": "4科",
+          "fee_jpy": 25000,
+          "application_deadline": null,
+          "result_date": null,
+          "enrollment_deadline": null,
+          "provisional": true,
+          "eiken": null,
+          "returnee": false,
+          "hensachi_yotsuya80": 36
         }
       ]
     },
