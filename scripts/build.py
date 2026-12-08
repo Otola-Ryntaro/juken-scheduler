@@ -1,0 +1,3043 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+juken-scheduler 単一HTML Webアプリケーション ビルドスクリプト (Visual-First Editorial v8)
+使い方:
+  python3 scripts/build.py                       # index.html と app/index.html を再生成
+  python3 scripts/build.py --check               # マスタJSONとHTML生成の整合性検証（CI用）
+  python3 scripts/build.py --dist _site          # GitHub Pages 公開用静的バンドルを生成
+"""
+
+import argparse
+import json
+import shutil
+from pathlib import Path
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+DATA_PATH = REPO_ROOT / "data" / "all_schools.json"
+OUT_REPO_ROOT = REPO_ROOT / "index.html"
+OUT_REPO_APP = REPO_ROOT / "app" / "index.html"
+
+master = json.loads(DATA_PATH.read_text(encoding="utf-8"))
+schools_list = master.get("schools", [])
+exam_total = sum(len(s.get("exams", [])) for s in schools_list)
+assert len(schools_list) >= 200 and exam_total >= 700, f"Unexpected master count: {len(schools_list)} schools, {exam_total} exams"
+master_json = json.dumps(master, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+
+HTML_TEMPLATE = r"""<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>併願設計室 2027 — 首都圏中学受験ダイヤグラム</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --paper: #F3F5F8;
+      --paper-subtle: #E6EAF0;
+      --paper-hover: #EDF0F5;
+      --surface: #FFFFFF;
+      --surface-pm: #F8FAFC;
+      --ink: #111318;
+      --ink-2: #3E4552;
+      --ink-3: #5E6675;
+      --rule: #D5DCE6;
+      --rule-strong: #111318;
+      --navy: #0B3B70;
+      --navy-hover: #082B54;
+      --navy-tint: #E8F0FA;
+      --vermilion: #C93322;
+      --vermilion-tint: #FCEEEB;
+      --pine: #136844;
+      --pine-tint: #E8F5EE;
+      --ochre: #8E5606;
+      --ochre-tint: #FBF3E4;
+      --font-sans: "Zen Kaku Gothic New", "BIZ UDPGothic", "Hiragino Kaku Gothic ProN", "Hiragino Sans", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    ::selection { background: var(--navy); color: #FFFFFF; }
+
+    body {
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.5;
+      background-color: var(--paper);
+      color: var(--ink);
+      caret-color: var(--navy);
+      -webkit-font-smoothing: antialiased;
+      margin: 0;
+    }
+
+    h1 { font-size: 20px; line-height: 1.25; font-weight: 700; margin: 0; }
+    h2 { font-size: 15px; line-height: 1.35; font-weight: 700; margin: 0; }
+    h3 { font-size: 13.5px; line-height: 1.4; font-weight: 700; margin: 0; }
+    h4 { font-size: 12.5px; line-height: 1.4; font-weight: 700; margin: 0; }
+
+    .num {
+      font-variant-numeric: tabular-nums;
+      font-feature-settings: "tnum" 1;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--navy);
+      outline-offset: 1px;
+    }
+
+    .thin-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+    .thin-scroll::-webkit-scrollbar-track { background: transparent; }
+    .thin-scroll::-webkit-scrollbar-thumb { background: #C2CBD8; border-radius: 3px; }
+    .thin-scroll::-webkit-scrollbar-thumb:hover { background: #94A0B2; }
+
+    .sheet {
+      background: var(--surface);
+      border: 1px solid var(--rule);
+      border-radius: 6px;
+      padding: 14px 16px;
+    }
+
+    .btn-primary {
+      background: var(--navy);
+      color: #FFFFFF;
+      border: 1px solid var(--navy);
+      border-radius: 5px;
+      font-weight: 700;
+      transition: background-color 140ms ease;
+    }
+    .btn-primary:hover { background: var(--navy-hover); border-color: var(--navy-hover); }
+
+    .btn-outline {
+      background: var(--surface);
+      color: var(--ink);
+      border: 1px solid var(--rule);
+      border-radius: 5px;
+      font-weight: 500;
+      transition: all 140ms ease;
+    }
+    .btn-outline:hover { background: var(--paper-hover); border-color: #B4BECB; }
+
+    .seg-group {
+      display: inline-flex;
+      background: #DCE2EC;
+      padding: 2px;
+      border-radius: 5px;
+      gap: 2px;
+    }
+    .seg-btn {
+      padding: 4px 10px;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink-2);
+      transition: all 130ms ease;
+      white-space: nowrap;
+    }
+    .seg-btn:hover { color: var(--ink); }
+    .seg-btn.is-active {
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: 0 1px 2px rgba(17, 19, 24, 0.08);
+    }
+
+    .main-tab {
+      position: relative;
+      padding: 11px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink-3);
+      border-bottom: 2px solid transparent;
+      transition: color 140ms ease, border-color 140ms ease;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .main-tab:hover { color: var(--ink); }
+    .main-tab.is-active {
+      color: var(--ink);
+      border-bottom-color: var(--vermilion);
+    }
+
+    .filter-chip {
+      padding: 3px 8px;
+      border-radius: 4px;
+      font-size: 11.5px;
+      font-weight: 500;
+      background: var(--paper);
+      color: var(--ink-2);
+      transition: all 130ms ease;
+      white-space: nowrap;
+    }
+    .filter-chip:hover { background: #E2E7F0; color: var(--ink); }
+    .filter-chip.is-active {
+      background: var(--ink);
+      color: #FFFFFF;
+      font-weight: 700;
+    }
+
+    .dot {
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      border-radius: 9999px;
+      flex-shrink: 0;
+    }
+    .dot-safe { background-color: var(--pine); }
+    .dot-fit  { background-color: var(--navy); }
+    .dot-chal { background-color: var(--ochre); }
+    .dot-hard { background-color: var(--vermilion); }
+
+    .bar-safe { background-color: var(--pine); }
+    .bar-fit  { background-color: var(--navy); }
+    .bar-chal { background-color: var(--ochre); }
+    .bar-hard { background-color: var(--vermilion); }
+
+    .tag-safe { color: var(--pine); background: var(--pine-tint); }
+    .tag-fit  { color: var(--navy); background: var(--navy-tint); }
+    .tag-chal { color: var(--ochre); background: var(--ochre-tint); }
+    .tag-hard { color: var(--vermilion); background: var(--vermilion-tint); }
+
+    .timetable-grid {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+    }
+    .timetable-grid th, .timetable-grid td {
+      border: 1px solid #E2E7EF;
+      vertical-align: top;
+    }
+    .slot-target-active {
+      background-color: #EBF2FC !important;
+      box-shadow: inset 0 0 0 2px var(--navy);
+    }
+
+    /* Priority Seal Circle */
+    .prio-pill {
+      appearance: none;
+      -webkit-appearance: none;
+      border: none;
+      border-radius: 4px;
+      padding: 1px 6px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    input[type="range"].editorial-range {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 4px;
+      background: #C5CEDB;
+      border-radius: 2px;
+    }
+    input[type="range"].editorial-range::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--navy);
+      cursor: pointer;
+      border: 2px solid #FFFFFF;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.25);
+    }
+
+    .grab-scroll { cursor: grab; }
+    .grab-scroll:active { cursor: grabbing; }
+
+    #printSheet { display: none; }
+    @media print {
+      @page { size: A4 landscape; margin: 8mm; }
+      body { background: #FFFFFF !important; color: #000000 !important; font-size: 9.5pt; }
+      #appRoot, #toastContainer, #schoolDrawer, #presetModal, #guideModal, #jsonModal, #confirmModal {
+        display: none !important;
+      }
+      #printSheet { display: block !important; }
+      .print-table { width: 100%; border-collapse: collapse; }
+      .print-table th, .print-table td {
+        border: 1px solid #666666;
+        padding: 4px 6px;
+        font-size: 8.5pt;
+        vertical-align: top;
+      }
+      .print-table th {
+        background: #F0F2F5 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- ======================= APP ROOT ======================= -->
+  <div id="appRoot" class="flex-1 flex flex-col pb-16 md:pb-6">
+
+    <!-- 1. MINIMALIST MASTHEAD -->
+    <header class="bg-[#FFFFFF] border-b border-[#D5DCE6] sticky top-0 z-30">
+      <div class="max-w-[1640px] mx-auto px-3 sm:px-5 flex flex-wrap xl:flex-nowrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 py-2 shrink-0">
+          <span class="w-1 h-5 bg-[#C93322] rounded-sm shrink-0" aria-hidden="true"></span>
+          <h1 class="tracking-tight text-[#111318] whitespace-nowrap">併願設計室</h1>
+          <span class="text-xs font-bold text-[#5E6675] num">2027</span>
+        </div>
+
+        <!-- 4 Visual Mode Tabs -->
+        <nav class="hidden md:flex items-center gap-1 -mb-px shrink-0" aria-label="ビュー切替">
+          <button type="button" data-view="board" class="main-tab is-active">
+            <i data-lucide="calendar" class="w-3.5 h-3.5"></i>
+            <span>スケジュール</span>
+            <span id="navRiskPip" class="px-1.5 py-0.5 rounded-[3px] text-[11px] num"></span>
+          </button>
+          <button type="button" data-view="matrix" class="main-tab">
+            <i data-lucide="grid" class="w-3.5 h-3.5"></i>
+            <span>偏差値マップ</span>
+          </button>
+          <button type="button" data-view="branch" class="main-tab">
+            <i data-lucide="git-branch" class="w-3.5 h-3.5"></i>
+            <span>合否・手続ガント</span>
+          </button>
+          <button type="button" data-view="cost" class="main-tab">
+            <i data-lucide="bar-chart-horizontal" class="w-3.5 h-3.5"></i>
+            <span>費用・3案比較</span>
+          </button>
+        </nav>
+
+        <!-- Clean Icon+Short-Label Actions -->
+        <div class="flex items-center gap-1.5 py-1.5 shrink-0">
+          <button type="button" id="btnUndo" class="hidden btn-outline px-2 py-1.5 text-xs items-center gap-1 text-[#0B3B70] font-bold" title="元に戻す">
+            <i data-lucide="undo-2" class="w-3.5 h-3.5"></i>
+          </button>
+          <button type="button" id="btnOpenPreset" class="btn-outline px-2.5 py-1.5 text-xs inline-flex items-center gap-1.5" title="代表的な併願サンプル">
+            <i data-lucide="layers" class="w-3.5 h-3.5 text-[#3E4552]"></i>
+            <span>サンプル</span>
+          </button>
+          <button type="button" id="btnShareUrl" class="btn-outline px-2.5 py-1.5 text-xs inline-flex items-center gap-1" title="URL共有">
+            <i data-lucide="share-2" class="w-3.5 h-3.5 text-[#3E4552]"></i>
+          </button>
+          <button type="button" id="btnOpenJson" class="btn-outline px-2.5 py-1.5 text-xs inline-flex items-center gap-1" title="JSON保存・復元">
+            <i data-lucide="hard-drive-download" class="w-3.5 h-3.5 text-[#3E4552]"></i>
+          </button>
+          <button type="button" id="btnOpenGuide" class="btn-outline w-7 h-7 inline-flex items-center justify-center text-xs font-bold text-[#3E4552]" title="凡例・データ基準">
+            <span>?</span>
+          </button>
+          <button type="button" id="btnPrint" class="btn-primary px-3 py-1.5 text-xs inline-flex items-center gap-1.5">
+            <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+            <span>A4印刷</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- 2. COMPACT CONTROL & VISUAL METER BAR -->
+    <section class="bg-[#FFFFFF] border-b border-[#D5DCE6]">
+      <div class="max-w-[1640px] mx-auto px-3 sm:px-5 py-2 flex flex-wrap items-center justify-between gap-2.5">
+        <!-- Left: Gender + Mock + Deviation Slider -->
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="seg-group" role="group" aria-label="区分">
+            <button type="button" data-gender="girls" class="gender-btn seg-btn">女子</button>
+            <button type="button" data-gender="boys" class="gender-btn seg-btn">男子</button>
+            <button type="button" data-gender="all" class="gender-btn seg-btn">全校</button>
+          </div>
+
+          <div class="seg-group" role="group" aria-label="基準模試">
+            <button type="button" data-moshi="yotsuya" class="moshi-btn seg-btn">四谷</button>
+            <button type="button" data-moshi="nichinoken" class="moshi-btn seg-btn">日能研</button>
+            <button type="button" data-moshi="sapix" class="moshi-btn seg-btn">SAPIX</button>
+            <button type="button" data-moshi="shutoken" class="moshi-btn seg-btn">首都模試</button>
+          </div>
+
+          <div class="inline-flex items-center gap-1 bg-[#F3F5F8] px-2 py-0.5 rounded-[5px]" id="devControlBox">
+            <button type="button" id="btnDevMinus" class="w-5 h-5 rounded hover:bg-[#DCE2EC] text-[#111318] font-bold text-xs flex items-center justify-center" aria-label="0.5下げる">−</button>
+            <input type="number" id="inputMyDev" min="25" max="82" step="0.5" value="64" aria-label="偏差値" class="w-11 text-center font-bold text-sm text-[#0B3B70] bg-transparent py-0.5 num focus:outline-none">
+            <button type="button" id="btnDevPlus" class="w-5 h-5 rounded hover:bg-[#DCE2EC] text-[#111318] font-bold text-xs flex items-center justify-center" aria-label="0.5上げる">＋</button>
+            <input type="range" id="sliderMyDev" min="30" max="78" step="0.5" value="64" aria-label="偏差値スライダー" class="editorial-range w-20 cursor-pointer">
+          </div>
+        </div>
+
+        <!-- Center: Visual Gauge Strip (Zero Sentence Clutter!) -->
+        <div id="visualMeterStrip" class="hidden xl:flex items-center gap-5 text-xs"></div>
+
+        <!-- Right: Pattern A / B / C Pills + Icon Controls -->
+        <div class="flex items-center gap-1.5 ml-auto">
+          <div id="patternTabs" class="seg-group" role="tablist"></div>
+          <button type="button" id="btnRenamePattern" class="btn-outline w-7 h-7 inline-flex items-center justify-center text-[#3E4552]" title="プラン名・メモを編集">
+            <i data-lucide="pen-line" class="w-3.5 h-3.5"></i>
+          </button>
+          <button type="button" id="btnDuplicatePattern" class="btn-outline w-7 h-7 inline-flex items-center justify-center text-[#3E4552]" title="別案へ複製">
+            <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+          </button>
+          <button type="button" id="btnClearPattern" class="btn-outline w-7 h-7 inline-flex items-center justify-center text-[#C93322]" title="白紙にする">
+            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Optional Inline Name/Memo Drawer (Hidden unless pencil clicked) -->
+      <div id="renamePatternRow" class="hidden border-t border-[#E6EAF0] bg-[#F8FAFC]">
+        <div class="max-w-[1640px] mx-auto px-3 sm:px-5 py-2 flex flex-wrap items-center gap-2">
+          <input type="text" id="inputPatternName" maxlength="32" placeholder="プラン名" class="text-xs bg-white border border-[#D5DCE6] rounded px-2.5 py-1.5 w-52">
+          <input type="text" id="inputPatternMemo" maxlength="100" placeholder="メモ（A4印刷用）" class="flex-1 min-w-[200px] text-xs bg-white border border-[#D5DCE6] rounded px-2.5 py-1.5">
+          <button type="button" id="btnSavePatternName" class="btn-primary px-3 py-1.5 text-xs">保存</button>
+          <button type="button" id="btnCancelPatternName" class="btn-outline px-2.5 py-1.5 text-xs">閉じる</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================= MAIN WORKSPACE ======================= -->
+    <main class="max-w-[1640px] w-full mx-auto px-3 sm:px-5 pt-3 flex-1">
+
+      <!-- ================= VIEW 1: SCHEDULE DIAGRAM + VISUAL PICKER ================= -->
+      <div id="viewBoard" class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+
+        <!-- Left 8 Cols: Visual Timetable + Diagrammatic Signals -->
+        <section id="boardMainCol" class="lg:col-span-8 space-y-3">
+
+          <!-- 1A. January Strip (Compact Visual Tickets) -->
+          <div class="sheet">
+            <div class="flex items-center justify-between mb-2">
+              <div class="flex items-center gap-2">
+                <h2>1月 前受け</h2>
+                <span id="janCountLabel" class="text-xs text-[#5E6675] num"></span>
+              </div>
+              <button type="button" id="btnTargetJan" class="px-2 py-0.5 rounded text-xs font-bold text-[#0B3B70] hover:bg-[#E8F0FA] transition">＋ 1月校</button>
+            </div>
+            <div id="janBoardGrid" class="grid grid-cols-1 sm:grid-cols-3 gap-2"></div>
+          </div>
+
+          <!-- 1B. February 1-5+ Visual Timetable -->
+          <div class="sheet">
+            <div class="flex items-center justify-between mb-2 flex-wrap gap-2">
+              <h2>2月 本戦ダイヤグラム</h2>
+              <!-- Compact Visual Legend (Replaces Instructional Sentences!) -->
+              <div class="flex items-center gap-3 text-[11px] text-[#5E6675]">
+                <span class="inline-flex items-center gap-1"><span class="dot dot-safe"></span>安全 85%+</span>
+                <span class="inline-flex items-center gap-1"><span class="dot dot-fit"></span>適正 65%+</span>
+                <span class="inline-flex items-center gap-1"><span class="dot dot-chal"></span>挑戦 40%+</span>
+                <span class="inline-flex items-center gap-1"><span class="dot dot-hard"></span>高挑戦</span>
+              </div>
+            </div>
+            <div class="overflow-x-auto thin-scroll">
+              <table class="timetable-grid min-w-[720px]">
+                <thead id="febBoardThead"></thead>
+                <tbody id="febBoardTbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- 1C. Diagrammatic Signal Strip (Flow Visuals Instead of Prose Paragraphs!) -->
+          <div id="diagnosisAnchor" class="sheet">
+            <div class="flex items-center justify-between mb-2">
+              <h2>スケジュール自動検証</h2>
+              <span id="diagSummaryTag" class="text-xs font-bold num"></span>
+            </div>
+            <div id="diagnosisList" class="grid grid-cols-1 md:grid-cols-2 gap-2"></div>
+          </div>
+        </section>
+
+        <!-- Right 4 Cols: Sticky Visual Candidate Finder -->
+        <aside id="boardFinderCol" class="lg:col-span-4 sheet lg:sticky lg:top-[58px] flex flex-col max-h-[calc(100vh-74px)]">
+          <div class="pb-2.5 mb-2 border-b border-[#E6EAF0] space-y-2">
+            <!-- Active Slot Pill OR Title -->
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 min-w-0">
+                <h2 id="finderTitle" class="truncate">学校検索</h2>
+                <span id="finderCountBadge" class="text-xs text-[#5E6675] num shrink-0"></span>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" id="btnClearSlotTarget" class="hidden px-2 py-0.5 rounded bg-[#0B3B70] text-white text-[11px] font-bold">全日程 ×</button>
+                <select id="selectListSort" aria-label="並び順" class="text-xs bg-[#F3F5F8] rounded px-2 py-1 text-[#111318] font-medium focus:outline-none">
+                  <option value="fit">適正順</option>
+                  <option value="dev_desc">偏差値順</option>
+                  <option value="date_asc">日程順</option>
+                  <option value="cost_asc">学費順</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Search Bar -->
+            <div class="relative">
+              <i data-lucide="search" class="w-3.5 h-3.5 text-[#5E6675] absolute left-2.5 top-1/2 -translate-y-1/2"></i>
+              <input type="text" id="inputSearch" placeholder="学校名・駅名（ / ）" class="w-full pl-8 pr-16 py-1.5 text-xs bg-[#F3F5F8] rounded-[5px] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0B3B70]">
+              <div class="absolute right-1.5 top-1/2 -translate-y-1/2 flex items-center gap-1">
+                <button type="button" id="btnClearSearch" class="hidden text-[#5E6675] hover:text-[#111318] p-0.5" aria-label="クリア">
+                  <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                </button>
+                <button type="button" id="btnResetFilters" class="text-[11px] text-[#5E6675] hover:text-[#111318] px-1.5 py-0.5 rounded hover:bg-[#E6EAF0]">初期化</button>
+              </div>
+            </div>
+
+            <!-- Compact Visual Filter Pills -->
+            <div class="flex flex-wrap items-center gap-1">
+              <button type="button" data-pref="東京" class="pref-pill filter-chip">東京</button>
+              <button type="button" data-pref="神奈川" class="pref-pill filter-chip">神奈川</button>
+              <button type="button" data-pref="埼玉" class="pref-pill filter-chip">埼玉</button>
+              <button type="button" data-pref="千葉" class="pref-pill filter-chip">千葉</button>
+              <span class="text-[#D5DCE6]">|</span>
+              <button type="button" data-slotf="AM" class="slot-pill filter-chip">AM</button>
+              <button type="button" data-slotf="PM" class="slot-pill filter-chip">PM</button>
+              <span class="text-[#D5DCE6]">|</span>
+              <button type="button" data-zonef="safe" class="zone-pill filter-chip"><span class="dot dot-safe mr-1"></span>安全</button>
+              <button type="button" data-zonef="fit" class="zone-pill filter-chip"><span class="dot dot-fit mr-1"></span>適正</button>
+              <button type="button" data-zonef="chal" class="zone-pill filter-chip"><span class="dot dot-chal mr-1"></span>挑戦</button>
+            </div>
+            <div class="flex flex-wrap items-center gap-1">
+              <button type="button" data-tagf="sansu" class="tag-pill filter-chip">算数1科</button>
+              <button type="button" data-tagf="2ka" class="tag-pill filter-chip">2科/1科</button>
+              <button type="button" data-tagf="tekisei" class="tag-pill filter-chip">国公立・適性</button>
+              <button type="button" data-tagf="eiken" class="tag-pill filter-chip">英語</button>
+              <button type="button" data-tagf="defer" class="tag-pill filter-chip">延納</button>
+              <button type="button" data-tagf="lateapp" class="tag-pill filter-chip">後出し</button>
+            </div>
+          </div>
+
+          <!-- Candidate Rows -->
+          <div id="finderList" class="flex-1 overflow-y-auto thin-scroll divide-y divide-[#EDF0F5]"></div>
+        </aside>
+      </div>
+
+      <!-- ================= VIEW 2: FULL-WIDTH DEVIATION MATRIX ================= -->
+      <section id="viewMatrix" class="hidden">
+        <div class="sheet">
+          <div class="pb-3 mb-3 border-b border-[#E6EAF0] flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <h2>日程×偏差値マップ</h2>
+              <span id="matrixCountBadge" class="text-xs text-[#5E6675] num"></span>
+            </div>
+            <div class="flex items-center gap-3 text-xs">
+              <span class="inline-flex items-center gap-1"><span class="dot dot-safe"></span>安全</span>
+              <span class="inline-flex items-center gap-1"><span class="dot dot-fit"></span>適正</span>
+              <span class="inline-flex items-center gap-1"><span class="dot dot-chal"></span>挑戦</span>
+              <span class="inline-flex items-center gap-1"><span class="dot dot-hard"></span>高挑戦</span>
+              <button type="button" id="btnBackToBoard" class="btn-primary px-3 py-1 text-xs ml-2">スケジュールへ戻る</button>
+            </div>
+          </div>
+
+          <div id="matrixScrollWrap" class="overflow-x-auto thin-scroll grab-scroll">
+            <table class="w-full border-collapse text-xs min-w-[1220px]">
+              <thead id="matrixThead" class="bg-[#E6EAF0] text-[#111318]"></thead>
+              <tbody id="matrixTbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= VIEW 3: VISUAL GANTT TIMELINE & PASS/FAIL SIMULATOR ================= -->
+      <section id="viewBranch" class="hidden space-y-4">
+        <!-- Visual Swimlane Gantt Chart (出願 ── 試験 ── 発表 ── 手続期限 vs 第1志望発表ライン!) -->
+        <div class="sheet space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-[#E6EAF0]">
+            <div class="flex items-center gap-4 flex-wrap">
+              <h2>出願・試験・発表・手続 ガントチャート</h2>
+              <div class="flex items-center gap-3 text-[11px] text-[#3E4552]">
+                <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-[#5E6675]"></span>出願締切</span>
+                <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-[#0B3B70]"></span>試験</span>
+                <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-[#8E5606]"></span>発表</span>
+                <span class="inline-flex items-center gap-1"><span class="w-3 h-1.5 rounded-sm bg-[#136844]"></span>手続猶予</span>
+                <span class="inline-flex items-center gap-1 text-[#C93322] font-bold"><span class="w-0.5 h-3 bg-[#C93322] inline-block"></span>第1志望発表</span>
+              </div>
+            </div>
+            <div class="flex flex-wrap gap-1">
+              <button type="button" data-scen="reset" class="scen-btn btn-outline px-2.5 py-1 text-xs">未定</button>
+              <button type="button" data-scen="win_main" class="scen-btn btn-outline px-2.5 py-1 text-xs">順当合格</button>
+              <button type="button" data-scen="retry_feb2" class="scen-btn btn-outline px-2.5 py-1 text-xs">2/1惜敗→後半</button>
+              <button type="button" data-scen="safe_mode" class="scen-btn btn-outline px-2.5 py-1 text-xs">1月苦戦</button>
+            </div>
+          </div>
+
+          <div id="branchSummaryBanner" class="px-3 py-2 rounded-[5px] text-xs"></div>
+          <div id="ganttContainer" class="overflow-x-auto thin-scroll"></div>
+        </div>
+
+        <!-- Compact Chronological Checklist -->
+        <div class="sheet">
+          <h2 class="pb-2.5 mb-2 border-b border-[#E6EAF0]">時系列チェックリスト</h2>
+          <div id="actionTimeline" class="grid grid-cols-1 md:grid-cols-2 gap-x-6 divide-y md:divide-y-0"></div>
+        </div>
+      </section>
+
+      <!-- ================= VIEW 4: VISUAL COST WATERFALL & 3-PATTERN MATRIX ================= -->
+      <section id="viewCost" class="hidden space-y-4">
+        <div class="sheet space-y-4">
+          <h2 class="pb-2.5 border-b border-[#E6EAF0]">費用・延納キャッシュフロー</h2>
+          <div id="costVisualHeader"></div>
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start pt-2">
+            <div id="costExamBreakdown" class="lg:col-span-5"></div>
+            <div id="costTuitionTable" class="lg:col-span-7 overflow-x-auto thin-scroll"></div>
+          </div>
+        </div>
+
+        <div class="sheet space-y-3">
+          <h2 class="pb-2.5 border-b border-[#E6EAF0]">3案 比較ボード</h2>
+          <div id="compareContainer"></div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- MOBILE BOTTOM BAR -->
+    <nav class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-[#FFFFFF] border-t border-[#D5DCE6] grid grid-cols-5 text-[11px]">
+      <button type="button" data-mnav="board" class="mnav-btn py-2 flex flex-col items-center justify-center gap-0.5 font-bold">
+        <i data-lucide="calendar" class="w-4 h-4"></i>
+        <span>併願表</span>
+      </button>
+      <button type="button" data-mnav="finder" class="mnav-btn py-2 flex flex-col items-center justify-center gap-0.5 font-bold">
+        <i data-lucide="search" class="w-4 h-4"></i>
+        <span>検索</span>
+      </button>
+      <button type="button" data-mnav="matrix" class="mnav-btn py-2 flex flex-col items-center justify-center gap-0.5 font-bold">
+        <i data-lucide="grid" class="w-4 h-4"></i>
+        <span>マップ</span>
+      </button>
+      <button type="button" data-mnav="branch" class="mnav-btn py-2 flex flex-col items-center justify-center gap-0.5 font-bold">
+        <i data-lucide="git-branch" class="w-4 h-4"></i>
+        <span>ガント</span>
+      </button>
+      <button type="button" data-mnav="cost" class="mnav-btn py-2 flex flex-col items-center justify-center gap-0.5 font-bold">
+        <i data-lucide="bar-chart-horizontal" class="w-4 h-4"></i>
+        <span>費用・比較</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- ======================= SLIDE-OVER SCHOOL SHEET ======================= -->
+  <div id="schoolDrawer" class="hidden fixed inset-0 z-40 bg-[#111318]/30 flex justify-end">
+    <div class="bg-[#FFFFFF] w-full max-w-lg h-full border-l border-[#D5DCE6] shadow-2xl flex flex-col overflow-hidden">
+      <div id="schoolDrawerHeader" class="px-5 py-3.5 bg-[#F8FAFC] border-b border-[#E6EAF0] flex items-start justify-between gap-3"></div>
+      <div id="schoolDrawerBody" class="p-5 overflow-y-auto thin-scroll flex-1 space-y-4"></div>
+    </div>
+  </div>
+
+  <!-- ======================= COMPACT DIALOGS ======================= -->
+  <div id="presetModal" class="hidden fixed inset-0 z-40 bg-[#111318]/35 flex items-center justify-center p-4">
+    <div class="bg-[#FFFFFF] w-full max-w-md rounded-[6px] border border-[#111318] shadow-xl p-4 space-y-3">
+      <div class="flex items-center justify-between pb-2 border-b border-[#E6EAF0]">
+        <h3>併願サンプルを展開</h3>
+        <button type="button" id="btnClosePreset" class="text-[#5E6675] hover:text-[#111318]" aria-label="閉じる"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div class="space-y-2 text-xs">
+        <button type="button" data-preset="girls_top" class="preset-choice w-full text-left p-3 rounded-[5px] bg-[#F8FAFC] hover:bg-[#E8F0FA] transition flex items-center justify-between gap-2">
+          <div>
+            <div class="font-bold text-sm text-[#111318]">女子・難関バランス</div>
+            <div class="text-[#5E6675] mt-0.5">栄東・明の星 → 2/1吉祥＋広尾PM → 2/2豊島岡 → 2/3鷗友</div>
+          </div>
+          <span class="px-2 py-1 rounded bg-white font-bold text-[#0B3B70] num shrink-0">四谷 64</span>
+        </button>
+        <button type="button" data-preset="boys_top" class="preset-choice w-full text-left p-3 rounded-[5px] bg-[#F8FAFC] hover:bg-[#E8F0FA] transition flex items-center justify-between gap-2">
+          <div>
+            <div class="font-bold text-sm text-[#111318]">男子・難関＆午後算数</div>
+            <div class="text-[#5E6675] mt-0.5">栄東・渋幕 → 2/1駒東＋都市大PM → 2/2聖光 → 2/3浅野</div>
+          </div>
+          <span class="px-2 py-1 rounded bg-white font-bold text-[#0B3B70] num shrink-0">四谷 66</span>
+        </button>
+        <button type="button" data-preset="coed_mid" class="preset-choice w-full text-left p-3 rounded-[5px] bg-[#F8FAFC] hover:bg-[#E8F0FA] transition flex items-center justify-between gap-2">
+          <div>
+            <div class="font-bold text-sm text-[#111318]">共学・大学付属バランス</div>
+            <div class="text-[#5E6675] mt-0.5">大宮開成・専松 → 2/1農大一＋青稜PM → 2/2法政二 → 2/3三田国際</div>
+          </div>
+          <span class="px-2 py-1 rounded bg-white font-bold text-[#0B3B70] num shrink-0">四谷 56</span>
+        </button>
+        <button type="button" data-preset="public_combo" class="preset-choice w-full text-left p-3 rounded-[5px] bg-[#F8FAFC] hover:bg-[#E8F0FA] transition flex items-center justify-between gap-2">
+          <div>
+            <div class="font-bold text-sm text-[#111318]">都立一貫＋私立併願</div>
+            <div class="text-[#5E6675] mt-0.5">栄東・市川 → 2/1広尾小石川＋農大一PM → 2/3都立小石川</div>
+          </div>
+          <span class="px-2 py-1 rounded bg-white font-bold text-[#0B3B70] num shrink-0">四谷 61</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div id="jsonModal" class="hidden fixed inset-0 z-40 bg-[#111318]/35 flex items-center justify-center p-4">
+    <div class="bg-[#FFFFFF] w-full max-w-sm rounded-[6px] border border-[#111318] shadow-xl p-4 space-y-3 text-xs">
+      <div class="flex items-center justify-between pb-2 border-b border-[#E6EAF0]">
+        <h3>データ保存・復元</h3>
+        <button type="button" id="btnCloseJson" class="text-[#5E6675] hover:text-[#111318]" aria-label="閉じる"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div class="grid grid-cols-2 gap-2 pt-1">
+        <button type="button" id="btnDownloadJson" class="btn-primary py-2.5 px-3 inline-flex items-center justify-center gap-1.5">
+          <i data-lucide="download" class="w-3.5 h-3.5"></i>
+          <span>JSON保存</span>
+        </button>
+        <label class="btn-outline py-2.5 px-3 inline-flex items-center justify-center gap-1.5 cursor-pointer font-bold">
+          <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+          <span>JSON読込</span>
+          <input type="file" id="inputJsonFile" accept=".json,application/json" class="hidden">
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <div id="guideModal" class="hidden fixed inset-0 z-40 bg-[#111318]/35 flex items-center justify-center p-4">
+    <div class="bg-[#FFFFFF] w-full max-w-lg rounded-[6px] border border-[#111318] shadow-xl p-5 space-y-4 text-xs">
+      <div class="flex items-center justify-between pb-2 border-b border-[#E6EAF0]">
+        <h3>アイコン凡例・模試換算表</h3>
+        <button type="button" id="btnCloseGuide" class="text-[#5E6675] hover:text-[#111318]" aria-label="閉じる"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <!-- Visual Conversion Table Instead of Prose Paragraphs! -->
+      <div>
+        <h4 class="mb-1.5">4大模試 80%偏差値 換算目安</h4>
+        <table class="w-full border-collapse text-center num border border-[#E6EAF0]">
+          <thead class="bg-[#F3F5F8] font-bold">
+            <tr><th class="p-1.5 border">四谷A80</th><th class="p-1.5 border">日能研R4</th><th class="p-1.5 border">SAPIX 80%</th><th class="p-1.5 border">首都模試80%</th></tr>
+          </thead>
+          <tbody>
+            <tr><td class="p-1.5 border font-bold">70</td><td class="p-1.5 border">69.5</td><td class="p-1.5 border">63.0</td><td class="p-1.5 border">77.5</td></tr>
+            <tr><td class="p-1.5 border font-bold">65</td><td class="p-1.5 border">64.5</td><td class="p-1.5 border">57.5</td><td class="p-1.5 border">74.0</td></tr>
+            <tr><td class="p-1.5 border font-bold">60</td><td class="p-1.5 border">59.5</td><td class="p-1.5 border">51.5</td><td class="p-1.5 border">70.5</td></tr>
+            <tr><td class="p-1.5 border font-bold">55</td><td class="p-1.5 border">55.0</td><td class="p-1.5 border">45.0</td><td class="p-1.5 border">66.5</td></tr>
+            <tr><td class="p-1.5 border font-bold">50</td><td class="p-1.5 border">50.0</td><td class="p-1.5 border">40.0</td><td class="p-1.5 border">61.5</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <div class="p-2.5 rounded bg-[#E8F5EE] text-[#136844]"><b>後出しOK</b>：先行校の発表後90分以上出願猶予あり</div>
+        <div class="p-2.5 rounded bg-[#FBF3E4] text-[#8E5606]"><b>延納</b>：一時金または無償で2月本命発表まで待機可</div>
+        <div class="p-2.5 rounded bg-[#FCEEEB] text-[#C93322]"><b>移動不可</b>：午前校の面接・終了時刻と午後集合が衝突</div>
+        <div class="p-2.5 rounded bg-[#F3F5F8] text-[#3E4552]"><b>要項確認</b>：未公表項目（推測値で埋めず明示）</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="confirmModal" class="hidden fixed inset-0 z-50 bg-[#111318]/35 flex items-center justify-center p-4">
+    <div class="bg-[#FFFFFF] w-full max-w-xs rounded-[6px] border border-[#111318] shadow-xl p-4 space-y-3 text-xs">
+      <h3 id="confirmTitle">確認</h3>
+      <p id="confirmMessage" class="text-[#3E4552] m-0"></p>
+      <div class="flex justify-end gap-2 pt-1">
+        <button type="button" id="btnConfirmCancel" class="btn-outline px-3 py-1.5">キャンセル</button>
+        <button type="button" id="btnConfirmOk" class="px-3 py-1.5 rounded-[5px] font-bold bg-[#C93322] text-white">白紙にする</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toastContainer" class="fixed bottom-16 md:bottom-5 right-4 z-50 space-y-2 pointer-events-none"></div>
+  <div id="printSheet"></div>
+
+  <script>
+    const MASTER_DATA = __MASTER_JSON__;
+  </script>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const TODAY_ANCHOR = "2026-12-09";
+      const STORAGE_KEY = "juken_scheduler_2027_v8_state";
+      const LEGACY_KEYS = ["juken_scheduler_2027_v7_state", "juken_scheduler_2027_v6_state"];
+
+      const SCHOOLS = MASTER_DATA.schools || [];
+      const SCHOOL_BY_ID = {};
+      const EXAM_BY_KEY = {};
+      SCHOOLS.forEach(function (s) {
+        SCHOOL_BY_ID[s.school_id] = s;
+        (s.exams || []).forEach(function (e) {
+          const key = s.school_id + ":" + e.exam_id;
+          EXAM_BY_KEY[key] = { school: s, exam: e, key: key };
+        });
+      });
+
+      const MOSHI_ANCHORS = [
+        [74, 73.5, 67.5, 80.0],
+        [70, 69.5, 63.0, 77.5],
+        [65, 64.5, 57.5, 74.0],
+        [60, 59.5, 51.5, 70.5],
+        [55, 55.0, 45.0, 66.5],
+        [50, 50.0, 40.0, 61.5],
+        [45, 44.5, 35.0, 56.0],
+        [35, 34.5, 27.0, 45.0],
+        [28, 28.0, 22.0, 38.0]
+      ];
+      const MOSHI_IDX = { yotsuya: 0, nichinoken: 1, sapix: 2, shutoken: 3 };
+      const MOSHI_META = {
+        yotsuya:    { label: "四谷A80", full: "四谷大塚 A80 / 早稲アカ" },
+        nichinoken: { label: "日能研R4", full: "日能研 R4" },
+        sapix:      { label: "SAPIX80", full: "SAPIX 80%" },
+        shutoken:   { label: "首都模試80", full: "首都圏模試 80%" }
+      };
+
+      function interp1D(val, fromCol, toCol) {
+        if (fromCol === toCol) return val;
+        const pts = MOSHI_ANCHORS.slice().sort(function (a, b) { return a[fromCol] - b[fromCol]; });
+        if (val <= pts[0][fromCol]) return Math.round((pts[0][toCol] + (val - pts[0][fromCol])) * 2) / 2;
+        const last = pts[pts.length - 1];
+        if (val >= last[fromCol]) return Math.round((last[toCol] + (val - last[fromCol])) * 2) / 2;
+        for (let i = 0; i < pts.length - 1; i++) {
+          const x0 = pts[i][fromCol], x1 = pts[i + 1][fromCol];
+          if (val >= x0 && val <= x1) {
+            const t = (x1 === x0) ? 0 : (val - x0) / (x1 - x0);
+            return Math.round((pts[i][toCol] + t * (pts[i + 1][toCol] - pts[i][toCol])) * 2) / 2;
+          }
+        }
+        return val;
+      }
+
+      function toYotsuya(val, moshi) { return interp1D(Number(val) || 55, MOSHI_IDX[moshi] || 0, 0); }
+      function fromYotsuya(yVal, moshi) { return moshi === "yotsuya" ? yVal : interp1D(Number(yVal) || 50, 0, MOSHI_IDX[moshi] || 0); }
+
+      function calcPassProb(myYotsuya, examYotsuya) {
+        const diff = myYotsuya - examYotsuya;
+        const p = 100 / (1 + Math.exp(-0.27726 * (diff + 5.0)));
+        return Math.max(5, Math.min(96, Math.round(p)));
+      }
+
+      function getZoneInfo(myYotsuya, examYotsuya) {
+        const diff = myYotsuya - examYotsuya;
+        const prob = calcPassProb(myYotsuya, examYotsuya);
+        if (diff >= 3) return { code: "safe", short: "安全", dotCls: "dot-safe", barCls: "bar-safe", tagCls: "tag-safe", prob: prob, diff: diff };
+        if (diff >= 0) return { code: "fit",  short: "適正", dotCls: "dot-fit",  barCls: "bar-fit",  tagCls: "tag-fit",  prob: prob, diff: diff };
+        if (diff >= -3) return { code: "chal", short: "挑戦", dotCls: "dot-chal", barCls: "bar-chal", tagCls: "tag-chal", prob: prob, diff: diff };
+        return { code: "hard", short: "高挑戦", dotCls: "dot-hard", barCls: "bar-hard", tagCls: "tag-hard", prob: prob, diff: diff };
+      }
+
+      const PRESETS = {
+        girls_top: {
+          gender: "girls", moshi: "yotsuya", myDev: 64,
+          patternName: "A案：女子難関バランス",
+          memo: "1月明の星 → 2/1吉祥＋広尾PM → 2/2豊島岡 → 2/3鷗友",
+          entries: [
+            { key: "c29:c29-1", priority: 5, role: "前受け", branchRule: "always", result: "pending" },
+            { key: "s21:21-1",  priority: 4, role: "お守り", branchRule: "always", result: "pending" },
+            { key: "s05:05-1",  priority: 2, role: "本命",   branchRule: "always", result: "pending" },
+            { key: "c03:c03-2", priority: 3, role: "挑戦",   branchRule: "always", result: "pending" },
+            { key: "s04:04-1",  priority: 1, role: "挑戦",   branchRule: "always", result: "pending" },
+            { key: "s06:06-2",  priority: 3, role: "相応",   branchRule: "if_prev_fail", result: "pending" }
+          ]
+        },
+        boys_top: {
+          gender: "boys", moshi: "yotsuya", myDev: 66,
+          patternName: "A案：男子難関＆午後算数",
+          memo: "渋幕5万円延納＋2/1都市大PMで初日合格確保",
+          entries: [
+            { key: "c29:c29-3", priority: 5, role: "前受け", branchRule: "always", result: "pending" },
+            { key: "c02:c02-1", priority: 3, role: "挑戦",   branchRule: "always", result: "pending" },
+            { key: "b07:b07-1", priority: 2, role: "本命",   branchRule: "always", result: "pending" },
+            { key: "b13:b13-2", priority: 4, role: "お守り", branchRule: "always", result: "pending" },
+            { key: "b03:b03-1", priority: 1, role: "挑戦",   branchRule: "always", result: "pending" },
+            { key: "b20:b20-1", priority: 3, role: "相応",   branchRule: "skip_if_top_pass", result: "pending" }
+          ]
+        },
+        coed_mid: {
+          gender: "all", moshi: "yotsuya", myDev: 56,
+          patternName: "A案：共学・付属バランス",
+          memo: "専松延納＋青稜PMから2/2法政第二本命",
+          entries: [
+            { key: "c78:c78-1", priority: 5, role: "前受け", branchRule: "always", result: "pending" },
+            { key: "c71:c71-1", priority: 4, role: "お守り", branchRule: "always", result: "pending" },
+            { key: "c11:c11-1", priority: 2, role: "本命",   branchRule: "always", result: "pending" },
+            { key: "c39:c39-1b",priority: 4, role: "お守り", branchRule: "always", result: "pending" },
+            { key: "c56:c56-1m",priority: 1, role: "本命",   branchRule: "always", result: "pending" },
+            { key: "c13:c13-m", priority: 3, role: "挑戦",   branchRule: "if_prev_fail", result: "pending" }
+          ]
+        },
+        public_combo: {
+          gender: "all", moshi: "yotsuya", myDev: 61,
+          patternName: "A案：都立一貫＋私立併願",
+          memo: "2/3都立小石川発表(2/9)まで私立延納で待機",
+          entries: [
+            { key: "c29:c29-1", priority: 5, role: "前受け", branchRule: "always", result: "pending" },
+            { key: "c24:c24-1", priority: 3, role: "相応",   branchRule: "always", result: "pending" },
+            { key: "c09:c09-1", priority: 2, role: "本命",   branchRule: "always", result: "pending" },
+            { key: "c11:c11-2", priority: 4, role: "お守り", branchRule: "always", result: "pending" },
+            { key: "c16:c16-1", priority: 1, role: "本命",   branchRule: "always", result: "pending" }
+          ]
+        }
+      };
+
+      function filterValidEntries(entries) {
+        return (entries || []).filter(function (en) { return Boolean(EXAM_BY_KEY[en.key]); });
+      }
+
+      function createDefaultState() {
+        return {
+          gender: "girls",
+          moshi: "yotsuya",
+          myDev: 64,
+          activeView: "board",
+          mobileSub: "board",
+          activePatternId: "A",
+          listSort: "fit",
+          checkedTodos: {},
+          filters: {
+            q: "",
+            prefs: ["東京", "神奈川", "埼玉", "千葉"],
+            slots: ["AM", "PM"],
+            zones: [],
+            tags: [],
+            exactDate: null,
+            exactSlot: null
+          },
+          patterns: [
+            {
+              id: "A",
+              name: PRESETS.girls_top.patternName,
+              memo: PRESETS.girls_top.memo,
+              entries: filterValidEntries(JSON.parse(JSON.stringify(PRESETS.girls_top.entries)))
+            },
+            {
+              id: "B",
+              name: "B案：強気チャレンジ",
+              memo: "2/1桜蔭挑戦＋新設大妻PMで初日安全網",
+              entries: filterValidEntries([
+                { key: "c29:c29-3", priority: 5, role: "前受け", branchRule: "always", result: "pending" },
+                { key: "s21:21-1",  priority: 4, role: "お守り", branchRule: "always", result: "pending" },
+                { key: "s02:02-1",  priority: 1, role: "挑戦",   branchRule: "always", result: "pending" },
+                { key: "s12:12-p",  priority: 5, role: "お守り", branchRule: "always", result: "pending" },
+                { key: "s04:04-1",  priority: 2, role: "挑戦",   branchRule: "always", result: "pending" },
+                { key: "s06:06-2",  priority: 3, role: "本命",   branchRule: "always", result: "pending" }
+              ])
+            },
+            {
+              id: "C",
+              name: "C案：堅実プラン",
+              memo: "連戦を抑えて確実に第1・第2志望を取り切る",
+              entries: filterValidEntries([
+                { key: "s22:22-1",  priority: 4, role: "前受け", branchRule: "always", result: "pending" },
+                { key: "s21:21-1",  priority: 3, role: "相応",   branchRule: "always", result: "pending" },
+                { key: "s06:06-1",  priority: 1, role: "本命",   branchRule: "always", result: "pending" },
+                { key: "s12:12-p",  priority: 4, role: "お守り", branchRule: "always", result: "pending" },
+                { key: "s05:05-2",  priority: 2, role: "本命",   branchRule: "skip_if_top_pass", result: "pending" }
+              ])
+            }
+          ]
+        };
+      }
+
+      let state = createDefaultState();
+      let undoStack = [];
+
+      function pushUndo(label) {
+        undoStack.push({
+          label: label,
+          patterns: JSON.parse(JSON.stringify(state.patterns)),
+          activePatternId: state.activePatternId,
+          gender: state.gender,
+          moshi: state.moshi,
+          myDev: state.myDev
+        });
+        if (undoStack.length > 15) undoStack.shift();
+      }
+
+      window.performUndo = function () {
+        if (undoStack.length === 0) return;
+        const snap = undoStack.pop();
+        state.patterns = snap.patterns;
+        state.activePatternId = snap.activePatternId;
+        state.gender = snap.gender;
+        state.moshi = snap.moshi;
+        state.myDev = snap.myDev;
+        saveState();
+        renderAll();
+        showToast("元に戻しました");
+      };
+
+      function saveState() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+      }
+
+      function loadState() {
+        try {
+          if (window.location.hash && window.location.hash.indexOf("#plan=") === 0) {
+            const raw = decodeURIComponent(escape(atob(window.location.hash.slice(6))));
+            const parsed = JSON.parse(raw);
+            if (parsed && Array.isArray(parsed.p)) {
+              state.gender = parsed.g || "girls";
+              state.moshi = parsed.m || "yotsuya";
+              state.myDev = Number(parsed.d) || 60;
+              state.activePatternId = parsed.a || "A";
+              state.patterns = parsed.p.map(function (pt, idx) {
+                return {
+                  id: pt.id || ["A", "B", "C"][idx] || "A",
+                  name: pt.n || ((pt.id || "A") + "案"),
+                  memo: pt.memo || "",
+                  entries: filterValidEntries((pt.e || []).map(function (x) {
+                    return { key: x[0], priority: Number(x[1]) || 3, role: x[2] || "相応", branchRule: x[3] || "always", result: x[4] || "pending" };
+                  }))
+                };
+              });
+              return;
+            }
+          }
+        } catch (e) {}
+
+        try {
+          let saved = localStorage.getItem(STORAGE_KEY);
+          for (let i = 0; !saved && i < LEGACY_KEYS.length; i++) saved = localStorage.getItem(LEGACY_KEYS[i]);
+          if (saved) {
+            const parsed = JSON.parse(saved);
+            if (parsed && Array.isArray(parsed.patterns) && parsed.patterns.length === 3) {
+              parsed.patterns.forEach(function (pt) {
+                pt.entries = filterValidEntries(pt.entries);
+                pt.memo = pt.memo || "";
+              });
+              const def = createDefaultState();
+              state = Object.assign(def, parsed);
+              state.filters = Object.assign(def.filters, parsed.filters || {});
+              if (!Array.isArray(state.filters.zones)) state.filters.zones = [];
+              if (!["board", "matrix", "branch", "cost"].includes(state.activeView)) state.activeView = "board";
+            }
+          }
+        } catch (e) {}
+      }
+
+      function showToast(msg, tone, withUndo) {
+        const wrap = document.getElementById("toastContainer");
+        if (!wrap) return;
+        const div = document.createElement("div");
+        div.className = "pointer-events-auto px-3 py-2 rounded-[5px] shadow-lg bg-[#111318] text-white text-xs font-medium flex items-center gap-2.5 transition-opacity";
+        const span = document.createElement("span");
+        span.textContent = msg;
+        div.appendChild(span);
+        if (withUndo && undoStack.length > 0) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "px-2 py-0.5 rounded bg-white text-[#111318] font-bold";
+          btn.textContent = "戻す";
+          btn.addEventListener("click", function () {
+            if (div.parentNode) div.parentNode.removeChild(div);
+            window.performUndo();
+          });
+          div.appendChild(btn);
+        }
+        wrap.appendChild(div);
+        setTimeout(function () {
+          div.style.opacity = "0";
+          setTimeout(function () { if (div.parentNode) div.parentNode.removeChild(div); }, 220);
+        }, withUndo ? 4000 : 2200);
+      }
+
+      let pendingConfirmFn = null;
+      function openConfirm(title, message, onOk) {
+        document.getElementById("confirmTitle").textContent = title;
+        document.getElementById("confirmMessage").textContent = message;
+        pendingConfirmFn = onOk;
+        document.getElementById("confirmModal").classList.remove("hidden");
+      }
+
+      function getActivePattern() {
+        return state.patterns.find(function (p) { return p.id === state.activePatternId; }) || state.patterns[0];
+      }
+
+      // ================= COMPACT FORMATTING HELPERS =================
+      const WEEKDAYS = ["日", "月", "火", "水", "木", "金", "土"];
+      function fmtMD(isoDate) {
+        if (!isoDate) return "—";
+        const p = isoDate.split("-");
+        return p.length === 3 ? (Number(p[1]) + "/" + Number(p[2])) : isoDate;
+      }
+
+      function fmtShortDate(isoDate) {
+        if (!isoDate) return "未定";
+        const p = isoDate.split("-");
+        if (p.length !== 3) return isoDate;
+        const dt = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+        return Number(p[1]) + "/" + Number(p[2]) + "(" + WEEKDAYS[dt.getDay()] + ")";
+      }
+
+      function fmtCompactDT(isoDate, timeStr, fullIsoDt) {
+        if (fullIsoDt && fullIsoDt.indexOf("T") !== -1) {
+          const p = fullIsoDt.split("T");
+          return fmtMD(p[0]) + " " + p[1].slice(0, 5);
+        }
+        if (!isoDate) return "要項確認";
+        return fmtMD(isoDate) + (timeStr ? " " + timeStr.slice(0, 5) : "");
+      }
+
+      function fmtDateTime(isoDate, timeStr, fullIsoDt) {
+        if (fullIsoDt && fullIsoDt.indexOf("T") !== -1) {
+          const p = fullIsoDt.split("T");
+          return fmtShortDate(p[0]) + " " + p[1].slice(0, 5);
+        }
+        if (!isoDate) return "要項確認";
+        return fmtShortDate(isoDate) + (timeStr ? " " + timeStr : "");
+      }
+
+      function toEpochMinutes(isoDate, timeStr, fullIsoDt, fallbackEndOfDay) {
+        let dStr = isoDate, tStr = timeStr;
+        if (fullIsoDt && fullIsoDt.indexOf("T") !== -1) {
+          const p = fullIsoDt.split("T");
+          dStr = p[0];
+          tStr = p[1].slice(0, 5);
+        }
+        if (!dStr) return null;
+        const dp = dStr.split("-");
+        if (dp.length !== 3) return null;
+        let hh = fallbackEndOfDay ? 23 : 12, mm = fallbackEndOfDay ? 59 : 0;
+        if (tStr && /^\d{1,2}:\d{2}/.test(tStr)) {
+          const tp = tStr.split(":");
+          hh = Number(tp[0]);
+          mm = Number(tp[1]);
+        } else if ((tStr === null || tStr === undefined) && !fullIsoDt && fallbackEndOfDay === null) {
+          return null;
+        }
+        return Math.floor(new Date(Number(dp[0]), Number(dp[1]) - 1, Number(dp[2]), hh, mm, 0).getTime() / 60000);
+      }
+
+      function fmtYen(n) {
+        if (n === null || n === undefined || Number.isNaN(Number(n))) return "要項確認";
+        return "¥" + Math.round(Number(n)).toLocaleString("ja-JP");
+      }
+
+      function fmtManYen(n) {
+        if (!n) return "¥0";
+        const man = Math.round(Number(n) / 1000) / 10;
+        return "¥" + man + "万";
+      }
+
+      function esc(str) {
+        if (str === null || str === undefined) return "";
+        return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+      }
+
+      function shortSchoolName(name) {
+        return name
+          .replace("渋谷教育学園幕張", "渋幕")
+          .replace("渋谷教育学園渋谷", "渋渋")
+          .replace("慶應義塾湘南藤沢", "慶應SFC")
+          .replace("慶應義塾普通部", "慶應普通部")
+          .replace("慶應義塾中等部", "慶應中等部")
+          .replace("早稲田大学高等学院", "早大学院")
+          .replace("豊島岡女子学園", "豊島岡女子")
+          .replace("鷗友学園女子", "鷗友学園")
+          .replace("浦和明の星女子", "浦和明の星")
+          .replace("フェリス女学院", "フェリス")
+          .replace("東京農業大学第一", "農大第一")
+          .replace("東京都市大学付属", "都市大付属")
+          .replace("東邦大学付属東邦", "東邦大東邦")
+          .replace("三田国際科学学園", "三田国際")
+          .replace("広尾学園小石川", "広尾小石川")
+          .replace("東京都立", "都立")
+          .replace("神奈川県立", "県立")
+          .replace("千葉県立", "県立")
+          .replace("埼玉県立", "県立")
+          .replace("高等学校附属", "附")
+          .replace("中等教育", "")
+          .replace("教育学部附属", "附")
+          .replace("大学附属", "大附")
+          .replace("大学付属", "大付")
+          .replace("女子学園", "女子")
+          .replace("中等科", "")
+          .replace("中学部", "")
+          .replace("（旧：藤村女子）", "");
+      }
+
+      function shortRoundLabel(lbl) {
+        return (lbl || "")
+          .replace(/（.*?）/g, "")
+          .replace(/^第(\d+)回/, "$1回")
+          .replace(/^第(\d+)次/, "$1次")
+          .replace("一般入試", "一般")
+          .replace("帰国生入試", "帰国")
+          .trim() || lbl;
+      }
+
+      // ================= FILTERING & COMPATIBILITY =================
+      function isExamEligibleForGender(school, exam, gender) {
+        if (gender === "all") return true;
+        const st = school.type || "", df = exam.deviation_for || "共通";
+        if (gender === "girls") return st !== "男子校" && df !== "男子";
+        if (gender === "boys") return st !== "女子校" && df !== "女子";
+        return true;
+      }
+
+      function hasDeferOrLongGrace(exam) {
+        const c = exam.costs;
+        if (c && (c.defer_available || c.defer_until || c.facility_defer_until)) return true;
+        return Boolean(exam.enrollment_deadline && exam.enrollment_deadline >= "2027-02-05");
+      }
+
+      function isLateAppPossible(exam) {
+        if (!exam.application_deadline || !exam.date) return false;
+        const dDiff = (new Date(exam.date) - new Date(exam.application_deadline)) / 86400000;
+        return dDiff <= 0 || (dDiff <= 1 && (!exam.application_deadline_time || exam.application_deadline_time >= "15:00"));
+      }
+
+      function getFilteredExamRecords(ignoreExactSlot) {
+        const f = state.filters;
+        const myY = toYotsuya(state.myDev, state.moshi);
+        const q = (f.q || "").trim().toLowerCase();
+        const out = [];
+
+        SCHOOLS.forEach(function (s) {
+          if (f.prefs.indexOf(s.prefecture) === -1) return;
+          const schoolText = [s.name, s.station || "", s.municipality || "", s.features || "", s.funding || ""].join(" ").toLowerCase();
+          (s.exams || []).forEach(function (e) {
+            if (!isExamEligibleForGender(s, e, state.gender)) return;
+            if (!ignoreExactSlot && f.exactDate) {
+              if (f.exactDate === "JAN") {
+                if (e.date >= "2027-02-01") return;
+              } else if (f.exactDate === "2027-02-05+") {
+                if (e.date < "2027-02-05") return;
+              } else if (e.date !== f.exactDate) {
+                return;
+              }
+              if (f.exactSlot && e.slot !== f.exactSlot) return;
+            } else if (f.slots.indexOf(e.slot) === -1) {
+              return;
+            }
+
+            if (f.zones && f.zones.length > 0) {
+              const z = getZoneInfo(myY, e.hensachi_yotsuya80);
+              if (f.zones.indexOf(z.code) === -1) return;
+            }
+
+            const subj = (e.subjects || "") + " " + (e.label || "");
+            if (f.tags.indexOf("2ka") !== -1 && !/2科|1科|算数|国語|英語/.test(subj)) return;
+            if (f.tags.indexOf("sansu") !== -1 && !/算数1科|算数選抜|算数午後|算数特/.test(subj)) return;
+            if (f.tags.indexOf("tekisei") !== -1 && !(s.funding === "公立" || s.funding === "国立" || /適性/.test(subj))) return;
+            if (f.tags.indexOf("eiken") !== -1 && !(e.eiken || s.eiken_summary || /英語|グローバル/.test(subj))) return;
+            if (f.tags.indexOf("defer") !== -1 && !hasDeferOrLongGrace(e)) return;
+            if (f.tags.indexOf("lateapp") !== -1 && !isLateAppPossible(e)) return;
+
+            if (q && (schoolText + " " + e.label + " " + (e.subjects || "")).toLowerCase().indexOf(q) === -1) return;
+            out.push({ school: s, exam: e, key: s.school_id + ":" + e.exam_id });
+          });
+        });
+        return out;
+      }
+
+      // Compact visual badges for candidate rows (max 2-4 words per badge!)
+      function evalCandidateBadges(school, exam, entries) {
+        const badges = [];
+        entries.forEach(function (en) {
+          if (en.result === "skip") return;
+          const rec = EXAM_BY_KEY[en.key];
+          if (!rec || rec.exam.date !== exam.date) return;
+          if (exam.slot === "PM" && rec.exam.slot === "AM") {
+            if (rec.exam.am_restricts_pm === "impossible") {
+              badges.push({ tone: "err", text: "✕ AM拘束" });
+            } else if (rec.exam.am_restricts_pm === "tight_1400") {
+              badges.push({ tone: "warn", text: "△ 14時終" });
+            } else {
+              badges.push({ tone: "good", text: "AM接続OK" });
+            }
+          } else if (exam.slot === "AM" && rec.exam.slot === "PM" && exam.am_restricts_pm === "impossible") {
+            badges.push({ tone: "err", text: "✕ PM衝突" });
+          }
+        });
+
+        const pst = evalPostApplicationStatus({ key: school.school_id + ":" + exam.exam_id, priority: 4 }, entries);
+        if (pst.code === "ok") badges.push({ tone: "good", text: "後出しOK" });
+        else if (pst.code === "tight") badges.push({ tone: "warn", text: "直前出願" });
+
+        const c = exam.costs || {};
+        if (c.defer_available) {
+          badges.push({ tone: "good", text: c.defer_deposit_jpy ? ("延納" + Math.round(c.defer_deposit_jpy / 10000) + "万") : "延納0円" });
+        }
+        return badges;
+      }
+
+      // ================= FEE & POST-APPLICATION ENGINE =================
+      function calcPatternFees(entries) {
+        const bySchool = {};
+        entries.forEach(function (en) {
+          const rec = EXAM_BY_KEY[en.key];
+          if (!rec || en.result === "skip") return;
+          const sid = rec.school.school_id;
+          if (!bySchool[sid]) bySchool[sid] = [];
+          bySchool[sid].push({ entry: en, school: rec.school, exam: rec.exam });
+        });
+
+        let totalDiscounted = 0, totalRaw = 0, postSavable = 0, kaichiBilled = false;
+        const schoolBreakdowns = [];
+
+        Object.keys(bySchool).forEach(function (sid) {
+          const items = bySchool[sid];
+          const s = items[0].school, name = s.name, n = items.length;
+          const rawSum = items.reduce(function (acc, it) {
+            return acc + (s.funding !== "私立" ? (Number(it.exam.fee_jpy) || 2200) : (Number(it.exam.fee_jpy) || 25000));
+          }, 0);
+          totalRaw += rawSum;
+
+          let discSum = rawSum, appliedRule = null;
+          if (/^開智/.test(name)) {
+            if (!kaichiBilled) { discSum = 20000; kaichiBilled = true; appliedRule = "開智グループ定額 2万"; }
+            else { discSum = 0; appliedRule = "グループ定額内"; }
+          } else if (name.indexOf("栄東") !== -1) {
+            discSum = n <= 2 ? 25000 : 35000;
+            if (n >= 2) appliedRule = "複数回割引";
+          } else if (name.indexOf("渋谷教育学園渋谷") !== -1) {
+            discSum = [0, 23000, 38000, 53000][Math.min(n, 3)] + Math.max(0, n - 3) * 23000;
+            if (n >= 2) appliedRule = "同時出願割引";
+          } else if (name.indexOf("広尾学園") !== -1 && name.indexOf("小石川") === -1) {
+            discSum = [0, 25000, 25000, 30000, 35000, 40000][Math.min(n, 5)];
+            if (n >= 2) appliedRule = "2回まで2.5万";
+          } else if (name.indexOf("三田国際") !== -1) {
+            discSum = Math.ceil(n / 3) * 25000;
+            if (n >= 2) appliedRule = "3回まで2.5万";
+          } else if (name.indexOf("東京農業大学第一") !== -1 || name.indexOf("専修大学松戸") !== -1 || name.indexOf("跡見学園") !== -1 || name.indexOf("桐朋女子") !== -1) {
+            discSum = n === 1 ? 25000 : 35000;
+            if (n >= 2) appliedRule = "複数回3.5万";
+          } else if (name.indexOf("東京都市大学付属") !== -1 || name.indexOf("昭和女子大学") !== -1 || name.indexOf("佼成学園") !== -1) {
+            discSum = 25000;
+            if (n >= 2) appliedRule = "定額2.5万";
+          } else if (name.indexOf("京華女子") !== -1) {
+            discSum = 23000;
+            if (n >= 2) appliedRule = "定額2.3万";
+          } else if (name.indexOf("鷗友学園") !== -1 || name.indexOf("東洋英和") !== -1 || name.indexOf("暁星") !== -1 || name.indexOf("山手学院") !== -1) {
+            discSum = n === 1 ? 25000 : 40000;
+            if (n >= 2) appliedRule = "2回4万";
+          } else if (name === "桐朋") {
+            discSum = n === 1 ? 25000 : 38000;
+            if (n >= 2) appliedRule = "2回3.8万";
+          } else if (name.indexOf("山脇学園") !== -1 || name.indexOf("恵泉女学園") !== -1 || name.indexOf("晃華学園") !== -1) {
+            discSum = [0, 25000, 40000, 50000][Math.min(n, 3)] + Math.max(0, n - 3) * 25000;
+            if (n >= 2) appliedRule = "同時出願割引";
+          } else if (name.indexOf("三輪田学園") !== -1) {
+            discSum = [0, 23000, 40000, 50000, 55000][Math.min(n, 4)];
+            if (n >= 2) appliedRule = "同時出願割引";
+          } else if (name.indexOf("大宮開成") !== -1 || name.indexOf("埼玉栄") !== -1 || name.indexOf("芝国際") !== -1 || name.indexOf("東京女学館") !== -1 || name.indexOf("吉祥寺湧水") !== -1) {
+            discSum = 25000 + (n - 1) * 5000;
+            if (n >= 2) appliedRule = "2回目〜+5千円";
+          } else if (name.indexOf("淑徳与野") !== -1 || name.indexOf("桐蔭学園") !== -1) {
+            discSum = 25000 + (n - 1) * 10000;
+            if (n >= 2) appliedRule = "2回目〜+1万";
+          } else if (name.indexOf("実践女子") !== -1) {
+            discSum = 22000 + (n - 1) * 10000;
+            if (n >= 2) appliedRule = "2回目〜+1万";
+          } else if (name.indexOf("神奈川学園") !== -1 || name.indexOf("聖園女学院") !== -1) {
+            discSum = 20000 + (n - 1) * 10000;
+            if (n >= 2) appliedRule = "2回目〜+1万";
+          } else if (name.indexOf("麗澤") !== -1) {
+            discSum = 22000 + (n - 1) * 11000;
+            if (n >= 2) appliedRule = "2回目〜+1.1万";
+          } else if (name.indexOf("芝浦工業大学柏") !== -1) {
+            discSum = n === 1 ? 26000 : 45000;
+            if (n >= 2) appliedRule = "複数回4.5万";
+          } else if (name.indexOf("芝浦工業大学附属") !== -1) {
+            discSum = [0, 30000, 50000, 60000][Math.min(n, 3)];
+            if (n >= 2) appliedRule = "同時出願割引";
+          } else if (name.indexOf("世田谷学園") !== -1) {
+            let mainCnt = 0, sansuCnt = 0;
+            items.forEach(function (it) { if ((it.exam.fee_jpy || 24000) <= 12000) sansuCnt++; else mainCnt++; });
+            discSum = (mainCnt > 0 ? [0, 24000, 36000, 48000][Math.min(mainCnt, 3)] : 0) + sansuCnt * 10000;
+            if (mainCnt >= 2) appliedRule = "同時出願割引";
+          }
+
+          totalDiscounted += discSum;
+          items.forEach(function (it) {
+            const pst = evalPostApplicationStatus(it.entry, entries);
+            if ((pst.code === "ok" || pst.code === "tight") && n === 1) postSavable += discSum;
+          });
+
+          schoolBreakdowns.push({ school: s, items: items, rawSum: rawSum, discSum: discSum, savedByBundle: rawSum - discSum, appliedRule: appliedRule });
+        });
+
+        return {
+          totalRaw: totalRaw,
+          totalDiscounted: totalDiscounted,
+          bundleSavings: totalRaw - totalDiscounted,
+          postSavable: postSavable,
+          preCommitted: Math.max(0, totalDiscounted - postSavable),
+          schoolBreakdowns: schoolBreakdowns
+        };
+      }
+
+      function evalPostApplicationStatus(targetEntry, allEntries) {
+        const rec = EXAM_BY_KEY[targetEntry.key];
+        if (!rec) return { code: "unknown", label: "要項確認", fromLabel: "" };
+        const e = rec.exam, s = rec.school;
+        if (s.funding === "国立" || s.funding === "公立") return { code: "pre", label: "事前出願", fromLabel: "" };
+        if (!e.application_deadline) return { code: "unknown", label: "要項確認", fromLabel: "" };
+
+        const appMin = toEpochMinutes(e.application_deadline, e.application_deadline_time || "15:00", null, false);
+        const examStartMin = toEpochMinutes(e.date, e.slot === "PM" ? "14:30" : "08:30", null, false);
+
+        const earlierResults = [];
+        allEntries.forEach(function (other) {
+          if (other.key === targetEntry.key || other.result === "skip") return;
+          const oRec = EXAM_BY_KEY[other.key];
+          if (!oRec) return;
+          const oe = oRec.exam;
+          if (oe.date > e.date) return;
+          if (oe.date === e.date && !(oe.slot === "AM" && e.slot === "PM")) return;
+          const resMin = toEpochMinutes(oe.result_date, null, oe.result_datetime, false);
+          const myPrio = targetEntry.priority || 4;
+          const otherPrio = other.priority || 3;
+          const meaningfulPreceding = (otherPrio <= myPrio) || (oe.date >= "2027-02-01" && e.date >= "2027-02-01");
+          if (resMin !== null && resMin < examStartMin && meaningfulPreceding) {
+            earlierResults.push({ school: oRec.school, exam: oe, resMin: resMin, priority: otherPrio });
+          }
+        });
+
+        if (e.date >= "2027-02-01" && e.application_deadline <= "2027-01-29") return { code: "pre", label: "事前出願", fromLabel: "" };
+        if (earlierResults.length === 0) return { code: "pre", label: "事前出願", fromLabel: "" };
+
+        const febEarlier = earlierResults.filter(function (r) { return r.exam.date >= "2027-02-01"; });
+        const pool = febEarlier.length > 0 ? febEarlier : earlierResults;
+        pool.sort(function (a, b) { return a.priority - b.priority || b.resMin - a.resMin; });
+
+        let bestOk = null, bestTight = null;
+        pool.forEach(function (r) {
+          const margin = appMin - r.resMin;
+          const tag = shortSchoolName(r.school.name) + " " + fmtCompactDT(r.exam.result_date, null, r.exam.result_datetime) + "発";
+          if (margin >= 90 && !bestOk) bestOk = { tag: tag, margin: margin };
+          else if (margin >= 30 && margin < 90 && !bestTight) bestTight = { tag: tag, margin: margin };
+        });
+
+        if (bestOk) return { code: "ok", label: "後出しOK", fromLabel: bestOk.tag, margin: bestOk.margin };
+        if (bestTight) return { code: "tight", label: "直前" + bestTight.margin + "分", fromLabel: bestTight.tag, margin: bestTight.margin };
+        return { code: "pre", label: "事前出願", fromLabel: "" };
+      }
+
+      // ================= VISUAL SIGNAL DIAGNOSTICS (DIAGRAM FLOWS, ZERO PROSE!) =================
+      function runVisualSignals(pattern) {
+        const entries = pattern.entries || [];
+        const myY = toYotsuya(state.myDev, state.moshi);
+        const signals = []; // { level: 'high'|'warn'|'good'|'info', badge: str, leftNode: str, arrow: str, rightNode: str, verdict: str, actionFn?: str, actionText?: str }
+
+        if (entries.length === 0) return signals;
+
+        const byDate = {};
+        entries.forEach(function (en) {
+          if (en.result === "skip") return;
+          const rec = EXAM_BY_KEY[en.key];
+          if (!rec) return;
+          const d = rec.exam.date;
+          if (!byDate[d]) byDate[d] = { AM: [], PM: [] };
+          byDate[d][rec.exam.slot].push({ entry: en, school: rec.school, exam: rec.exam });
+        });
+
+        // 1. AM -> PM Mobility Signals
+        Object.keys(byDate).sort().forEach(function (d) {
+          const day = byDate[d];
+          if (day.AM.length > 0 && day.PM.length > 0) {
+            day.AM.forEach(function (am) {
+              day.PM.forEach(function (pm) {
+                const rest = am.exam.am_restricts_pm;
+                const pmAsm = pm.exam.pm_assembly_time;
+                if (rest === "impossible") {
+                  signals.push({
+                    level: "high",
+                    badge: fmtMD(d) + " 移動不可",
+                    leftNode: shortSchoolName(am.school.name) + " AM",
+                    arrow: "✕",
+                    rightNode: shortSchoolName(pm.school.name) + " PM",
+                    verdict: "午前面接拘束",
+                    actionDate: d, actionSlot: "PM", actionText: "PM変更"
+                  });
+                } else if (rest === "tight_1400") {
+                  const isLateOk = pmAsm && /15:30|15:45|16:00|17:00/.test(pmAsm);
+                  signals.push({
+                    level: isLateOk ? "warn" : "high",
+                    badge: fmtMD(d) + " 時間注意",
+                    leftNode: shortSchoolName(am.school.name) + " (14:00終)",
+                    arrow: "→",
+                    rightNode: shortSchoolName(pm.school.name) + " (" + (pmAsm || "要確認") + ")",
+                    verdict: isLateOk ? "経路確認" : "集合衝突リスク",
+                    actionDate: d, actionSlot: "PM", actionText: "PM比較"
+                  });
+                } else if (am.school.prefecture !== pm.school.prefecture) {
+                  signals.push({
+                    level: "warn",
+                    badge: fmtMD(d) + " 都県移動",
+                    leftNode: shortSchoolName(am.school.name) + "(" + am.school.prefecture + ")",
+                    arrow: "→",
+                    rightNode: shortSchoolName(pm.school.name) + "(" + (pmAsm || pm.school.prefecture) + ")",
+                    verdict: "乗換確認"
+                  });
+                }
+              });
+            });
+          }
+        });
+
+        // 2. Stage-2 & Public School Collisions
+        const pub203 = [];
+        entries.forEach(function (en) {
+          if (en.result === "skip") return;
+          const rec = EXAM_BY_KEY[en.key];
+          if (!rec) return;
+          if (rec.school.funding === "公立" && (rec.school.prefecture === "東京" || rec.school.prefecture === "神奈川") && rec.exam.date === "2027-02-03") {
+            pub203.push(shortSchoolName(rec.school.name));
+          }
+          let s2 = null;
+          if (rec.school.name.indexOf("慶應義塾中等部") !== -1) s2 = "2027-02-05";
+          if (rec.school.name.indexOf("慶應義塾湘南藤沢") !== -1 && !rec.exam.returnee) s2 = "2027-02-04";
+          if (s2 && byDate[s2] && (byDate[s2].AM.length + byDate[s2].PM.length) > 0) {
+            const col = byDate[s2].AM.concat(byDate[s2].PM).map(function (x) { return shortSchoolName(x.school.name); }).join("・");
+            signals.push({
+              level: "warn",
+              badge: fmtMD(s2) + " 2次重複",
+              leftNode: shortSchoolName(rec.school.name) + " 2次",
+              arrow: "⇄",
+              rightNode: col,
+              verdict: "1次合否で分岐"
+            });
+          }
+        });
+        if (pub203.length >= 2) {
+          signals.push({
+            level: "high",
+            badge: "公立併願不可",
+            leftNode: pub203[0],
+            arrow: "✕",
+            rightNode: pub203.slice(1).join("・"),
+            verdict: "1校に絞る"
+          });
+        }
+
+        // 3. Deposit / Sunk Fee Signals
+        entries.forEach(function (en) {
+          if (en.result === "skip" || en.role === "前受け") return;
+          const rec = EXAM_BY_KEY[en.key];
+          if (!rec || rec.school.funding === "国立" || rec.school.funding === "公立") return;
+          const e = rec.exam, c = e.costs || {};
+          const higher = entries.filter(function (o) { return o.key !== en.key && o.result !== "skip" && o.priority < en.priority && EXAM_BY_KEY[o.key]; });
+          if (!higher.length) return;
+
+          let maxHMin = null, maxHRec = null;
+          higher.forEach(function (h) {
+            const hr = EXAM_BY_KEY[h.key];
+            const rm = toEpochMinutes(hr.exam.result_date, "12:00", hr.exam.result_datetime, false);
+            if (rm !== null && (maxHMin === null || rm > maxHMin)) { maxHMin = rm; maxHRec = hr; }
+          });
+          if (maxHMin === null) return;
+
+          let finalMin = toEpochMinutes(e.enrollment_deadline, e.enrollment_deadline_time || "16:00", null, false);
+          if (c.defer_until) {
+            const dm = toEpochMinutes(c.defer_until.split("T")[0], c.defer_until.indexOf("T") !== -1 ? c.defer_until.split("T")[1] : "16:00", c.defer_until, false);
+            if (dm && (!finalMin || dm > finalMin)) finalMin = dm;
+          }
+          const initMin = toEpochMinutes(e.enrollment_deadline, e.enrollment_deadline_time || "16:00", null, false);
+          if (finalMin === null) return;
+
+          if (finalMin < maxHMin + 60) {
+            signals.push({
+              level: "high",
+              badge: "手続先払い",
+              leftNode: shortSchoolName(rec.school.name) + " 締 " + fmtCompactDT(e.enrollment_deadline, e.enrollment_deadline_time, c.defer_until),
+              arrow: "<",
+              rightNode: shortSchoolName(maxHRec.school.name) + " 発 " + fmtCompactDT(maxHRec.exam.result_date, null, maxHRec.exam.result_datetime),
+              verdict: fmtManYen(c.entrance_fee_jpy || 300000)
+            });
+          } else if (c.defer_available && initMin !== null && initMin < maxHMin + 60) {
+            const dep = c.defer_deposit_jpy || 0;
+            signals.push({
+              level: dep > 0 ? "warn" : "good",
+              badge: "延納接続",
+              leftNode: shortSchoolName(rec.school.name),
+              arrow: "→",
+              rightNode: shortSchoolName(maxHRec.school.name) + " 発表まで待機",
+              verdict: dep > 0 ? ("一時金 " + fmtManYen(dep)) : "延納 0円"
+            });
+          }
+        });
+
+        // 4. Post-result application savings signals
+        entries.forEach(function (en) {
+          if (en.result === "skip") return;
+          const st = evalPostApplicationStatus(en, entries);
+          const rec = EXAM_BY_KEY[en.key];
+          if (rec && (st.code === "ok" || st.code === "tight")) {
+            signals.push({
+              level: "good",
+              badge: st.label,
+              leftNode: st.fromLabel,
+              arrow: "→",
+              rightNode: shortSchoolName(rec.school.name) + " 締 " + fmtCompactDT(rec.exam.application_deadline, rec.exam.application_deadline_time, null),
+              verdict: "温存可 " + fmtManYen(rec.exam.fee_jpy || 25000)
+            });
+          }
+        });
+
+        // 5. Stamina & Safety Net check
+        const febDates = ["2027-02-01", "2027-02-02", "2027-02-03", "2027-02-04", "2027-02-05"];
+        let dh = 0, maxDh = 0;
+        febDates.forEach(function (d) {
+          if (byDate[d] && byDate[d].AM.length > 0 && byDate[d].PM.length > 0) { dh++; if (dh > maxDh) maxDh = dh; }
+          else dh = 0;
+        });
+        if (maxDh >= 2) {
+          signals.push({
+            level: "warn",
+            badge: "連戦負荷",
+            leftNode: "AM＋PM 受験",
+            arrow: "×",
+            rightNode: maxDh + "日連続",
+            verdict: "午後休養条件を設定"
+          });
+        }
+
+        const hasSafe = entries.some(function (en) {
+          const rec = EXAM_BY_KEY[en.key];
+          return rec && (myY - rec.exam.hensachi_yotsuya80) >= 1;
+        });
+        if (!hasSafe) {
+          signals.push({
+            level: "high",
+            badge: "安全圏なし",
+            leftNode: "全枠",
+            arrow: "!",
+            rightNode: "挑戦校のみ",
+            verdict: "安全校を追加",
+            actionZone: "safe", actionText: "安全圏を見る"
+          });
+        }
+
+        return signals;
+      }
+
+      function calcPortfolioStats(pattern) {
+        const myY = toYotsuya(state.myDev, state.moshi);
+        const active = (pattern.entries || []).filter(function (en) { return en.result !== "skip" && EXAM_BY_KEY[en.key]; });
+        let failAll = 1.0, failTop = 1.0, topCount = 0;
+        const slotBestProb = {}, slotBestTopProb = {};
+
+        active.forEach(function (en) {
+          const rec = EXAM_BY_KEY[en.key];
+          const p = calcPassProb(myY, rec.exam.hensachi_yotsuya80) / 100;
+          const slKey = rec.exam.date + "_" + rec.exam.slot;
+          slotBestProb[slKey] = Math.max(slotBestProb[slKey] || 0, p);
+          if (en.priority <= 2 || en.role === "本命") {
+            topCount++;
+            slotBestTopProb[slKey] = Math.max(slotBestTopProb[slKey] || 0, p);
+          }
+        });
+
+        Object.keys(slotBestProb).forEach(function (k) { failAll *= (1 - slotBestProb[k]); });
+        Object.keys(slotBestTopProb).forEach(function (k) { failTop *= (1 - slotBestTopProb[k]); });
+
+        return {
+          totalEntries: active.length,
+          uniqueSchools: new Set(active.map(function (en) { return EXAM_BY_KEY[en.key].school.school_id; })).size,
+          anyPassPct: active.length ? Math.round((1 - failAll) * 1000) / 10 : 0,
+          topPassPct: topCount ? Math.round((1 - failTop) * 1000) / 10 : 0
+        };
+      }
+
+      // ================= INTERACTIVE HANDLERS =================
+      window.toggleExamInPattern = function (key, defaultRole) {
+        const pat = getActivePattern();
+        const rec = EXAM_BY_KEY[key];
+        if (!rec) return;
+        const idx = pat.entries.findIndex(function (e) { return e.key === key; });
+
+        if (idx !== -1) {
+          pushUndo("削除");
+          pat.entries.splice(idx, 1);
+          saveState();
+          renderAll();
+          showToast(shortSchoolName(rec.school.name) + " を外しました", "info", true);
+        } else {
+          pushUndo("追加");
+          const myY = toYotsuya(state.myDev, state.moshi);
+          const diff = myY - rec.exam.hensachi_yotsuya80;
+          let role = defaultRole || (rec.exam.date < "2027-02-01" ? (diff >= 2 ? "お守り" : "前受け") : diff <= -2 ? "挑戦" : diff >= 3 ? "お守り" : "本命");
+          pat.entries.push({
+            key: key,
+            priority: Math.min(8, Math.max(1, pat.entries.length + 1)),
+            role: role,
+            branchRule: "always",
+            result: "pending"
+          });
+          saveState();
+          renderAll();
+          showToast(shortSchoolName(rec.school.name) + " を追加", "info", true);
+        }
+      };
+
+      window.targetSlot = function (dateCode, slotCode, zoneCode) {
+        if (zoneCode) {
+          state.filters.zones = [zoneCode];
+          state.filters.exactDate = null;
+          state.filters.exactSlot = null;
+        } else {
+          const same = state.filters.exactDate === dateCode && state.filters.exactSlot === slotCode;
+          state.filters.exactDate = same ? null : dateCode;
+          state.filters.exactSlot = same ? null : slotCode;
+          if (!same) state.filters.slots = ["AM", "PM"];
+        }
+        state.activeView = "board";
+        state.mobileSub = "finder";
+        saveState();
+        renderAll();
+      };
+
+      window.switchActivePattern = function (patId) {
+        state.activePatternId = patId;
+        saveState();
+        renderAll();
+      };
+
+      window.switchMainView = function (viewCode) {
+        state.activeView = viewCode;
+        state.mobileSub = viewCode === "board" ? "board" : viewCode;
+        saveState();
+        renderAll();
+      };
+
+      window.updateEntryField = function (key, field, value) {
+        const pat = getActivePattern();
+        const target = pat.entries.find(function (e) { return e.key === key; });
+        if (!target) return;
+        target[field] = field === "priority" ? Number(value) : value;
+        saveState();
+        renderAll();
+      };
+
+      window.toggleTodoItem = function (todoId) {
+        state.checkedTodos[todoId] = !state.checkedTodos[todoId];
+        saveState();
+        renderBranchView();
+      };
+
+      // Slide-Over School Sheet (Clean Visual Timeline & Cards, Minimal Words!)
+      let currentOpenSchoolId = null;
+      window.openSchoolDetail = function (schoolId, focusExamId) {
+        const s = SCHOOL_BY_ID[schoolId];
+        if (!s) return;
+        currentOpenSchoolId = schoolId;
+        const myY = toYotsuya(state.myDev, state.moshi);
+        const pat = getActivePattern();
+        const inPatMap = {};
+        pat.entries.forEach(function (en) { inPatMap[en.key] = en; });
+        const firstCost = (s.exams.find(function (e) { return e.costs; }) || {}).costs || null;
+
+        document.getElementById("schoolDrawerHeader").innerHTML =
+          '<div class="min-w-0">' +
+            '<div class="flex items-center gap-2 text-xs text-[#5E6675]">' +
+              '<span class="font-bold text-[#0B3B70]">' + esc(s.prefecture) + '・' + esc(s.funding || "私立") + '・' + esc(s.type) + '</span>' +
+              (s.station ? '<span>' + esc(s.station) + '</span>' : '') +
+            '</div>' +
+            '<h2 class="text-lg text-[#111318] mt-0.5">' + esc(s.name) + '</h2>' +
+          '</div>' +
+          '<button type="button" onclick="closeSchoolDetail()" class="btn-outline w-8 h-8 inline-flex items-center justify-center text-[#3E4552]" aria-label="閉じる">' +
+            '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>' +
+          '</button>';
+
+        let html = '<div class="grid grid-cols-3 bg-[#F3F5F8] rounded-[5px] p-3 gap-2 text-xs">' +
+          '<div><div class="text-[#5E6675] text-[11px]">受験料</div><div class="font-bold text-[#111318] mt-0.5 num">' + (s.fee_discount_note ? esc(s.fee_discount_note) : fmtYen((s.exams[0] || {}).fee_jpy)) + '</div></div>' +
+          '<div><div class="text-[#5E6675] text-[11px]">入学金</div><div class="font-bold text-[#111318] mt-0.5 num">' + (s.funding !== "私立" ? "¥0" : (firstCost && firstCost.entrance_fee_jpy != null ? fmtYen(firstCost.entrance_fee_jpy) : "要項確認")) + '</div></div>' +
+          '<div><div class="text-[#5E6675] text-[11px]">初年度合計</div><div class="font-bold text-[#0B3B70] mt-0.5 num">' + (s.funding !== "私立" ? "無償" : (firstCost && firstCost.first_year_total_jpy != null ? fmtYen(firstCost.first_year_total_jpy) : "要項確認")) + '</div></div>' +
+        '</div>';
+
+        if (firstCost && firstCost.defer_note) {
+          html += '<div class="px-3 py-2 rounded-[5px] bg-[#E8F5EE] text-[#136844] text-xs font-medium">' + esc(firstCost.defer_note) + '</div>';
+        }
+
+        html += '<div class="divide-y divide-[#E6EAF0] border border-[#E6EAF0] rounded-[5px]">';
+        s.exams.forEach(function (e) {
+          const key = s.school_id + ":" + e.exam_id;
+          const isFocus = focusExamId && e.exam_id === focusExamId;
+          const convDev = fromYotsuya(e.hensachi_yotsuya80, state.moshi);
+          const z = getZoneInfo(myY, e.hensachi_yotsuya80);
+          const added = Boolean(inPatMap[key]);
+          const badges = evalCandidateBadges(s, e, pat.entries);
+
+          html += '<div class="p-3.5 space-y-2 ' + (isFocus ? 'bg-[#E8F0FA]/40' : 'bg-white') + '">' +
+            '<div class="flex items-center justify-between gap-2">' +
+              '<div class="flex items-center gap-2 flex-wrap">' +
+                '<span class="px-2 py-0.5 rounded text-xs font-bold num ' + (e.slot === "PM" ? 'bg-[#E6EAF0] text-[#111318]' : 'bg-[#111318] text-white') + '">' +
+                  fmtShortDate(e.date) + ' ' + e.slot +
+                '</span>' +
+                '<span class="font-bold text-sm">' + esc(e.label) + '</span>' +
+                '<span class="text-xs text-[#5E6675]">' + esc(e.subjects || "") + '</span>' +
+              '</div>' +
+              '<button type="button" onclick="toggleExamInPattern(\'' + key + '\'); openSchoolDetail(\'' + s.school_id + '\', \'' + e.exam_id + '\')" class="px-3 py-1.5 rounded-[5px] text-xs font-bold transition shrink-0 ' +
+                (added ? 'bg-[#136844] text-white' : 'btn-primary') + '">' +
+                (added ? '✓ 選択中' : '＋ 追加') +
+              '</button>' +
+            '</div>' +
+
+            /* Visual Probability Bar */
+            '<div class="flex items-center gap-2.5 text-xs">' +
+              '<span class="font-bold num w-16 ' + z.tagCls + ' px-1.5 py-0.5 rounded text-center">' + convDev + '</span>' +
+              '<div class="flex-1 h-2 bg-[#E6EAF0] rounded-full overflow-hidden">' +
+                '<div class="h-full rounded-full ' + z.barCls + '" style="width:' + z.prob + '%"></div>' +
+              '</div>' +
+              '<span class="font-bold num w-10 text-right">' + z.prob + '%</span>' +
+            '</div>' +
+
+            /* Visual 3-Step Flow Strip: 願 → 発 → 手 */
+            '<div class="flex items-center justify-between gap-1 pt-1 text-[11px] text-[#3E4552] num">' +
+              '<span class="px-2 py-0.5 rounded bg-[#F3F5F8]">願 ' + esc(fmtCompactDT(e.application_deadline, e.application_deadline_time, null)) + '</span>' +
+              '<span class="text-[#B4BECB]">→</span>' +
+              '<span class="px-2 py-0.5 rounded bg-[#F3F5F8]">発 ' + esc(fmtCompactDT(e.result_date, null, e.result_datetime)) + '</span>' +
+              '<span class="text-[#B4BECB]">→</span>' +
+              '<span class="px-2 py-0.5 rounded bg-[#F3F5F8]">手 ' + esc(fmtCompactDT(e.enrollment_deadline, e.enrollment_deadline_time, null)) + '</span>' +
+            '</div>' +
+
+            (badges.length > 0 || e.pm_assembly_time ? '<div class="flex flex-wrap gap-1.5 text-[11px]">' +
+              (e.pm_assembly_time ? '<span class="px-2 py-0.5 rounded bg-[#FBF3E4] text-[#8E5606] font-bold num">集合 ' + esc(e.pm_assembly_time) + '</span>' : '') +
+              badges.map(function (b) {
+                const cls = b.tone === "err" ? "bg-[#FCEEEB] text-[#C93322]" : b.tone === "warn" ? "bg-[#FBF3E4] text-[#8E5606]" : "bg-[#E8F5EE] text-[#136844]";
+                return '<span class="px-2 py-0.5 rounded font-bold ' + cls + '">' + esc(b.text) + '</span>';
+              }).join("") +
+            '</div>' : '') +
+          '</div>';
+        });
+        html += '</div>';
+
+        if (s.features) {
+          html += '<p class="text-xs text-[#5E6675] leading-relaxed m-0">' + esc(s.features) + '</p>';
+        }
+
+        document.getElementById("schoolDrawerBody").innerHTML = html;
+        document.getElementById("schoolDrawer").classList.remove("hidden");
+      };
+
+      window.closeSchoolDetail = function () {
+        currentOpenSchoolId = null;
+        document.getElementById("schoolDrawer").classList.add("hidden");
+      };
+
+      // ================= RENDER SHELL & VISUAL METERS =================
+      function renderShell() {
+        const pat = getActivePattern();
+        const stats = calcPortfolioStats(pat);
+        const fees = calcPatternFees(pat.entries);
+        const signals = runVisualSignals(pat);
+        const highCnt = signals.filter(function (a) { return a.level === "high"; }).length;
+        const warnCnt = signals.filter(function (a) { return a.level === "warn"; }).length;
+
+        const undoBtn = document.getElementById("btnUndo");
+        undoBtn.classList.toggle("hidden", undoStack.length === 0);
+        undoBtn.classList.toggle("inline-flex", undoStack.length > 0);
+
+        document.querySelectorAll(".main-tab").forEach(function (btn) {
+          btn.classList.toggle("is-active", btn.getAttribute("data-view") === state.activeView);
+        });
+
+        const pip = document.getElementById("navRiskPip");
+        if (highCnt > 0) {
+          pip.textContent = "!" + highCnt;
+          pip.className = "px-1.5 py-0.5 rounded-[3px] text-[11px] font-bold bg-[#C93322] text-white num";
+        } else if (warnCnt > 0) {
+          pip.textContent = warnCnt;
+          pip.className = "px-1.5 py-0.5 rounded-[3px] text-[11px] font-bold bg-[#FBF3E4] text-[#8E5606] num";
+        } else {
+          pip.textContent = "OK";
+          pip.className = "px-1.5 py-0.5 rounded-[3px] text-[11px] font-bold bg-[#E8F5EE] text-[#136844] num";
+        }
+
+        document.querySelectorAll(".gender-btn").forEach(function (btn) {
+          btn.classList.toggle("is-active", btn.getAttribute("data-gender") === state.gender);
+        });
+        document.querySelectorAll(".moshi-btn").forEach(function (btn) {
+          btn.classList.toggle("is-active", btn.getAttribute("data-moshi") === state.moshi);
+        });
+
+        document.getElementById("inputMyDev").value = state.myDev;
+        document.getElementById("sliderMyDev").value = state.myDev;
+
+        const yVal = toYotsuya(state.myDev, state.moshi);
+        document.getElementById("devControlBox").title =
+          "四谷 " + yVal.toFixed(1) + " ≒ 日能研 " + interp1D(yVal, 0, 1).toFixed(1) +
+          " / SAPIX " + interp1D(yVal, 0, 2).toFixed(1) + " / 首都 " + interp1D(yVal, 0, 3).toFixed(1);
+
+        // Visual Meter Strip (Graphical Bars Instead of Text Ledger!)
+        document.getElementById("visualMeterStrip").innerHTML =
+          '<div class="flex items-center gap-2" title="本命・第1〜2志望の合格確率">' +
+            '<span class="text-[#5E6675] font-medium">本命率</span>' +
+            '<div class="w-16 h-2 bg-[#E6EAF0] rounded-full overflow-hidden">' +
+              '<div class="h-full bg-[#0B3B70] rounded-full" style="width:' + Math.round(stats.topPassPct) + '%"></div>' +
+            '</div>' +
+            '<b class="num text-[#0B3B70]">' + Math.round(stats.topPassPct) + '%</b>' +
+          '</div>' +
+          '<div class="flex items-center gap-2" title="いずれか1校以上の合格確率">' +
+            '<span class="text-[#5E6675] font-medium">全体</span>' +
+            '<div class="w-14 h-2 bg-[#E6EAF0] rounded-full overflow-hidden">' +
+              '<div class="h-full bg-[#136844] rounded-full" style="width:' + Math.round(stats.anyPassPct) + '%"></div>' +
+            '</div>' +
+            '<b class="num text-[#136844]">' + Math.round(stats.anyPassPct) + '%</b>' +
+          '</div>' +
+          '<div class="px-2.5 py-1 rounded bg-[#F3F5F8] font-bold num text-[#111318]">' +
+            stats.totalEntries + '回 <span class="text-[#5E6675] font-normal">/</span> ' + fmtManYen(fees.totalDiscounted) +
+          '</div>';
+
+        // Pattern A / B / C Pills
+        document.getElementById("patternTabs").innerHTML = state.patterns.map(function (p) {
+          const active = p.id === state.activePatternId;
+          return '<button type="button" onclick="switchActivePattern(\'' + p.id + '\')" class="seg-btn ' + (active ? 'is-active' : '') + '" title="' + esc(p.name) + '">' +
+            esc(p.id) + ' <span class="num opacity-65">' + p.entries.length + '</span>' +
+          '</button>';
+        }).join("");
+
+        const isMobile = window.innerWidth < 768;
+        document.getElementById("viewBoard").classList.toggle("hidden", state.activeView !== "board");
+        document.getElementById("viewMatrix").classList.toggle("hidden", state.activeView !== "matrix");
+        document.getElementById("viewBranch").classList.toggle("hidden", state.activeView !== "branch");
+        document.getElementById("viewCost").classList.toggle("hidden", state.activeView !== "cost");
+
+        if (state.activeView === "board" && isMobile) {
+          document.getElementById("boardMainCol").classList.toggle("hidden", state.mobileSub === "finder");
+          document.getElementById("boardFinderCol").classList.toggle("hidden", state.mobileSub !== "finder");
+        } else {
+          document.getElementById("boardMainCol").classList.remove("hidden");
+          document.getElementById("boardFinderCol").classList.remove("hidden");
+        }
+
+        document.querySelectorAll(".mnav-btn").forEach(function (btn) {
+          const code = btn.getAttribute("data-mnav");
+          const active = (state.activeView === "board" && state.mobileSub === code) ||
+                         (state.activeView !== "board" && state.activeView === code);
+          btn.className = "mnav-btn py-2 flex flex-col items-center justify-center gap-0.5 font-bold " +
+            (active ? "text-[#0B3B70] bg-[#F8FAFC]" : "text-[#5E6675]");
+        });
+      }
+
+      // ================= RENDER VIEW 1: VISUAL TIMETABLE CARDS (MINIMAL TEXT, MAX CLARITY!) =================
+      function buildVisualExamCard(en, allEntries, showDate) {
+        const rec = EXAM_BY_KEY[en.key];
+        if (!rec) return "";
+        const s = rec.school, e = rec.exam;
+        const myY = toYotsuya(state.myDev, state.moshi);
+        const conv = fromYotsuya(e.hensachi_yotsuya80, state.moshi);
+        const z = getZoneInfo(myY, e.hensachi_yotsuya80);
+        const postSt = evalPostApplicationStatus(en, allEntries);
+        const isFirst = Number(en.priority) === 1;
+
+        const prioOpts = [1, 2, 3, 4, 5, 6, 7, 8].map(function (n) {
+          return '<option value="' + n + '"' + (Number(en.priority) === n ? ' selected' : '') + '>#' + n + '</option>';
+        }).join("");
+
+        const tooltip = [
+          s.name + " " + e.label + " (" + (e.subjects || "4科") + ")",
+          "出願締切: " + fmtDateTime(e.application_deadline, e.application_deadline_time, null),
+          "合格発表: " + fmtDateTime(e.result_date, null, e.result_datetime),
+          "手続締切: " + fmtDateTime(e.enrollment_deadline, e.enrollment_deadline_time, (e.costs || {}).defer_until)
+        ].join("\n");
+
+        return '<div class="group relative bg-[#FFFFFF] border ' + (isFirst ? 'border-[#111318] shadow-sm' : 'border-[#DCE2EC]') + ' rounded-[5px] p-2 space-y-1.5 overflow-hidden min-w-0 hover:border-[#0B3B70] transition ' + (en.result === "skip" ? "opacity-40" : "") + '" title="' + esc(tooltip) + '" onclick="event.stopPropagation()">' +
+
+          /* Row 1: Priority Pill (#1) + School Name + Hover Remove */
+          '<div class="flex items-center gap-1.5 min-w-0 pr-4">' +
+            '<select aria-label="志望順位" onchange="updateEntryField(\'' + en.key + '\', \'priority\', this.value)" class="prio-pill num shrink-0 ' + (isFirst ? 'bg-[#C93322] text-white' : 'bg-[#EDF0F5] text-[#111318]') + '">' + prioOpts + '</select>' +
+            '<button type="button" onclick="openSchoolDetail(\'' + s.school_id + '\', \'' + e.exam_id + '\')" class="font-bold text-[13px] text-[#111318] hover:text-[#0B3B70] text-left truncate leading-tight flex-1">' +
+              esc(shortSchoolName(s.name)) +
+            '</button>' +
+          '</div>' +
+          '<button type="button" onclick="toggleExamInPattern(\'' + en.key + '\')" class="absolute top-1.5 right-1.5 text-[#94A0B2] hover:text-[#C93322] p-0.5 opacity-0 group-hover:opacity-100 focus:opacity-100 transition" aria-label="外す">' +
+            '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>' +
+          '</button>' +
+
+          /* Row 2: Visual Probability Gauge Bar + Deviation Number */
+          '<div class="flex items-center gap-1.5 text-[11px] num">' +
+            '<span class="font-bold text-[#111318] w-6">' + conv + '</span>' +
+            '<div class="flex-1 h-1.5 bg-[#EDF0F5] rounded-full overflow-hidden">' +
+              '<div class="h-full rounded-full ' + z.barCls + '" style="width:' + z.prob + '%"></div>' +
+            '</div>' +
+            '<span class="text-[#5E6675] font-medium w-8 text-right">' + z.prob + '%</span>' +
+          '</div>' +
+
+          /* Row 3: Minimal Visual Micro-Tags (Only high-signal badges, NO 3-line timestamp wall!) */
+          '<div class="flex items-center justify-between gap-1 text-[10.5px] text-[#5E6675] num">' +
+            '<span class="truncate">' + (showDate ? ('<b class="text-[#0B3B70] mr-1">' + fmtMD(e.date) + e.slot + '</b>') : '') + esc(shortRoundLabel(e.label)) + '</span>' +
+            '<div class="flex items-center gap-1 shrink-0">' +
+              (postSt.code === "ok" ? '<span class="px-1.5 py-0.2 rounded bg-[#E8F5EE] text-[#136844] font-bold">後出し</span>' : '') +
+              (postSt.code === "tight" ? '<span class="px-1.5 py-0.2 rounded bg-[#FBF3E4] text-[#8E5606] font-bold">直前</span>' : '') +
+              (e.pm_assembly_time ? '<span class="px-1 py-0.2 rounded bg-[#F3F5F8] text-[#3E4552]">' + esc(e.pm_assembly_time.slice(0, 5)) + '</span>' : '') +
+              (e.am_restricts_pm === "impossible" ? '<span class="px-1 py-0.2 rounded bg-[#FCEEEB] text-[#C93322] font-bold">PM不可</span>' : '') +
+              (!postSt.code || postSt.code === "pre" ? (!e.pm_assembly_time && !e.am_restricts_pm ? '<span>発' + fmtMD(e.result_date || (e.result_datetime || "").split("T")[0]) + '</span>' : '') : '') +
+            '</div>' +
+          '</div>' +
+        '</div>';
+      }
+
+      function renderBoardView() {
+        const pat = getActivePattern();
+        const entries = pat.entries || [];
+
+        // 1A. January Compact Cards
+        const janEntries = entries.filter(function (en) {
+          const rec = EXAM_BY_KEY[en.key];
+          return rec && rec.exam.date < "2027-02-01";
+        }).sort(function (a, b) {
+          return EXAM_BY_KEY[a.key].exam.date.localeCompare(EXAM_BY_KEY[b.key].exam.date);
+        });
+
+        document.getElementById("janCountLabel").textContent = janEntries.length ? (janEntries.length + "校") : "";
+        const isJanTargeted = state.filters.exactDate === "JAN";
+        let janHtml = janEntries.map(function (en) {
+          return buildVisualExamCard(en, entries, true);
+        }).join("");
+
+        janHtml += '<button type="button" onclick="targetSlot(\'JAN\', null)" class="min-h-[58px] rounded-[5px] border border-dashed ' +
+          (isJanTargeted ? 'border-[#0B3B70] bg-[#E8F0FA] text-[#0B3B70]' : 'border-[#C5CEDB] hover:border-[#0B3B70] text-[#5E6675] hover:text-[#0B3B70]') +
+          ' flex items-center justify-center gap-1.5 text-xs font-bold transition">' +
+          '<span>＋ 1月</span>' +
+        '</button>';
+        document.getElementById("janBoardGrid").innerHTML = janHtml;
+
+        // 1B. February 5-Day Visual Timetable
+        const FEB_COLS = [
+          { code: "2027-02-01", d: "2/1", w: "月" },
+          { code: "2027-02-02", d: "2/2", w: "火" },
+          { code: "2027-02-03", d: "2/3", w: "水" },
+          { code: "2027-02-04", d: "2/4", w: "木" },
+          { code: "2027-02-05+", d: "2/5〜", w: "金+" }
+        ];
+
+        let thead = '<tr class="bg-[#F3F5F8]"><th class="p-2 w-11 text-center text-[11px] font-bold text-[#5E6675]"></th>';
+        FEB_COLS.forEach(function (c) {
+          thead += '<th class="py-2 px-2.5 text-left">' +
+            '<span class="font-bold text-sm text-[#111318] num">' + c.d + '</span>' +
+            '<span class="text-xs text-[#5E6675] ml-1">' + c.w + '</span>' +
+          '</th>';
+        });
+        thead += '</tr>';
+        document.getElementById("febBoardThead").innerHTML = thead;
+
+        function getCellEntries(colCode, slotCode) {
+          return entries.filter(function (en) {
+            const rec = EXAM_BY_KEY[en.key];
+            if (!rec || rec.exam.slot !== slotCode) return false;
+            return colCode === "2027-02-05+" ? rec.exam.date >= "2027-02-05" : rec.exam.date === colCode;
+          });
+        }
+
+        let tbody = "";
+
+        // AM Row
+        tbody += '<tr class="bg-[#FFFFFF]"><td class="p-2 text-center font-bold text-xs text-[#3E4552] bg-[#F8FAFC] num">AM</td>';
+        FEB_COLS.forEach(function (col) {
+          const cellEntries = getCellEntries(col.code, "AM");
+          const isTargeted = state.filters.exactDate === col.code && state.filters.exactSlot === "AM";
+          tbody += '<td onclick="targetSlot(\'' + col.code + '\', \'AM\')" class="p-2 space-y-1.5 cursor-pointer transition ' + (isTargeted ? 'slot-target-active' : 'hover:bg-[#F8FAFC]') + '">';
+          cellEntries.forEach(function (en) { tbody += buildVisualExamCard(en, entries, col.code === "2027-02-05+"); });
+          if (cellEntries.length === 0 || isTargeted) {
+            tbody += '<button type="button" onclick="event.stopPropagation(); targetSlot(\'' + col.code + '\', \'AM\')" class="w-full h-11 rounded-[4px] border border-dashed ' +
+              (isTargeted ? 'border-[#0B3B70] bg-white text-[#0B3B70] font-bold' : 'border-[#DCE2EC] hover:border-[#0B3B70] text-[#94A0B2] hover:text-[#0B3B70]') +
+              ' flex items-center justify-center text-sm transition" aria-label="午前を追加">＋</button>';
+          } else {
+            tbody += '<button type="button" onclick="event.stopPropagation(); targetSlot(\'' + col.code + '\', \'AM\')" class="w-full text-center text-[11px] text-[#94A0B2] hover:text-[#0B3B70] leading-none py-0.5" title="同枠に分岐候補を追加">＋</button>';
+          }
+          tbody += '</td>';
+        });
+        tbody += '</tr>';
+
+        // Visual Connector Row (ONLY shows visual arrows when AM & PM both exist — ZERO text noise on empty days!)
+        const anyDouble = FEB_COLS.some(function (col) {
+          return getCellEntries(col.code, "AM").length > 0 && getCellEntries(col.code, "PM").length > 0;
+        });
+        if (anyDouble) {
+          tbody += '<tr class="bg-[#F8FAFC]"><td class="py-1 text-center text-[10px] text-[#94A0B2]">↓</td>';
+          FEB_COLS.forEach(function (col) {
+            const ams = getCellEntries(col.code, "AM").filter(function (x) { return x.result !== "skip"; });
+            const pms = getCellEntries(col.code, "PM").filter(function (x) { return x.result !== "skip"; });
+            let pill = "";
+            if (ams.length > 0 && pms.length > 0) {
+              const amRec = EXAM_BY_KEY[ams[0].key], pmRec = EXAM_BY_KEY[pms[0].key];
+              if (amRec && pmRec && amRec.exam.date === pmRec.exam.date) {
+                const rest = amRec.exam.am_restricts_pm;
+                const pmAsm = (pmRec.exam.pm_assembly_time || "").slice(0, 5);
+                if (rest === "impossible") {
+                  pill = '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#FCEEEB] text-[#C93322] text-[11px] font-bold">✕ 移動不可</span>';
+                } else if (rest === "tight_1400" || amRec.school.prefecture !== pmRec.school.prefecture) {
+                  pill = '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#FBF3E4] text-[#8E5606] text-[11px] font-bold num">↓ 要経路確認 ' + esc(pmAsm) + '</span>';
+                } else {
+                  pill = '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#E8F5EE] text-[#136844] text-[11px] font-bold num">↓ 接続OK ' + esc(pmAsm) + '</span>';
+                }
+              }
+            }
+            tbody += '<td class="py-1 px-2 text-center">' + pill + '</td>';
+          });
+          tbody += '</tr>';
+        }
+
+        // PM Row
+        tbody += '<tr class="bg-[#FAFBFD]"><td class="p-2 text-center font-bold text-xs text-[#3E4552] bg-[#F8FAFC] num">PM</td>';
+        FEB_COLS.forEach(function (col) {
+          const cellEntries = getCellEntries(col.code, "PM");
+          const isTargeted = state.filters.exactDate === col.code && state.filters.exactSlot === "PM";
+          tbody += '<td onclick="targetSlot(\'' + col.code + '\', \'PM\')" class="p-2 space-y-1.5 cursor-pointer transition ' + (isTargeted ? 'slot-target-active' : 'hover:bg-[#F1F4F9]') + '">';
+          cellEntries.forEach(function (en) { tbody += buildVisualExamCard(en, entries, col.code === "2027-02-05+"); });
+          if (cellEntries.length === 0 || isTargeted) {
+            tbody += '<button type="button" onclick="event.stopPropagation(); targetSlot(\'' + col.code + '\', \'PM\')" class="w-full h-11 rounded-[4px] border border-dashed ' +
+              (isTargeted ? 'border-[#0B3B70] bg-white text-[#0B3B70] font-bold' : 'border-[#DCE2EC] hover:border-[#0B3B70] text-[#94A0B2] hover:text-[#0B3B70]') +
+              ' flex items-center justify-center text-sm transition" aria-label="午後を追加">＋</button>';
+          } else {
+            tbody += '<button type="button" onclick="event.stopPropagation(); targetSlot(\'' + col.code + '\', \'PM\')" class="w-full text-center text-[11px] text-[#94A0B2] hover:text-[#0B3B70] leading-none py-0.5" title="同枠に分岐候補を追加">＋</button>';
+          }
+          tbody += '</td>';
+        });
+        tbody += '</tr>';
+        document.getElementById("febBoardTbody").innerHTML = tbody;
+
+        // 1C. Diagrammatic Flow Signals (Visual Node -> Arrow -> Node Chips, ZERO Sentences!)
+        const signals = runVisualSignals(pat);
+        const hiCnt = signals.filter(function (x) { return x.level === "high"; }).length;
+        const summaryEl = document.getElementById("diagSummaryTag");
+        if (hiCnt > 0) {
+          summaryEl.textContent = "要調整 " + hiCnt + "件";
+          summaryEl.className = "text-xs font-bold text-[#C93322] num";
+        } else {
+          summaryEl.textContent = "日程クリア";
+          summaryEl.className = "text-xs font-bold text-[#136844] num";
+        }
+
+        if (signals.length === 0) {
+          document.getElementById("diagnosisList").innerHTML =
+            '<div class="col-span-2 py-2 text-xs text-[#136844] font-bold flex items-center gap-2">' +
+              '<span class="dot dot-safe"></span><span>移動衝突・手続先払いリスクなし</span>' +
+            '</div>';
+        } else {
+          const stMap = {
+            high: { bg: "bg-[#FCEEEB]", pill: "bg-[#C93322] text-white", text: "text-[#C93322]" },
+            warn: { bg: "bg-[#FBF3E4]", pill: "bg-[#8E5606] text-white", text: "text-[#8E5606]" },
+            good: { bg: "bg-[#E8F5EE]", pill: "bg-[#136844] text-white", text: "text-[#136844]" },
+            info: { bg: "bg-[#F3F5F8]", pill: "bg-[#5E6675] text-white", text: "text-[#3E4552]" }
+          };
+          document.getElementById("diagnosisList").innerHTML = signals.map(function (sg) {
+            const st = stMap[sg.level] || stMap.info;
+            let act = "";
+            if (sg.actionDate) {
+              act = '<button type="button" onclick="targetSlot(\'' + sg.actionDate + '\', \'' + sg.actionSlot + '\')" class="px-2 py-0.5 rounded bg-white text-[#0B3B70] font-bold text-[11px] shrink-0">' + esc(sg.actionText) + '</button>';
+            } else if (sg.actionZone) {
+              act = '<button type="button" onclick="targetSlot(null, null, \'' + sg.actionZone + '\')" class="px-2 py-0.5 rounded bg-white text-[#0B3B70] font-bold text-[11px] shrink-0">' + esc(sg.actionText) + '</button>';
+            }
+            return '<div class="px-3 py-2 rounded-[5px] ' + st.bg + ' flex items-center justify-between gap-2 text-xs num">' +
+              '<div class="flex items-center gap-1.5 flex-wrap min-w-0">' +
+                '<span class="px-1.5 py-0.5 rounded text-[10.5px] font-bold ' + st.pill + '">' + esc(sg.badge) + '</span>' +
+                '<span class="font-bold text-[#111318] truncate">' + esc(sg.leftNode) + '</span>' +
+                '<span class="font-bold ' + st.text + '">' + esc(sg.arrow) + '</span>' +
+                '<span class="font-bold text-[#111318] truncate">' + esc(sg.rightNode) + '</span>' +
+              '</div>' +
+              '<div class="flex items-center gap-1.5 shrink-0">' +
+                '<span class="font-bold text-[11px] ' + st.text + '">' + esc(sg.verdict) + '</span>' +
+                act +
+              '</div>' +
+            '</div>';
+          }).join("");
+        }
+      }
+
+      // ================= RENDER CANDIDATE FINDER (VISUAL BARS, NO SENTENCE CLUTTER) =================
+      function renderCandidateFinder() {
+        const records = getFilteredExamRecords(false);
+        const uniq = new Set(records.map(function (r) { return r.school.school_id; })).size;
+        document.getElementById("finderCountBadge").textContent = uniq + "校";
+
+        document.querySelectorAll(".pref-pill").forEach(function (btn) {
+          btn.classList.toggle("is-active", state.filters.prefs.indexOf(btn.getAttribute("data-pref")) !== -1);
+        });
+        document.querySelectorAll(".slot-pill").forEach(function (btn) {
+          btn.classList.toggle("is-active", !state.filters.exactSlot && state.filters.slots.indexOf(btn.getAttribute("data-slotf")) !== -1);
+        });
+        document.querySelectorAll(".zone-pill").forEach(function (btn) {
+          btn.classList.toggle("is-active", state.filters.zones.indexOf(btn.getAttribute("data-zonef")) !== -1);
+        });
+        document.querySelectorAll(".tag-pill").forEach(function (btn) {
+          btn.classList.toggle("is-active", state.filters.tags.indexOf(btn.getAttribute("data-tagf")) !== -1);
+        });
+        document.getElementById("btnClearSearch").classList.toggle("hidden", !state.filters.q);
+
+        const clearSlotBtn = document.getElementById("btnClearSlotTarget");
+        if (state.filters.exactDate) {
+          clearSlotBtn.classList.remove("hidden");
+          const dLabel = state.filters.exactDate === "JAN" ? "1月前受け" :
+                         state.filters.exactDate === "2027-02-05+" ? "2/5〜" : fmtShortDate(state.filters.exactDate);
+          const sLabel = state.filters.exactSlot ? (" " + state.filters.exactSlot) : "";
+          document.getElementById("finderTitle").textContent = dLabel + sLabel;
+        } else {
+          clearSlotBtn.classList.add("hidden");
+          document.getElementById("finderTitle").textContent = "学校検索";
+        }
+
+        const myY = toYotsuya(state.myDev, state.moshi);
+        const pat = getActivePattern();
+        const inPat = new Set(pat.entries.map(function (e) { return e.key; }));
+
+        const schoolGroups = {}, order = [];
+        records.forEach(function (r) {
+          const sid = r.school.school_id;
+          if (!schoolGroups[sid]) {
+            schoolGroups[sid] = { school: r.school, exams: [] };
+            order.push(schoolGroups[sid]);
+          }
+          schoolGroups[sid].exams.push(r);
+        });
+
+        const sortMode = state.listSort || "fit";
+        order.sort(function (a, b) {
+          const ay = a.exams[0].exam.hensachi_yotsuya80, by = b.exams[0].exam.hensachi_yotsuya80;
+          if (sortMode === "dev_desc") return by - ay;
+          if (sortMode === "date_asc") return a.exams[0].exam.date.localeCompare(b.exams[0].exam.date) || (by - ay);
+          if (sortMode === "cost_asc") {
+            const ac = ((a.exams[0].exam.costs || {}).first_year_total_jpy) ?? (a.school.funding !== "私立" ? 0 : 9999999);
+            const bc = ((b.exams[0].exam.costs || {}).first_year_total_jpy) ?? (b.school.funding !== "私立" ? 0 : 9999999);
+            return ac - bc;
+          }
+          return Math.abs(myY - ay) - Math.abs(myY - by);
+        });
+
+        const shown = order.slice(0, 80);
+        let html = "";
+        shown.forEach(function (grp) {
+          const s = grp.school;
+          const shortStation = (s.station || "").split("・")[0].replace(/徒歩.*/, "");
+          html += '<div class="py-2.5 px-1 space-y-1.5">' +
+            '<div class="flex items-center justify-between gap-2">' +
+              '<button type="button" onclick="openSchoolDetail(\'' + s.school_id + '\')" class="font-bold text-sm text-[#111318] hover:text-[#0B3B70] text-left truncate">' + esc(s.name) + '</button>' +
+              '<span class="text-[11px] text-[#5E6675] shrink-0">' + esc(s.prefecture) + (shortStation ? '・' + esc(shortStation) : '') + '</span>' +
+            '</div>' +
+            '<div class="space-y-1">';
+
+          grp.exams.forEach(function (r) {
+            const e = r.exam;
+            const z = getZoneInfo(myY, e.hensachi_yotsuya80);
+            const conv = fromYotsuya(e.hensachi_yotsuya80, state.moshi);
+            const added = inPat.has(r.key);
+            const badges = evalCandidateBadges(s, e, pat.entries);
+
+            html += '<div class="flex items-center justify-between gap-2 px-2 py-1.5 rounded-[4px] bg-[#F8FAFC] hover:bg-[#EDF2F8] transition text-xs">' +
+              '<div class="flex items-center gap-1.5 min-w-0 flex-wrap">' +
+                '<span class="font-bold num text-[#111318] whitespace-nowrap">' + fmtMD(e.date) + ' ' + e.slot + '</span>' +
+                '<span class="text-[#5E6675] truncate max-w-[92px]">' + esc(shortRoundLabel(e.label)) + '</span>' +
+                badges.map(function (b) {
+                  const cls = b.tone === "err" ? "bg-[#FCEEEB] text-[#C93322]" : b.tone === "warn" ? "bg-[#FBF3E4] text-[#8E5606]" : "bg-[#E8F5EE] text-[#136844]";
+                  return '<span class="px-1.5 py-0.2 rounded text-[10.5px] font-bold ' + cls + '">' + esc(b.text) + '</span>';
+                }).join("") +
+              '</div>' +
+              '<div class="flex items-center gap-2 shrink-0">' +
+                '<div class="flex items-center gap-1.5 num" title="合格率目安 ' + z.prob + '%">' +
+                  '<span class="font-bold text-xs w-6 text-right">' + conv + '</span>' +
+                  '<div class="w-10 h-1.5 bg-[#DCE2EC] rounded-full overflow-hidden">' +
+                    '<div class="h-full rounded-full ' + z.barCls + '" style="width:' + z.prob + '%"></div>' +
+                  '</div>' +
+                '</div>' +
+                '<button type="button" onclick="toggleExamInPattern(\'' + r.key + '\')" class="w-7 h-6 rounded-[4px] text-xs font-bold flex items-center justify-center transition ' +
+                  (added ? 'bg-[#136844] text-white' : 'btn-primary') + '" aria-label="追加・解除">' +
+                  (added ? '✓' : '＋') +
+                '</button>' +
+              '</div>' +
+            '</div>';
+          });
+          html += '</div></div>';
+        });
+
+        document.getElementById("finderList").innerHTML = html ||
+          '<div class="py-10 text-center text-xs text-[#5E6675]"><button type="button" onclick="resetAllFilters()" class="btn-outline px-3 py-1.5">条件リセット</button></div>';
+      }
+
+      window.resetAllFilters = function () {
+        state.filters = createDefaultState().filters;
+        const searchEl = document.getElementById("inputSearch");
+        if (searchEl) searchEl.value = "";
+        saveState();
+        renderAll();
+      };
+
+      // ================= VIEW 2: PANORAMA MATRIX =================
+      const MATRIX_COLS = [
+        { id: "jan1", label: "1月前半", match: function (e) { return e.date < "2027-01-20"; } },
+        { id: "jan2", label: "1月後半", match: function (e) { return e.date >= "2027-01-20" && e.date < "2027-02-01"; } },
+        { id: "0201_AM", label: "2/1 AM", match: function (e) { return e.date === "2027-02-01" && e.slot === "AM"; } },
+        { id: "0201_PM", label: "2/1 PM", pm: true, match: function (e) { return e.date === "2027-02-01" && e.slot === "PM"; } },
+        { id: "0202_AM", label: "2/2 AM", match: function (e) { return e.date === "2027-02-02" && e.slot === "AM"; } },
+        { id: "0202_PM", label: "2/2 PM", pm: true, match: function (e) { return e.date === "2027-02-02" && e.slot === "PM"; } },
+        { id: "0203_AM", label: "2/3 AM", match: function (e) { return e.date === "2027-02-03" && e.slot === "AM"; } },
+        { id: "0203_PM", label: "2/3 PM", pm: true, match: function (e) { return e.date === "2027-02-03" && e.slot === "PM"; } },
+        { id: "0204_AM", label: "2/4 AM", match: function (e) { return e.date === "2027-02-04" && e.slot === "AM"; } },
+        { id: "0204_PM", label: "2/4 PM", pm: true, match: function (e) { return e.date === "2027-02-04" && e.slot === "PM"; } },
+        { id: "0205_PLUS", label: "2/5〜", match: function (e) { return e.date >= "2027-02-05"; } }
+      ];
+      const YOTSUYA_BANDS = [
+        { min: 68, max: 99 }, { min: 64, max: 67.9 }, { min: 60, max: 63.9 }, { min: 56, max: 59.9 },
+        { min: 52, max: 55.9 }, { min: 47, max: 51.9 }, { min: 41, max: 46.9 }, { min: 0, max: 40.9 }
+      ];
+
+      function renderMatrixView() {
+        const records = getFilteredExamRecords(true);
+        const uniq = new Set(records.map(function (r) { return r.school.school_id; })).size;
+        document.getElementById("matrixCountBadge").textContent = uniq + "校";
+
+        const myY = toYotsuya(state.myDev, state.moshi);
+        const pat = getActivePattern();
+        const inPat = new Set(pat.entries.map(function (e) { return e.key; }));
+
+        let thead = '<tr><th class="sticky left-0 z-20 bg-[#E6EAF0] p-2 text-left font-bold w-16 border-b border-r border-[#D5DCE6] num">' + esc(MOSHI_META[state.moshi].label) + '</th>';
+        MATRIX_COLS.forEach(function (c) {
+          thead += '<th class="p-2 text-left border-b border-r border-[#D5DCE6] font-bold num ' + (c.pm ? 'bg-[#EDF2F7]' : 'bg-[#E6EAF0]') + '">' + esc(c.label) + '</th>';
+        });
+        thead += '</tr>';
+        document.getElementById("matrixThead").innerHTML = thead;
+
+        let tbody = "";
+        YOTSUYA_BANDS.forEach(function (b) {
+          const dispRange = b.min === 0 ? "〜" + Math.round(fromYotsuya(40, state.moshi)) :
+                            b.max === 99 ? Math.round(fromYotsuya(68, state.moshi)) + "+" :
+                            Math.round(fromYotsuya(b.min, state.moshi)) + "–" + Math.round(fromYotsuya(b.max, state.moshi));
+          const bandRows = records.filter(function (r) { return r.exam.hensachi_yotsuya80 >= b.min && r.exam.hensachi_yotsuya80 <= b.max; });
+          if (!bandRows.length) return;
+
+          const isMyBand = myY >= b.min && myY <= b.max;
+          tbody += '<tr class="border-b border-[#E6EAF0] ' + (isMyBand ? 'bg-[#E8F0FA]/35' : 'bg-white') + '">' +
+            '<td class="sticky left-0 z-10 p-2 font-bold text-xs num border-r border-[#D5DCE6] align-top ' + (isMyBand ? 'bg-[#0B3B70] text-white' : 'bg-[#F8FAFC] text-[#111318]') + '">' + dispRange + '</td>';
+
+          MATRIX_COLS.forEach(function (col) {
+            const cellItems = bandRows.filter(function (r) { return col.match(r.exam); });
+            cellItems.sort(function (a, b2) { return b2.exam.hensachi_yotsuya80 - a.exam.hensachi_yotsuya80; });
+            tbody += '<td class="p-1.5 border-r border-[#E6EAF0] align-top ' + (col.pm ? 'bg-[#FAFBFD]' : '') + '"><div class="flex flex-wrap gap-1">';
+            cellItems.forEach(function (r) {
+              const z = getZoneInfo(myY, r.exam.hensachi_yotsuya80);
+              const conv = fromYotsuya(r.exam.hensachi_yotsuya80, state.moshi);
+              const added = inPat.has(r.key);
+              tbody += '<span class="inline-flex items-center rounded-[4px] border text-[11px] leading-tight transition ' +
+                (added ? 'bg-[#0B3B70] text-white border-[#0B3B70] font-bold' : 'bg-white text-[#111318] border-[#DCE2EC] hover:border-[#0B3B70]') + '">' +
+                '<button type="button" onclick="toggleExamInPattern(\'' + r.key + '\')" class="px-1.5 py-1 border-r ' +
+                  (added ? 'border-white/25 text-white' : 'border-[#EDF0F5] text-[#5E6675] hover:text-[#0B3B70]') + '">' + (added ? '✓' : '＋') + '</button>' +
+                '<button type="button" onclick="openSchoolDetail(\'' + r.school.school_id + '\', \'' + r.exam.exam_id + '\')" class="px-1.5 py-1 inline-flex items-center gap-1">' +
+                  (!added ? '<span class="dot ' + z.dotCls + '"></span>' : '') +
+                  '<span>' + esc(shortSchoolName(r.school.name)) + '</span>' +
+                  '<span class="num opacity-70">' + conv + '</span>' +
+                '</button>' +
+              '</span>';
+            });
+            tbody += '</div></td>';
+          });
+          tbody += '</tr>';
+        });
+        document.getElementById("matrixTbody").innerHTML = tbody;
+      }
+
+      // ================= VIEW 3: VISUAL SWIMLANE GANTT CHART & PASS/FAIL TOGGLES =================
+      function renderBranchView() {
+        const pat = getActivePattern();
+        const entries = (pat.entries || []).filter(function (e) { return EXAM_BY_KEY[e.key]; }).sort(function (a, b) {
+          const ea = EXAM_BY_KEY[a.key].exam, eb = EXAM_BY_KEY[b.key].exam;
+          return ea.date.localeCompare(eb.date) || (ea.slot === "AM" ? -1 : 1);
+        });
+
+        const bannerEl = document.getElementById("branchSummaryBanner");
+        if (entries.length === 0) {
+          bannerEl.className = "px-3 py-2 rounded bg-[#F3F5F8] text-xs text-[#5E6675]";
+          bannerEl.textContent = "受験校を追加するとガントチャートが生成されます";
+          document.getElementById("ganttContainer").innerHTML = "";
+          document.getElementById("actionTimeline").innerHTML = "";
+          return;
+        }
+
+        // Non-linear visual timeline axis mapping Jan 6 -> Feb 12 onto 0%..100% (Feb 1-6 expanded for high resolution!)
+        function dateToPct(isoDate, timeStr, fullIsoDt) {
+          let dStr = isoDate;
+          if (fullIsoDt && fullIsoDt.indexOf("T") !== -1) dStr = fullIsoDt.split("T")[0];
+          if (!dStr) return null;
+          const tMin = toEpochMinutes(dStr, timeStr || "12:00", fullIsoDt, false);
+          const jan05 = toEpochMinutes("2027-01-05", "00:00", null, false);
+          const jan31 = toEpochMinutes("2027-01-31", "12:00", null, false);
+          const feb06 = toEpochMinutes("2027-02-06", "23:59", null, false);
+          const feb12 = toEpochMinutes("2027-02-12", "18:00", null, false);
+          if (tMin <= jan31) {
+            return Math.max(2, Math.min(26, ((tMin - jan05) / (jan31 - jan05)) * 26));
+          } else if (tMin <= feb06) {
+            return 26 + ((tMin - jan31) / (feb06 - jan31)) * 56; // 26% .. 82% = Feb 1..6!
+          }
+          return Math.min(98, 82 + ((tMin - feb06) / (feb12 - feb06)) * 16);
+        }
+
+        // Find 1st-choice announcement X position for vertical reference line!
+        const topEntry = entries.find(function (e) { return Number(e.priority) === 1; }) || entries[0];
+        const topRec = EXAM_BY_KEY[topEntry.key];
+        const topResPct = dateToPct(topRec.exam.result_date, "14:00", topRec.exam.result_datetime);
+
+        const passed = entries.filter(function (e) { return e.result === "pass"; });
+        const bestPassedPrio = passed.length ? Math.min.apply(null, passed.map(function (e) { return e.priority; })) : 99;
+        const bestPassedRec = passed.length ? EXAM_BY_KEY[passed.find(function (e) { return e.priority === bestPassedPrio; }).key] : null;
+
+        let saveYen = 0;
+        entries.forEach(function (en) {
+          if (en.result === "pending" && en.priority > bestPassedPrio) {
+            const pst = evalPostApplicationStatus(en, entries);
+            if (pst.code === "ok" || pst.code === "tight") saveYen += Number(EXAM_BY_KEY[en.key].exam.fee_jpy) || 25000;
+          }
+        });
+
+        if (bestPassedRec) {
+          bannerEl.className = "px-3 py-2 rounded bg-[#E8F5EE] text-[#136844] text-xs font-bold flex items-center justify-between";
+          bannerEl.innerHTML = '<span>合格確保: ' + esc(bestPassedRec.school.name) + ' (#' + bestPassedPrio + ')</span>' +
+            (saveYen > 0 ? '<span class="num">後出し見送りで −' + fmtYen(saveYen) + ' 節約可</span>' : '');
+        } else {
+          bannerEl.className = "hidden";
+        }
+
+        // Build Visual Gantt Table
+        const ticks = [
+          { label: "1月前半", pct: 8 },
+          { label: "1月後半", pct: 20 },
+          { label: "2/1", pct: 31 },
+          { label: "2/2", pct: 40 },
+          { label: "2/3", pct: 49 },
+          { label: "2/4", pct: 58 },
+          { label: "2/5", pct: 67 },
+          { label: "2/6", pct: 76 },
+          { label: "2/8〜10", pct: 90 }
+        ];
+
+        let gHtml = '<div class="min-w-[820px]">' +
+          /* Axis Header */
+          '<div class="grid grid-cols-12 items-center pb-1.5 border-b border-[#D5DCE6] text-[11px] text-[#5E6675] font-bold num">' +
+            '<div class="col-span-3">学校・志望順位</div>' +
+            '<div class="col-span-7 relative h-5">' +
+              ticks.map(function (t) {
+                return '<span class="absolute -translate-x-1/2" style="left:' + t.pct + '%">' + t.label + '</span>';
+              }).join("") +
+            '</div>' +
+            '<div class="col-span-2 text-right">合否シミュレーション</div>' +
+          '</div>';
+
+        entries.forEach(function (en) {
+          const rec = EXAM_BY_KEY[en.key];
+          const s = rec.school, e = rec.exam, c = e.costs || {};
+          const appPct = dateToPct(e.application_deadline, e.application_deadline_time || "15:00", null);
+          const exmPct = dateToPct(e.date, e.slot === "PM" ? "15:00" : "09:00", null);
+          const resPct = dateToPct(e.result_date, "12:00", e.result_datetime);
+          const enrPct = dateToPct(e.enrollment_deadline, e.enrollment_deadline_time || "16:00", c.defer_until);
+
+          const suggestSkip = en.result === "pending" && en.priority > bestPassedPrio;
+          const graceSafe = topResPct !== null && enrPct !== null && enrPct >= topResPct;
+          const barColor = Number(en.priority) === 1 ? "bg-[#0B3B70]" : graceSafe ? "bg-[#136844]" : "bg-[#C93322]";
+
+          const stateBtns = [
+            { code: "pending", lbl: "未", cls: "bg-[#111318] text-white" },
+            { code: "pass",    lbl: "合", cls: "bg-[#136844] text-white" },
+            { code: "fail",    lbl: "否", cls: "bg-[#C93322] text-white" },
+            { code: "skip",    lbl: "休", cls: "bg-[#5E6675] text-white" }
+          ].map(function (b) {
+            const on = en.result === b.code;
+            return '<button type="button" onclick="updateEntryField(\'' + en.key + '\', \'result\', \'' + b.code + '\')" class="w-6 h-6 rounded text-[11px] font-bold transition ' +
+              (on ? b.cls : 'bg-[#F3F5F8] text-[#5E6675] hover:bg-[#DCE2EC]') + '">' + b.lbl + '</button>';
+          }).join("");
+
+          gHtml += '<div class="grid grid-cols-12 items-center py-2.5 border-b border-[#EDF0F5] text-xs ' + (en.result === "skip" || suggestSkip ? 'opacity-45' : '') + '">' +
+            '<div class="col-span-3 pr-2 flex items-center gap-1.5 min-w-0">' +
+              '<span class="px-1.5 py-0.5 rounded text-[10.5px] font-bold num ' + (en.priority === 1 ? 'bg-[#C93322] text-white' : 'bg-[#EDF0F5] text-[#111318]') + '">#' + en.priority + '</span>' +
+              '<button type="button" onclick="openSchoolDetail(\'' + s.school_id + '\', \'' + e.exam_id + '\')" class="font-bold text-[#111318] hover:text-[#0B3B70] truncate text-left">' + esc(shortSchoolName(s.name)) + '</button>' +
+              '<span class="text-[11px] text-[#5E6675] num shrink-0">' + fmtMD(e.date) + e.slot + '</span>' +
+            '</div>' +
+
+            /* Swimlane Bar Track */
+            '<div class="col-span-7 relative h-7 bg-[#F8FAFC] rounded">' +
+              /* Vertical Red Reference Line for #1 Choice Announcement */
+              (topResPct !== null ? '<div class="absolute top-0 bottom-0 w-0.5 bg-[#C93322]/60 z-10" style="left:' + topResPct + '%" title="第1志望 合格発表"></div>' : '') +
+              /* Span line from Exam -> Result -> Enrollment Deadline */
+              (exmPct !== null && enrPct !== null && enrPct > exmPct
+                ? '<div class="absolute top-1/2 -translate-y-1/2 h-1.5 rounded-full opacity-75 ' + barColor + '" style="left:' + exmPct + '%;width:' + Math.max(2, enrPct - exmPct) + '%" title="試験〜手続締切"></div>'
+                : '') +
+              /* Node 1: Application Cutoff */
+              (appPct !== null ? '<div class="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-2 h-2 rounded-full bg-[#5E6675]" style="left:' + appPct + '%" title="出願締切 ' + esc(fmtCompactDT(e.application_deadline, e.application_deadline_time, null)) + '"></div>' : '') +
+              /* Node 2: Exam Day */
+              (exmPct !== null ? '<div class="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-2.5 h-2.5 rounded-sm bg-[#0B3B70] ring-2 ring-white" style="left:' + exmPct + '%" title="試験 ' + fmtShortDate(e.date) + ' ' + e.slot + '"></div>' : '') +
+              /* Node 3: Result Announcement */
+              (resPct !== null ? '<div class="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-2.5 h-2.5 rounded-full bg-[#8E5606] ring-2 ring-white" style="left:' + resPct + '%" title="発表 ' + esc(fmtCompactDT(e.result_date, null, e.result_datetime)) + '"></div>' : '') +
+              /* Node 4: Final Enrollment / Deferment Cutoff */
+              (enrPct !== null ? '<div class="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 px-1 py-0.2 rounded text-[9.5px] font-bold text-white num ' + barColor + '" style="left:' + enrPct + '%">' + fmtMD((c.defer_until || "").split("T")[0] || e.enrollment_deadline) + '</div>' : '') +
+            '</div>' +
+
+            '<div class="col-span-2 flex items-center justify-end gap-1">' + stateBtns + '</div>' +
+          '</div>';
+        });
+        gHtml += '</div>';
+        document.getElementById("ganttContainer").innerHTML = gHtml;
+
+        // Compact 2-Column Chronological Action Checklist
+        const events = [];
+        entries.forEach(function (en) {
+          if (en.result === "skip") return;
+          const rec = EXAM_BY_KEY[en.key];
+          const s = rec.school, e = rec.exam, c = e.costs || {};
+          if (e.application_deadline) {
+            events.push({ id: "app_" + en.key, sortMin: toEpochMinutes(e.application_deadline, e.application_deadline_time || "15:00", null, false), dt: fmtCompactDT(e.application_deadline, e.application_deadline_time, null), tag: "願", cls: "bg-[#E6EAF0] text-[#3E4552]", label: shortSchoolName(s.name) + " " + shortRoundLabel(e.label) });
+          }
+          events.push({ id: "exm_" + en.key, sortMin: toEpochMinutes(e.date, e.slot === "PM" ? "14:30" : "08:30", null, false), dt: fmtMD(e.date) + " " + e.slot, tag: "試", cls: "bg-[#0B3B70] text-white", label: shortSchoolName(s.name) + " " + shortRoundLabel(e.label) });
+          if (e.result_date || e.result_datetime) {
+            events.push({ id: "res_" + en.key, sortMin: toEpochMinutes(e.result_date, "12:00", e.result_datetime, false), dt: fmtCompactDT(e.result_date, null, e.result_datetime), tag: "発", cls: "bg-[#FBF3E4] text-[#8E5606]", label: shortSchoolName(s.name) });
+          }
+          if ((e.enrollment_deadline || c.defer_until) && en.result !== "fail") {
+            events.push({ id: "enr_" + en.key, sortMin: toEpochMinutes(e.enrollment_deadline, e.enrollment_deadline_time || "15:00", null, false), dt: fmtCompactDT(e.enrollment_deadline, e.enrollment_deadline_time, null), tag: "手", cls: "bg-[#FCEEEB] text-[#C93322]", label: shortSchoolName(s.name) });
+          }
+        });
+        events.sort(function (a, b) { return (a.sortMin || 0) - (b.sortMin || 0); });
+        document.getElementById("actionTimeline").innerHTML = events.map(function (ev) {
+          const chk = Boolean(state.checkedTodos[ev.id]);
+          return '<label class="flex items-center gap-2 py-1.5 text-xs cursor-pointer ' + (chk ? 'opacity-45' : '') + '">' +
+            '<input type="checkbox" ' + (chk ? 'checked' : '') + ' onchange="toggleTodoItem(\'' + ev.id + '\')" class="accent-[#0B3B70]">' +
+            '<span class="w-5 h-5 rounded flex items-center justify-center text-[10.5px] font-bold shrink-0 ' + ev.cls + '">' + ev.tag + '</span>' +
+            '<span class="font-bold num w-24 shrink-0">' + esc(ev.dt) + '</span>' +
+            '<span class="truncate ' + (chk ? 'line-through' : 'font-medium') + '">' + esc(ev.label) + '</span>' +
+          '</label>';
+        }).join("");
+      }
+
+      // ================= VIEW 4: VISUAL COST BARS & 3-PATTERN COMPARISON =================
+      function renderCostAndCompareView() {
+        const pat = getActivePattern();
+        const entries = (pat.entries || []).filter(function (e) { return e.result !== "skip" && EXAM_BY_KEY[e.key]; });
+        const fees = calcPatternFees(pat.entries);
+
+        const topEntries = entries.filter(function (e) { return e.priority === 1; });
+        const mainTarget = topEntries[0] || entries.slice().sort(function (a, b) { return a.priority - b.priority; })[0];
+        let mainResMin = null, mainName = "第1志望";
+        if (mainTarget) {
+          const mr = EXAM_BY_KEY[mainTarget.key];
+          mainName = shortSchoolName(mr.school.name);
+          mainResMin = toEpochMinutes(mr.exam.result_date, "14:00", mr.exam.result_datetime, false);
+        }
+
+        let maxSunkYen = 0;
+        const deferRows = [];
+        const seenS = new Set();
+
+        entries.forEach(function (en) {
+          if (mainTarget && en.key === mainTarget.key) return;
+          const rec = EXAM_BY_KEY[en.key];
+          const s = rec.school, e = rec.exam, c = e.costs || {};
+          if (s.funding === "国立" || s.funding === "公立" || seenS.has(s.school_id)) return;
+
+          const initMin = toEpochMinutes(e.enrollment_deadline, e.enrollment_deadline_time || "16:00", null, false);
+          let finalMin = initMin;
+          if (c.defer_until) {
+            const dm = toEpochMinutes(c.defer_until.split("T")[0], c.defer_until.indexOf("T") !== -1 ? c.defer_until.split("T")[1] : "16:00", c.defer_until, false);
+            if (dm && (!finalMin || dm > finalMin)) finalMin = dm;
+          }
+
+          let badge = "要項確認", cls = "bg-[#E6EAF0] text-[#3E4552]", cashDue = 0;
+          if (mainResMin !== null && initMin !== null) {
+            if (initMin >= mainResMin + 60) {
+              badge = "0円待機"; cls = "bg-[#E8F5EE] text-[#136844]"; cashDue = 0;
+            } else if (c.defer_available && finalMin && finalMin >= mainResMin + 60) {
+              cashDue = Number(c.defer_deposit_jpy) || 0;
+              badge = cashDue > 0 ? ("延納 " + fmtManYen(cashDue)) : "無償延納";
+              cls = cashDue > 0 ? "bg-[#FBF3E4] text-[#8E5606]" : "bg-[#E8F5EE] text-[#136844]";
+            } else if (finalMin && finalMin < mainResMin + 60) {
+              cashDue = c.entrance_fee_jpy != null ? Number(c.entrance_fee_jpy) : 280000;
+              badge = "先払 " + fmtManYen(cashDue); cls = "bg-[#FCEEEB] text-[#C93322]";
+            }
+          }
+          if (en.priority > (mainTarget ? mainTarget.priority : 1)) {
+            maxSunkYen += cashDue;
+            seenS.add(s.school_id);
+          }
+          deferRows.push({ school: s, badge: badge, cls: cls, cashDue: cashDue });
+        });
+
+        const prePct = fees.totalDiscounted > 0 ? Math.round((fees.preCommitted / fees.totalDiscounted) * 100) : 100;
+        const postPct = 100 - prePct;
+
+        document.getElementById("costVisualHeader").innerHTML =
+          '<div class="grid grid-cols-1 md:grid-cols-2 gap-4">' +
+            /* Visual Stacked Exam Fee Bar */
+            '<div class="p-3.5 rounded-[5px] bg-[#F8FAFC] space-y-2">' +
+              '<div class="flex items-baseline justify-between">' +
+                '<span class="text-xs font-bold text-[#3E4552]">受験料合計</span>' +
+                '<div class="num"><b class="text-lg text-[#111318]">' + fmtYen(fees.totalDiscounted) + '</b>' +
+                  (fees.bundleSavings > 0 ? '<span class="text-xs text-[#136844] font-bold ml-2">−' + fmtYen(fees.bundleSavings) + ' 割引</span>' : '') +
+                '</div>' +
+              '</div>' +
+              '<div class="h-3 w-full bg-[#E6EAF0] rounded-full overflow-hidden flex">' +
+                '<div class="h-full bg-[#0B3B70]" style="width:' + prePct + '%" title="事前出願"></div>' +
+                '<div class="h-full bg-[#136844]" style="width:' + postPct + '%" title="後出し温存可"></div>' +
+              '</div>' +
+              '<div class="flex justify-between text-[11px] num text-[#5E6675]">' +
+                '<span><span class="inline-block w-2 h-2 rounded-sm bg-[#0B3B70] mr-1"></span>事前確定 ' + fmtYen(fees.preCommitted) + '</span>' +
+                '<span><span class="inline-block w-2 h-2 rounded-sm bg-[#136844] mr-1"></span>後出し温存可 ' + fmtYen(fees.postSavable) + '</span>' +
+              '</div>' +
+            '</div>' +
+
+            /* Sunk Deposit Visual Meter */
+            '<div class="p-3.5 rounded-[5px] bg-[#F8FAFC] flex items-center justify-between gap-4">' +
+              '<div>' +
+                '<div class="text-xs font-bold text-[#3E4552]">対 ' + esc(mainName) + ' 手続先払い上限</div>' +
+                '<div class="text-[11px] text-[#5E6675] mt-0.5">延納一時金・発表前入学金</div>' +
+              '</div>' +
+              '<div class="text-2xl font-bold num ' + (maxSunkYen > 0 ? 'text-[#C93322]' : 'text-[#136844]') + '">' + fmtYen(maxSunkYen) + '</div>' +
+            '</div>' +
+          '</div>';
+
+        document.getElementById("costExamBreakdown").innerHTML =
+          '<div class="divide-y divide-[#EDF0F5] text-xs">' +
+            fees.schoolBreakdowns.map(function (b) {
+              return '<div class="py-2 flex items-center justify-between gap-2">' +
+                '<div class="flex items-center gap-2 min-w-0">' +
+                  '<span class="font-bold text-[#111318] truncate">' + esc(b.school.name) + '</span>' +
+                  '<span class="px-1.5 py-0.2 rounded bg-[#F3F5F8] text-[#5E6675] text-[11px] num">' + b.items.length + '回</span>' +
+                  (b.appliedRule ? '<span class="px-1.5 py-0.2 rounded bg-[#E8F5EE] text-[#136844] text-[10.5px] font-bold">' + esc(b.appliedRule) + '</span>' : '') +
+                '</div>' +
+                '<span class="font-bold num shrink-0">' + fmtYen(b.discSum) + '</span>' +
+              '</div>';
+            }).join("") +
+          '</div>';
+
+        const uniqList = [], seenU = new Set();
+        entries.forEach(function (en) {
+          const rec = EXAM_BY_KEY[en.key];
+          if (!seenU.has(rec.school.school_id)) { seenU.add(rec.school.school_id); uniqList.push(rec); }
+        });
+
+        document.getElementById("costTuitionTable").innerHTML =
+          '<table class="w-full border-collapse text-xs">' +
+            '<thead class="bg-[#F3F5F8] text-[#3E4552]">' +
+              '<tr><th class="p-2 text-left">学校</th><th class="p-2 text-right">入学金</th><th class="p-2 text-right">初年度計</th><th class="p-2 text-right">対本命 手続</th></tr>' +
+            '</thead>' +
+            '<tbody class="divide-y divide-[#EDF0F5]">' +
+              uniqList.map(function (rec) {
+                const s = rec.school, c = rec.exam.costs || {};
+                const dr = deferRows.find(function (x) { return x.school.school_id === s.school_id; });
+                return '<tr>' +
+                  '<td class="p-2 font-bold">' + esc(shortSchoolName(s.name)) + '</td>' +
+                  '<td class="p-2 text-right num">' + (s.funding !== "私立" ? "¥0" : fmtManYen(c.entrance_fee_jpy)) + '</td>' +
+                  '<td class="p-2 text-right font-bold text-[#0B3B70] num">' + (s.funding !== "私立" ? "無償" : (c.first_year_total_jpy ? fmtManYen(c.first_year_total_jpy) : "—")) + '</td>' +
+                  '<td class="p-2 text-right">' +
+                    (dr ? '<span class="px-2 py-0.5 rounded text-[11px] font-bold num ' + dr.cls + '">' + esc(dr.badge) + '</span>' : '<span class="text-[11px] font-bold text-[#0B3B70]">基準校</span>') +
+                  '</td>' +
+                '</tr>';
+              }).join("") +
+            '</tbody>' +
+          '</table>';
+
+        // Visual 3-Pattern Comparison Matrix
+        document.getElementById("compareContainer").innerHTML =
+          '<div class="grid grid-cols-1 md:grid-cols-3 gap-4">' +
+            state.patterns.map(function (p) {
+              const st = calcPortfolioStats(p);
+              const pf = calcPatternFees(p.entries);
+              const sigs = runVisualSignals(p);
+              const hi = sigs.filter(function (a) { return a.level === "high"; }).length;
+              const isCur = p.id === state.activePatternId;
+              const myY = toYotsuya(state.myDev, state.moshi);
+              const sorted = (p.entries || []).filter(function (x) { return EXAM_BY_KEY[x.key]; }).sort(function (a, b) {
+                return EXAM_BY_KEY[a.key].exam.date.localeCompare(EXAM_BY_KEY[b.key].exam.date) || (EXAM_BY_KEY[a.key].exam.slot === "AM" ? -1 : 1);
+              });
+
+              return '<div class="p-4 rounded-[5px] ' + (isCur ? 'bg-[#E8F0FA]/50 ring-2 ring-[#0B3B70]' : 'bg-[#F8FAFC]') + ' space-y-3">' +
+                '<div class="flex items-center justify-between gap-2">' +
+                  '<span class="font-bold text-sm truncate">' + esc(p.name) + '</span>' +
+                  (isCur ? '<span class="px-2 py-0.5 rounded bg-[#0B3B70] text-white text-[11px] font-bold shrink-0">選択中</span>'
+                         : '<button type="button" onclick="switchActivePattern(\'' + p.id + '\'); switchMainView(\'board\')" class="btn-outline px-2.5 py-1 text-xs shrink-0">切替</button>') +
+                '</div>' +
+
+                /* Visual Bars for Top & Overall Pass Probability */
+                '<div class="space-y-1.5 text-xs num">' +
+                  '<div class="flex items-center gap-2">' +
+                    '<span class="w-12 text-[#5E6675]">本命率</span>' +
+                    '<div class="flex-1 h-2 bg-white rounded-full overflow-hidden"><div class="h-full bg-[#0B3B70]" style="width:' + Math.round(st.topPassPct) + '%"></div></div>' +
+                    '<b class="w-10 text-right text-[#0B3B70]">' + Math.round(st.topPassPct) + '%</b>' +
+                  '</div>' +
+                  '<div class="flex items-center gap-2">' +
+                    '<span class="w-12 text-[#5E6675]">全体率</span>' +
+                    '<div class="flex-1 h-2 bg-white rounded-full overflow-hidden"><div class="h-full bg-[#136844]" style="width:' + Math.round(st.anyPassPct) + '%"></div></div>' +
+                    '<b class="w-10 text-right text-[#136844]">' + Math.round(st.anyPassPct) + '%</b>' +
+                  '</div>' +
+                '</div>' +
+
+                '<div class="flex items-center justify-between text-xs num pt-1 border-t border-[#DCE2EC]">' +
+                  '<span><b>' + st.totalEntries + '回</b> / ' + fmtManYen(pf.totalDiscounted) + '</span>' +
+                  '<span class="font-bold ' + (hi > 0 ? 'text-[#C93322]' : 'text-[#136844]') + '">' + (hi > 0 ? '要調整 ' + hi : 'OK') + '</span>' +
+                '</div>' +
+
+                '<div class="flex flex-wrap gap-1 pt-1">' +
+                  sorted.map(function (en) {
+                    const r = EXAM_BY_KEY[en.key];
+                    const z = getZoneInfo(myY, r.exam.hensachi_yotsuya80);
+                    return '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-white text-[11px] num">' +
+                      '<span class="dot ' + z.dotCls + '"></span>' +
+                      '<span class="text-[#5E6675]">' + fmtMD(r.exam.date) + '</span>' +
+                      '<b class="text-[#111318]">' + esc(shortSchoolName(r.school.name)) + '</b>' +
+                    '</span>';
+                  }).join("") +
+                '</div>' +
+              '</div>';
+            }).join("") +
+          '</div>';
+      }
+
+      // ================= A4 LANDSCAPE PRINT SHEET =================
+      function buildPrintSheet() {
+        const pat = getActivePattern();
+        const stats = calcPortfolioStats(pat);
+        const fees = calcPatternFees(pat.entries);
+        const myY = toYotsuya(state.myDev, state.moshi);
+
+        const sorted = (pat.entries || []).filter(function (e) { return EXAM_BY_KEY[e.key]; }).sort(function (a, b) {
+          const ea = EXAM_BY_KEY[a.key].exam, eb = EXAM_BY_KEY[b.key].exam;
+          return ea.date.localeCompare(eb.date) || (ea.slot === "AM" ? -1 : 1);
+        });
+
+        const rowsHtml = sorted.map(function (en) {
+          const rec = EXAM_BY_KEY[en.key];
+          const s = rec.school, e = rec.exam, c = e.costs || {};
+          const conv = fromYotsuya(e.hensachi_yotsuya80, state.moshi);
+          const z = getZoneInfo(myY, e.hensachi_yotsuya80);
+          const pst = evalPostApplicationStatus(en, pat.entries);
+          return '<tr>' +
+            '<td class="num"><b>' + fmtShortDate(e.date) + ' ' + e.slot + '</b>' + (e.pm_assembly_time ? ' (' + esc(e.pm_assembly_time) + ')' : '') + '</td>' +
+            '<td class="num">#' + en.priority + ' ' + esc(en.role) + '</td>' +
+            '<td><b>' + esc(s.name) + '</b> ' + esc(e.label) + (s.station ? ' / ' + esc(s.station) : '') + '</td>' +
+            '<td>' + esc(e.subjects || "-") + '</td>' +
+            '<td class="num">' + conv + ' (' + z.prob + '%)</td>' +
+            '<td class="num">' + esc(fmtDateTime(e.application_deadline, e.application_deadline_time, null)) + ' [' + esc(pst.label) + ']</td>' +
+            '<td class="num">' + esc(fmtDateTime(e.result_date, null, e.result_datetime)) + '</td>' +
+            '<td class="num">' + esc(fmtDateTime(e.enrollment_deadline, e.enrollment_deadline_time, null)) + (c.defer_note ? '<br>' + esc(c.defer_note) : '') + '</td>' +
+            '<td class="num">' + fmtYen(e.fee_jpy) + ' / ' + (s.funding !== "私立" ? "¥0" : fmtYen(c.entrance_fee_jpy)) + '</td>' +
+          '</tr>';
+        }).join("");
+
+        document.getElementById("printSheet").innerHTML =
+          '<div style="border-bottom:2px solid #111318; padding-bottom:6px; margin-bottom:10px; display:flex; justify-content:space-between; align-items:flex-end;">' +
+            '<div>' +
+              '<div style="font-size:14pt; font-weight:700;">2027年度 中学受験 併願スケジュール — ' + esc(pat.name) + '</div>' +
+              '<div style="font-size:9pt; color:#333;">' + esc(MOSHI_META[state.moshi].full) + ' <b>' + state.myDev + '</b>' + (pat.memo ? ' ｜ ' + esc(pat.memo) : '') + '</div>' +
+            '</div>' +
+            '<div style="font-size:9pt; text-align:right;">' +
+              stats.totalEntries + '回 (' + stats.uniqueSchools + '校) ｜ 本命率 <b>' + stats.topPassPct.toFixed(1) + '%</b> ｜ 検定料計 <b>' + fmtYen(fees.totalDiscounted) + '</b>' +
+            '</div>' +
+          '</div>' +
+          '<table class="print-table">' +
+            '<thead><tr><th>試験日時</th><th>順位</th><th>学校・回・駅</th><th>科目</th><th>偏差値</th><th>出願締切</th><th>発表</th><th>手続・延納</th><th>検定料/入学金</th></tr></thead>' +
+            '<tbody>' + (rowsHtml || '<tr><td colspan="9">未選択</td></tr>') + '</tbody>' +
+          '</table>';
+      }
+
+      function renderAll() {
+        renderShell();
+        if (state.activeView === "board") {
+          renderBoardView();
+          renderCandidateFinder();
+        } else if (state.activeView === "matrix") {
+          renderMatrixView();
+        } else if (state.activeView === "branch") {
+          renderBranchView();
+        } else if (state.activeView === "cost") {
+          renderCostAndCompareView();
+        }
+        if (currentOpenSchoolId) window.openSchoolDetail(currentOpenSchoolId);
+        if (window.lucide && typeof window.lucide.createIcons === "function") window.lucide.createIcons();
+      }
+
+      // ================= EVENTS =================
+      function bindEvents() {
+        document.getElementById("btnUndo").addEventListener("click", function () { window.performUndo(); });
+
+        document.querySelectorAll(".main-tab").forEach(function (btn) {
+          btn.addEventListener("click", function () { window.switchMainView(btn.getAttribute("data-view")); });
+        });
+
+        document.querySelectorAll(".mnav-btn").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            const code = btn.getAttribute("data-mnav");
+            if (code === "board" || code === "finder") { state.activeView = "board"; state.mobileSub = code; }
+            else { state.activeView = code; state.mobileSub = code; }
+            saveState();
+            renderAll();
+          });
+        });
+
+        window.addEventListener("resize", function () { renderShell(); });
+        document.getElementById("btnBackToBoard").addEventListener("click", function () { window.switchMainView("board"); });
+        document.getElementById("btnTargetJan").addEventListener("click", function () { window.targetSlot("JAN", null); });
+        document.getElementById("btnClearSlotTarget").addEventListener("click", function () {
+          state.filters.exactDate = null;
+          state.filters.exactSlot = null;
+          saveState();
+          renderAll();
+        });
+
+        document.querySelectorAll(".gender-btn").forEach(function (btn) {
+          btn.addEventListener("click", function () { state.gender = btn.getAttribute("data-gender"); saveState(); renderAll(); });
+        });
+        document.querySelectorAll(".moshi-btn").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            const nextM = btn.getAttribute("data-moshi");
+            if (nextM === state.moshi) return;
+            const curY = toYotsuya(state.myDev, state.moshi);
+            state.moshi = nextM;
+            state.myDev = fromYotsuya(curY, nextM);
+            saveState();
+            renderAll();
+          });
+        });
+
+        function setMyDev(val) {
+          const clamped = Math.max(25, Math.min(82, Math.round(Number(val) * 2) / 2));
+          if (Number.isNaN(clamped)) return;
+          state.myDev = clamped;
+          saveState();
+          renderAll();
+        }
+        document.getElementById("inputMyDev").addEventListener("change", function (e) { setMyDev(e.target.value); });
+        document.getElementById("sliderMyDev").addEventListener("input", function (e) { setMyDev(e.target.value); });
+        document.getElementById("btnDevMinus").addEventListener("click", function () { setMyDev(state.myDev - 0.5); });
+        document.getElementById("btnDevPlus").addEventListener("click", function () { setMyDev(state.myDev + 0.5); });
+
+        const searchEl = document.getElementById("inputSearch");
+        searchEl.value = state.filters.q || "";
+        searchEl.addEventListener("input", function (e) { state.filters.q = e.target.value; renderCandidateFinder(); });
+        document.getElementById("btnClearSearch").addEventListener("click", function () {
+          state.filters.q = ""; searchEl.value = ""; renderCandidateFinder(); searchEl.focus();
+        });
+        document.getElementById("btnResetFilters").addEventListener("click", function () { window.resetAllFilters(); });
+
+        document.querySelectorAll(".pref-pill").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            const p = btn.getAttribute("data-pref"), idx = state.filters.prefs.indexOf(p);
+            if (idx !== -1 && state.filters.prefs.length > 1) state.filters.prefs.splice(idx, 1);
+            else if (idx === -1) state.filters.prefs.push(p);
+            saveState(); renderCandidateFinder();
+          });
+        });
+        document.querySelectorAll(".slot-pill").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            state.filters.exactDate = null; state.filters.exactSlot = null;
+            const sl = btn.getAttribute("data-slotf"), idx = state.filters.slots.indexOf(sl);
+            if (idx !== -1 && state.filters.slots.length > 1) state.filters.slots.splice(idx, 1);
+            else if (idx === -1) state.filters.slots.push(sl);
+            saveState(); renderAll();
+          });
+        });
+        document.querySelectorAll(".zone-pill").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            const z = btn.getAttribute("data-zonef"), idx = state.filters.zones.indexOf(z);
+            if (idx !== -1) state.filters.zones.splice(idx, 1);
+            else state.filters.zones.push(z);
+            saveState(); renderCandidateFinder();
+          });
+        });
+        document.querySelectorAll(".tag-pill").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            const tg = btn.getAttribute("data-tagf"), idx = state.filters.tags.indexOf(tg);
+            if (idx !== -1) state.filters.tags.splice(idx, 1);
+            else state.filters.tags.push(tg);
+            saveState(); renderCandidateFinder();
+          });
+        });
+        document.getElementById("selectListSort").addEventListener("change", function (e) {
+          state.listSort = e.target.value; renderCandidateFinder();
+        });
+
+        const mWrap = document.getElementById("matrixScrollWrap");
+        let isDown = false, startX = 0, scrollL = 0;
+        mWrap.addEventListener("mousedown", function (e) {
+          if (e.target.closest("button")) return;
+          isDown = true; startX = e.pageX - mWrap.offsetLeft; scrollL = mWrap.scrollLeft;
+        });
+        window.addEventListener("mouseup", function () { isDown = false; });
+        mWrap.addEventListener("mousemove", function (e) {
+          if (!isDown) return;
+          e.preventDefault();
+          mWrap.scrollLeft = scrollL - ((e.pageX - mWrap.offsetLeft) - startX);
+        });
+
+        document.getElementById("btnRenamePattern").addEventListener("click", function () {
+          const row = document.getElementById("renamePatternRow");
+          const open = row.classList.contains("hidden");
+          row.classList.toggle("hidden", !open);
+          if (open) {
+            const pat = getActivePattern();
+            document.getElementById("inputPatternName").value = pat.name;
+            document.getElementById("inputPatternMemo").value = pat.memo || "";
+            document.getElementById("inputPatternName").focus();
+          }
+        });
+        document.getElementById("btnSavePatternName").addEventListener("click", function () {
+          const pat = getActivePattern();
+          const v = document.getElementById("inputPatternName").value.trim();
+          if (v) pat.name = v;
+          pat.memo = document.getElementById("inputPatternMemo").value.trim();
+          document.getElementById("renamePatternRow").classList.add("hidden");
+          saveState(); renderAll();
+        });
+        document.getElementById("btnCancelPatternName").addEventListener("click", function () {
+          document.getElementById("renamePatternRow").classList.add("hidden");
+        });
+
+        document.getElementById("btnDuplicatePattern").addEventListener("click", function () {
+          const cur = getActivePattern();
+          const dst = state.patterns[(state.patterns.findIndex(function (p) { return p.id === cur.id; }) + 1) % state.patterns.length];
+          pushUndo("複製");
+          dst.entries = JSON.parse(JSON.stringify(cur.entries));
+          dst.memo = cur.memo || "";
+          state.activePatternId = dst.id;
+          saveState(); renderAll();
+          showToast(dst.id + "案へ複製", "info", true);
+        });
+
+        document.getElementById("btnClearPattern").addEventListener("click", function () {
+          const cur = getActivePattern();
+          openConfirm(cur.id + "案を白紙化", "登録中の候補をすべて外します。", function () {
+            pushUndo("白紙化");
+            cur.entries = [];
+            saveState(); renderAll();
+            showToast("白紙にしました", "info", true);
+          });
+        });
+
+        document.querySelectorAll(".scen-btn").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            const sc = btn.getAttribute("data-scen"), pat = getActivePattern();
+            pat.entries.forEach(function (en) {
+              const rec = EXAM_BY_KEY[en.key];
+              if (!rec) return;
+              if (sc === "reset") en.result = "pending";
+              else if (sc === "win_main") en.result = (rec.exam.date < "2027-02-01" || en.priority === 1 || (rec.exam.date === "2027-02-01" && rec.exam.slot === "AM")) ? "pass" : "pending";
+              else if (sc === "retry_feb2") en.result = rec.exam.date < "2027-02-01" ? "pass" : (rec.exam.date === "2027-02-01" && rec.exam.slot === "AM") ? "fail" : "pending";
+              else if (sc === "safe_mode") en.result = rec.exam.date < "2027-02-01" ? "fail" : "pending";
+            });
+            saveState(); renderAll();
+          });
+        });
+
+        document.getElementById("btnOpenPreset").addEventListener("click", function () { document.getElementById("presetModal").classList.remove("hidden"); });
+        document.getElementById("btnClosePreset").addEventListener("click", function () { document.getElementById("presetModal").classList.add("hidden"); });
+        document.querySelectorAll(".preset-choice").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            const pr = PRESETS[btn.getAttribute("data-preset")];
+            if (!pr) return;
+            pushUndo("サンプル読込");
+            state.gender = pr.gender; state.moshi = pr.moshi; state.myDev = pr.myDev;
+            const cur = getActivePattern();
+            cur.name = pr.patternName.replace(/^A案/, cur.id + "案");
+            cur.memo = pr.memo || "";
+            cur.entries = filterValidEntries(JSON.parse(JSON.stringify(pr.entries)));
+            document.getElementById("presetModal").classList.add("hidden");
+            saveState(); renderAll();
+            showToast("サンプルを展開", "info", true);
+          });
+        });
+
+        document.getElementById("btnOpenGuide").addEventListener("click", function () { document.getElementById("guideModal").classList.remove("hidden"); });
+        document.getElementById("btnCloseGuide").addEventListener("click", function () { document.getElementById("guideModal").classList.add("hidden"); });
+        document.getElementById("btnOpenJson").addEventListener("click", function () { document.getElementById("jsonModal").classList.remove("hidden"); });
+        document.getElementById("btnCloseJson").addEventListener("click", function () { document.getElementById("jsonModal").classList.add("hidden"); });
+
+        document.getElementById("btnDownloadJson").addEventListener("click", function () {
+          const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url; a.download = "juken-schedule-2027.json";
+          document.body.appendChild(a); a.click(); document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+          showToast("保存しました");
+        });
+
+        document.getElementById("inputJsonFile").addEventListener("change", function (e) {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = function (ev) {
+            try {
+              const parsed = JSON.parse(String(ev.target.result));
+              if (parsed && Array.isArray(parsed.patterns)) {
+                pushUndo("JSON読込");
+                parsed.patterns.forEach(function (pt) { pt.entries = filterValidEntries(pt.entries); pt.memo = pt.memo || ""; });
+                state = Object.assign(createDefaultState(), parsed);
+                saveState(); renderAll();
+                document.getElementById("jsonModal").classList.add("hidden");
+                showToast("復元しました", "info", true);
+              } else showToast("形式エラー", "err");
+            } catch (err) { showToast("読込失敗", "err"); }
+          };
+          reader.readAsText(file);
+        });
+
+        document.getElementById("btnShareUrl").addEventListener("click", function () {
+          const compact = {
+            g: state.gender, m: state.moshi, d: state.myDev, a: state.activePatternId,
+            p: state.patterns.map(function (pt) {
+              return { id: pt.id, n: pt.name, memo: pt.memo || "", e: pt.entries.map(function (x) { return [x.key, x.priority, x.role, x.branchRule, x.result]; }) };
+            })
+          };
+          const b64 = btoa(unescape(encodeURIComponent(JSON.stringify(compact))));
+          const shareUrl = window.location.href.split("#")[0] + "#plan=" + b64;
+          try { window.history.replaceState(null, "", "#plan=" + b64); } catch (e) {}
+
+          const fallbackCopy = function (txt) {
+            const ta = document.createElement("textarea");
+            ta.value = txt; ta.style.position = "fixed"; ta.style.opacity = "0";
+            document.body.appendChild(ta); ta.select();
+            try { document.execCommand("copy"); } catch (e) {}
+            document.body.removeChild(ta);
+          };
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(shareUrl).then(function () { showToast("共有URLをコピー"); }).catch(function () { fallbackCopy(shareUrl); showToast("共有URLをコピー"); });
+          } else { fallbackCopy(shareUrl); showToast("共有URLをコピー"); }
+        });
+
+        document.getElementById("btnPrint").addEventListener("click", function () { buildPrintSheet(); window.print(); });
+
+        document.getElementById("btnConfirmCancel").addEventListener("click", function () { pendingConfirmFn = null; document.getElementById("confirmModal").classList.add("hidden"); });
+        document.getElementById("btnConfirmOk").addEventListener("click", function () {
+          const fn = pendingConfirmFn; pendingConfirmFn = null;
+          document.getElementById("confirmModal").classList.add("hidden");
+          if (typeof fn === "function") fn();
+        });
+
+        ["schoolDrawer", "presetModal", "guideModal", "jsonModal", "confirmModal"].forEach(function (mid) {
+          const el = document.getElementById(mid);
+          el.addEventListener("click", function (e) {
+            if (e.target === el) {
+              if (mid === "schoolDrawer") window.closeSchoolDetail();
+              else el.classList.add("hidden");
+            }
+          });
+        });
+
+        window.addEventListener("keydown", function (e) {
+          const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : "";
+          if (e.key === "/" && tag !== "input" && tag !== "textarea" && tag !== "select") {
+            e.preventDefault();
+            if (state.activeView !== "board") window.switchMainView("board");
+            document.getElementById("inputSearch").focus();
+          } else if (e.key === "Escape") {
+            if (!document.getElementById("schoolDrawer").classList.contains("hidden")) window.closeSchoolDetail();
+            else if (!document.getElementById("presetModal").classList.contains("hidden") ||
+                     !document.getElementById("guideModal").classList.contains("hidden") ||
+                     !document.getElementById("jsonModal").classList.contains("hidden") ||
+                     !document.getElementById("confirmModal").classList.contains("hidden")) {
+              ["presetModal", "guideModal", "jsonModal", "confirmModal"].forEach(function (mid) { document.getElementById(mid).classList.add("hidden"); });
+            } else if (state.filters.exactDate) {
+              state.filters.exactDate = null; state.filters.exactSlot = null;
+              saveState(); renderAll();
+            }
+          }
+        });
+      }
+
+      loadState();
+      bindEvents();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
+"""
+
+
+def build(dist_dir=None, extra_out=None, check_only=False):
+    html_out = HTML_TEMPLATE.replace("__MASTER_JSON__", master_json)
+    assert "__MASTER_JSON__" not in html_out, "Unreplaced __MASTER_JSON__ placeholder"
+    if check_only:
+        print(f"Verified build in-memory: {len(schools_list)} schools, {exam_total} exams, HTML {len(html_out):,} chars")
+    else:
+        targets = [OUT_REPO_ROOT, OUT_REPO_APP]
+        if extra_out:
+            targets.append(Path(extra_out))
+        for p in targets:
+            p.parent.mkdir(parents=True, exist_ok=True)
+            p.write_text(html_out, encoding="utf-8")
+            print(f"Wrote {p} ({p.stat().st_size:,} bytes)")
+    if dist_dir:
+        dist = Path(dist_dir)
+        if dist.exists():
+            shutil.rmtree(dist)
+        (dist / "app").mkdir(parents=True, exist_ok=True)
+        (dist / "data").mkdir(parents=True, exist_ok=True)
+        (dist / "index.html").write_text(html_out, encoding="utf-8")
+        (dist / "app" / "index.html").write_text(html_out, encoding="utf-8")
+        (dist / ".nojekyll").write_text("", encoding="utf-8")
+        for jf in (REPO_ROOT / "data").glob("*.json"):
+            shutil.copy2(jf, dist / "data" / jf.name)
+        print(f"Built static Pages bundle in {dist} ({len(schools_list)} schools / {exam_total} exams)")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description="Build juken-scheduler single-file web application")
+    parser.add_argument("--check", action="store_true", help="Validate master JSON and HTML generation without modifying repo files")
+    parser.add_argument("--dist", type=str, default=None, help="Output static deployment directory for GitHub Pages (e.g. _site)")
+    parser.add_argument("--extra-out", type=str, default=None, help="Optional extra HTML output path")
+    args = parser.parse_args()
+    build(dist_dir=args.dist, extra_out=args.extra_out, check_only=args.check)
