@@ -1,7 +1,7 @@
 {
   "meta": {
     "year": 2027,
-    "updated": "2026-12-08-v6",
+    "updated": "2026-12-09",
     "basis": "四谷大塚 第5回合不合判定テスト 80%偏差値（入試回単位）＋2027年度（令和9年度）募集要項・都県公的実施要項検証データ",
     "counts": {
       "girls_schools": 75,
@@ -1291,7 +1291,7 @@
       "courses": [
         "一般"
       ],
-      "eiken_summary": null,
+      "eiken_summary": "第1〜3回午前に英語資格利用方式あり",
       "returnee_summary": false,
       "note": "四谷大塚第5回で修正",
       "exams": [
@@ -1300,8 +1300,8 @@
           "label": "第1回",
           "date": "2027-02-01",
           "slot": "AM",
-          "subjects": "4科/英資利用",
-          "fee_jpy": 25000,
+          "subjects": "4科／英語資格利用（国算＋資格）",
+          "fee_jpy": 23000,
           "application_deadline": "2027-01-31",
           "application_deadline_time": "20:00",
           "result_date": "2027-02-01",
@@ -1309,27 +1309,27 @@
           "enrollment_deadline": "2027-02-06",
           "enrollment_deadline_time": "15:00",
           "costs": {
-            "entrance_fee_jpy": 280000,
-            "facility_fee_jpy": 0,
-            "first_year_total_jpy": 1084000,
-            "defer_available": true,
-            "defer_deposit_jpy": 0,
-            "defer_until": "2027-02-06T15:00",
-            "defer_note": "全回2/6 15:00まで手続猶予"
+            "entrance_fee_jpy": 245000,
+            "facility_fee_jpy": 50000,
+            "first_year_total_jpy": null,
+            "defer_available": false,
+            "defer_note": "2/6 15:00までに297,000円を納入し、学校窓口で書類提出。",
+            "enrollment_payment_jpy": 297000
           },
           "provisional": false,
-          "eiken": null,
+          "eiken": "英語資格利用は英検3級以上等。準2級は90点のみなし得点。一般と同時出願可。",
           "returnee": false,
           "hensachi_yotsuya80": 49,
-          "deviation_for": "女子"
+          "deviation_for": "女子",
+          "fee_basis": "一般単独"
         },
         {
           "exam_id": "15-2",
           "label": "第2回",
           "date": "2027-02-02",
           "slot": "AM",
-          "subjects": "4科/英資利用",
-          "fee_jpy": 25000,
+          "subjects": "4科／英語資格利用（国算＋資格）",
+          "fee_jpy": 23000,
           "application_deadline": "2027-02-01",
           "application_deadline_time": "23:00",
           "result_date": "2027-02-02",
@@ -1337,19 +1337,19 @@
           "enrollment_deadline": "2027-02-06",
           "enrollment_deadline_time": "15:00",
           "costs": {
-            "entrance_fee_jpy": 280000,
-            "facility_fee_jpy": 0,
-            "first_year_total_jpy": 1084000,
-            "defer_available": true,
-            "defer_deposit_jpy": 0,
-            "defer_until": "2027-02-06T15:00",
-            "defer_note": "全回2/6 15:00まで手続猶予"
+            "entrance_fee_jpy": 245000,
+            "facility_fee_jpy": 50000,
+            "first_year_total_jpy": null,
+            "defer_available": false,
+            "defer_note": "2/6 15:00までに297,000円を納入し、学校窓口で書類提出。",
+            "enrollment_payment_jpy": 297000
           },
           "provisional": false,
-          "eiken": null,
+          "eiken": "英語資格利用は英検3級以上等。準2級は90点のみなし得点。一般と同時出願可。",
           "returnee": false,
           "hensachi_yotsuya80": 49,
-          "deviation_for": "女子"
+          "deviation_for": "女子",
+          "fee_basis": "一般単独"
         },
         {
           "exam_id": "15-p",
@@ -1357,7 +1357,7 @@
           "date": "2027-02-02",
           "slot": "PM",
           "subjects": "算数1科",
-          "fee_jpy": 25000,
+          "fee_jpy": 10000,
           "application_deadline": "2027-02-01",
           "application_deadline_time": "23:00",
           "result_date": "2027-02-02",
@@ -1365,27 +1365,27 @@
           "enrollment_deadline": "2027-02-06",
           "enrollment_deadline_time": "15:00",
           "costs": {
-            "entrance_fee_jpy": 280000,
-            "facility_fee_jpy": 0,
-            "first_year_total_jpy": 1084000,
-            "defer_available": true,
-            "defer_deposit_jpy": 0,
-            "defer_until": "2027-02-06T15:00",
-            "defer_note": "全回2/6 15:00まで手続猶予"
+            "entrance_fee_jpy": 245000,
+            "facility_fee_jpy": 50000,
+            "first_year_total_jpy": null,
+            "defer_available": false,
+            "defer_note": "2/6 15:00までに297,000円を納入し、学校窓口で書類提出。",
+            "enrollment_payment_jpy": 297000
           },
           "provisional": false,
           "eiken": null,
           "returnee": false,
           "hensachi_yotsuya80": 51,
-          "deviation_for": "女子"
+          "deviation_for": "女子",
+          "pm_assembly_time": "14:40"
         },
         {
           "exam_id": "15-3",
           "label": "第3回",
           "date": "2027-02-03",
           "slot": "AM",
-          "subjects": "4科/英資利用",
-          "fee_jpy": 25000,
+          "subjects": "4科／英語資格利用（国算＋資格）",
+          "fee_jpy": 23000,
           "application_deadline": "2027-02-02",
           "application_deadline_time": "23:00",
           "result_date": "2027-02-03",
@@ -1393,33 +1393,38 @@
           "enrollment_deadline": "2027-02-06",
           "enrollment_deadline_time": "15:00",
           "costs": {
-            "entrance_fee_jpy": 280000,
-            "facility_fee_jpy": 0,
-            "first_year_total_jpy": 1084000,
-            "defer_available": true,
-            "defer_deposit_jpy": 0,
-            "defer_until": "2027-02-06T15:00",
-            "defer_note": "全回2/6 15:00まで手続猶予"
+            "entrance_fee_jpy": 245000,
+            "facility_fee_jpy": 50000,
+            "first_year_total_jpy": null,
+            "defer_available": false,
+            "defer_note": "2/6 15:00までに297,000円を納入し、学校窓口で書類提出。",
+            "enrollment_payment_jpy": 297000
           },
           "provisional": false,
-          "eiken": null,
+          "eiken": "英語資格利用は英検3級以上等。準2級は90点のみなし得点。一般と同時出願可。",
           "returnee": false,
           "hensachi_yotsuya80": 49,
-          "deviation_for": "女子"
+          "deviation_for": "女子",
+          "fee_basis": "一般単独"
         }
       ],
       "features": "西武池袋線沿線の堅実な女子進学校。ダンス部・新体操部など部活も盛ん。手続締切が全回2/6 15:00までと併願に優しい。",
       "funding": "私立",
       "station": "中村橋駅",
-      "fee_discount_note": null,
+      "fee_discount_note": "午前の試算は一般単独23,000円。英語資格のみ20,000円、同日同時出願30,000円、算数1教科10,000円。",
       "school_costs": {
-        "entrance_fee_jpy": 280000,
-        "facility_fee_jpy": 0,
-        "first_year_total_jpy": 1084000,
-        "defer_available": true,
-        "defer_deposit_jpy": 0,
-        "defer_until": "2027-02-06T15:00",
-        "defer_note": "全回2/6 15:00まで手続猶予"
+        "entrance_fee_jpy": 245000,
+        "facility_fee_jpy": 50000,
+        "first_year_total_jpy": null,
+        "defer_available": false,
+        "defer_note": "2/6 15:00までに297,000円を納入し、学校窓口で書類提出。",
+        "enrollment_payment_jpy": 297000
+      },
+      "admissions_source": {
+        "url": "https://www.fujimi.ac.jp/admissions/guidelines/",
+        "year": 2027,
+        "checked_on": "2026-12-09",
+        "scope": "収録した一般日程の検定料・英検利用方式・出願締切・発表・手続期限・手続時納入額"
       }
     },
     {
@@ -1435,7 +1440,7 @@
       "courses": [
         "一般"
       ],
-      "eiken_summary": "英検で受験資格/優遇あり",
+      "eiken_summary": "第1回・第2回の午前に英検利用方式あり",
       "returnee_summary": false,
       "note": "四谷大塚第5回で修正",
       "exams": [
@@ -1453,16 +1458,15 @@
           "enrollment_deadline": "2027-02-06",
           "enrollment_deadline_time": "10:00",
           "costs": {
-            "entrance_fee_jpy": 260000,
-            "facility_fee_jpy": 0,
-            "first_year_total_jpy": 1020000,
-            "defer_available": true,
-            "defer_deposit_jpy": 0,
-            "defer_until": "2027-02-06T10:00",
-            "defer_note": "全回2/6 10:00まで手続猶予"
+            "entrance_fee_jpy": 300000,
+            "facility_fee_jpy": null,
+            "first_year_total_jpy": null,
+            "defer_available": false,
+            "defer_note": "2/6 10:00までに入学金300,000円の決済を完了。",
+            "enrollment_payment_jpy": 300000
           },
           "provisional": false,
-          "eiken": "英検利用枠あり",
+          "eiken": "英検3級以上。準2級は85点のみなし得点。取得時期・提出方法は要項参照。一般方式との同時出願は不可。",
           "returnee": false,
           "hensachi_yotsuya80": 48,
           "deviation_for": "女子"
@@ -1481,19 +1485,18 @@
           "enrollment_deadline": "2027-02-06",
           "enrollment_deadline_time": "10:00",
           "costs": {
-            "entrance_fee_jpy": 260000,
-            "facility_fee_jpy": 0,
-            "first_year_total_jpy": 1020000,
-            "defer_available": true,
-            "defer_deposit_jpy": 0,
-            "defer_until": "2027-02-06T10:00",
-            "defer_note": "全回2/6 10:00まで手続猶予"
+            "entrance_fee_jpy": 300000,
+            "facility_fee_jpy": null,
+            "first_year_total_jpy": null,
+            "defer_available": false,
+            "defer_note": "2/6 10:00までに入学金300,000円の決済を完了。",
+            "enrollment_payment_jpy": 300000
           },
           "provisional": false,
           "eiken": null,
           "returnee": false,
           "hensachi_yotsuya80": 50,
-          "pm_assembly_time": "15:00",
+          "pm_assembly_time": "14:40",
           "deviation_for": "女子"
         },
         {
@@ -1510,16 +1513,15 @@
           "enrollment_deadline": "2027-02-06",
           "enrollment_deadline_time": "10:00",
           "costs": {
-            "entrance_fee_jpy": 260000,
-            "facility_fee_jpy": 0,
-            "first_year_total_jpy": 1020000,
-            "defer_available": true,
-            "defer_deposit_jpy": 0,
-            "defer_until": "2027-02-06T10:00",
-            "defer_note": "全回2/6 10:00まで手続猶予"
+            "entrance_fee_jpy": 300000,
+            "facility_fee_jpy": null,
+            "first_year_total_jpy": null,
+            "defer_available": false,
+            "defer_note": "2/6 10:00までに入学金300,000円の決済を完了。",
+            "enrollment_payment_jpy": 300000
           },
           "provisional": false,
-          "eiken": "英検利用枠あり",
+          "eiken": "英検3級以上。準2級は85点のみなし得点。取得時期・提出方法は要項参照。一般方式との同時出願は不可。",
           "returnee": false,
           "hensachi_yotsuya80": 49,
           "deviation_for": "女子"
@@ -1538,13 +1540,12 @@
           "enrollment_deadline": "2027-02-06",
           "enrollment_deadline_time": "10:00",
           "costs": {
-            "entrance_fee_jpy": 260000,
-            "facility_fee_jpy": 0,
-            "first_year_total_jpy": 1020000,
-            "defer_available": true,
-            "defer_deposit_jpy": 0,
-            "defer_until": "2027-02-06T10:00",
-            "defer_note": "全回2/6 10:00まで手続猶予"
+            "entrance_fee_jpy": 300000,
+            "facility_fee_jpy": null,
+            "first_year_total_jpy": null,
+            "defer_available": false,
+            "defer_note": "2/6 10:00までに入学金300,000円の決済を完了。",
+            "enrollment_payment_jpy": 300000
           },
           "provisional": false,
           "eiken": null,
@@ -1558,13 +1559,18 @@
       "station": "市ヶ谷駅・飯田橋駅",
       "fee_discount_note": "1回23,000円（同時出願2回40,000円・3回50,000円・4回55,000円）",
       "school_costs": {
-        "entrance_fee_jpy": 260000,
-        "facility_fee_jpy": 0,
-        "first_year_total_jpy": 1020000,
-        "defer_available": true,
-        "defer_deposit_jpy": 0,
-        "defer_until": "2027-02-06T10:00",
-        "defer_note": "全回2/6 10:00まで手続猶予"
+        "entrance_fee_jpy": 300000,
+        "facility_fee_jpy": null,
+        "first_year_total_jpy": null,
+        "defer_available": false,
+        "defer_note": "2/6 10:00までに入学金300,000円の決済を完了。",
+        "enrollment_payment_jpy": 300000
+      },
+      "admissions_source": {
+        "url": "https://www.miwada.ac.jp/exam/summary/",
+        "year": 2027,
+        "checked_on": "2026-12-09",
+        "scope": "収録した一般日程の検定料・英検利用方式・出願締切・発表・手続期限・手続時納入額"
       }
     },
     {
