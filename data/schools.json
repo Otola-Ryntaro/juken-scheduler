@@ -1319,7 +1319,28 @@
           "returnee": false,
           "hensachi_yotsuya80": 49,
           "deviation_for": "女子",
-          "fee_basis": "一般単独"
+          "fee_basis": "一般単独",
+          "start_time": "08:30",
+          "assembly_time": "08:10",
+          "research_verification": {
+            "admission_year": 2027,
+            "source_url": "https://www.fujimi.ac.jp/admissions/guidelines/",
+            "checked_at": "2026-12-11T00:14:48+09:00",
+            "fields": [
+              "application_deadline",
+              "application_deadline_time",
+              "assembly_time",
+              "date",
+              "enrollment_deadline",
+              "enrollment_deadline_time",
+              "result_date",
+              "result_datetime",
+              "start_time"
+            ],
+            "unconfirmed_fields": [
+              "end_time"
+            ]
+          }
         },
         {
           "exam_id": "15-2",
@@ -1347,7 +1368,28 @@
           "returnee": false,
           "hensachi_yotsuya80": 49,
           "deviation_for": "女子",
-          "fee_basis": "一般単独"
+          "fee_basis": "一般単独",
+          "start_time": "08:30",
+          "assembly_time": "08:10",
+          "research_verification": {
+            "admission_year": 2027,
+            "source_url": "https://www.fujimi.ac.jp/admissions/guidelines/",
+            "checked_at": "2026-12-11T00:14:48+09:00",
+            "fields": [
+              "application_deadline",
+              "application_deadline_time",
+              "assembly_time",
+              "date",
+              "enrollment_deadline",
+              "enrollment_deadline_time",
+              "result_date",
+              "result_datetime",
+              "start_time"
+            ],
+            "unconfirmed_fields": [
+              "end_time"
+            ]
+          }
         },
         {
           "exam_id": "15-p",
@@ -1375,7 +1417,29 @@
           "returnee": false,
           "hensachi_yotsuya80": 51,
           "deviation_for": "女子",
-          "pm_assembly_time": "14:40"
+          "pm_assembly_time": "14:40",
+          "start_time": "15:00",
+          "assembly_time": "14:40",
+          "end_time": "16:00",
+          "research_verification": {
+            "admission_year": 2027,
+            "source_url": "https://www.fujimi.ac.jp/admissions/guidelines/",
+            "checked_at": "2026-12-11T00:14:48+09:00",
+            "fields": [
+              "application_deadline",
+              "application_deadline_time",
+              "assembly_time",
+              "date",
+              "end_time",
+              "enrollment_deadline",
+              "enrollment_deadline_time",
+              "pm_assembly_time",
+              "result_date",
+              "result_datetime",
+              "start_time"
+            ],
+            "unconfirmed_fields": []
+          }
         },
         {
           "exam_id": "15-3",
@@ -1403,7 +1467,28 @@
           "returnee": false,
           "hensachi_yotsuya80": 49,
           "deviation_for": "女子",
-          "fee_basis": "一般単独"
+          "fee_basis": "一般単独",
+          "start_time": "08:30",
+          "assembly_time": "08:10",
+          "research_verification": {
+            "admission_year": 2027,
+            "source_url": "https://www.fujimi.ac.jp/admissions/guidelines/",
+            "checked_at": "2026-12-11T00:14:48+09:00",
+            "fields": [
+              "application_deadline",
+              "application_deadline_time",
+              "assembly_time",
+              "date",
+              "enrollment_deadline",
+              "enrollment_deadline_time",
+              "result_date",
+              "result_datetime",
+              "start_time"
+            ],
+            "unconfirmed_fields": [
+              "end_time"
+            ]
+          }
         }
       ],
       "features": "西武池袋線沿線の堅実な女子進学校。ダンス部・新体操部など部活も盛ん。手続締切が全回2/6 15:00までと併願に優しい。",
@@ -1467,7 +1552,27 @@
           "eiken": "英検3級以上。準2級は85点のみなし得点。取得時期・提出方法は要項参照。一般方式との同時出願は不可。",
           "returnee": false,
           "hensachi_yotsuya80": 48,
-          "deviation_for": "女子"
+          "deviation_for": "女子",
+          "start_time": "08:30",
+          "research_verification": {
+            "admission_year": 2027,
+            "source_url": "https://www.miwada.ac.jp/exam/summary/",
+            "checked_at": "2026-12-11T00:16:25+09:00",
+            "fields": [
+              "application_deadline",
+              "application_deadline_time",
+              "date",
+              "enrollment_deadline",
+              "enrollment_deadline_time",
+              "result_date",
+              "result_datetime",
+              "start_time"
+            ],
+            "unconfirmed_fields": [
+              "assembly_time",
+              "end_time"
+            ]
+          }
         },
         {
           "exam_id": "16-p",
@@ -1495,7 +1600,28 @@
           "returnee": false,
           "hensachi_yotsuya80": 50,
           "pm_assembly_time": "14:40",
-          "deviation_for": "女子"
+          "deviation_for": "女子",
+          "start_time": "15:00",
+          "research_verification": {
+            "admission_year": 2027,
+            "source_url": "https://www.miwada.ac.jp/exam/summary/",
+            "checked_at": "2026-12-11T00:16:25+09:00",
+            "fields": [
+              "application_deadline",
+              "application_deadline_time",
+              "date",
+              "enrollment_deadline",
+              "enrollment_deadline_time",
+              "result_date",
+              "result_datetime",
+              "start_time"
+            ],
+            "unconfirmed_fields": [
+              "assembly_time",
+              "end_time",
+              "pm_assembly_time"
+            ]
+          }
         },
         {
           "exam_id": "16-2",
@@ -1522,7 +1648,27 @@
           "eiken": "英検3級以上。準2級は85点のみなし得点。取得時期・提出方法は要項参照。一般方式との同時出願は不可。",
           "returnee": false,
           "hensachi_yotsuya80": 49,
-          "deviation_for": "女子"
+          "deviation_for": "女子",
+          "start_time": "08:30",
+          "research_verification": {
+            "admission_year": 2027,
+            "source_url": "https://www.miwada.ac.jp/exam/summary/",
+            "checked_at": "2026-12-11T00:16:25+09:00",
+            "fields": [
+              "application_deadline",
+              "application_deadline_time",
+              "date",
+              "enrollment_deadline",
+              "enrollment_deadline_time",
+              "result_date",
+              "result_datetime",
+              "start_time"
+            ],
+            "unconfirmed_fields": [
+              "assembly_time",
+              "end_time"
+            ]
+          }
         },
         {
           "exam_id": "16-3",
@@ -1549,7 +1695,27 @@
           "eiken": null,
           "returnee": false,
           "hensachi_yotsuya80": 50,
-          "deviation_for": "女子"
+          "deviation_for": "女子",
+          "start_time": "08:30",
+          "research_verification": {
+            "admission_year": 2027,
+            "source_url": "https://www.miwada.ac.jp/exam/summary/",
+            "checked_at": "2026-12-11T00:16:25+09:00",
+            "fields": [
+              "application_deadline",
+              "application_deadline_time",
+              "date",
+              "enrollment_deadline",
+              "enrollment_deadline_time",
+              "result_date",
+              "result_datetime",
+              "start_time"
+            ],
+            "unconfirmed_fields": [
+              "assembly_time",
+              "end_time"
+            ]
+          }
         }
       ],
       "features": "法政大との高大連携協定や読書・国際教育で注目。2/1午前・2/1午後(2科)・2/2午前・2/3午前の4枠、手続締切2/6 10:00まで。",

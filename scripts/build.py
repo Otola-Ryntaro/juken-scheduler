@@ -67,7 +67,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>併願設計室 2027 — 首都圏中学受験ダイヤグラム</title>
+  <title>併願設計室 __ADMISSION_YEAR__ — 首都圏中学受験スケジュール</title>
   <!-- UI asset licenses
 __UI_LICENSES__
   -->
@@ -287,6 +287,48 @@ __UI_LICENSES__
     .grab-scroll { cursor: grab; }
     .grab-scroll:active { cursor: grabbing; }
 
+    .schedule-toolbar, .calendar-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; }
+    .schedule-toolbar { justify-content: space-between; margin-bottom: 10px; }
+    .schedule-toolbar label, .calendar-controls label { font-size: 12px; color: var(--ink-2); }
+    .schedule-toolbar select, .calendar-controls select { min-height: 36px; padding: 5px 8px; background: var(--surface); border: 1px solid var(--rule); border-radius: 4px; }
+    .schedule-grid-wide { min-width: 720px; }
+    .schedule-grid-single { min-width: 0; }
+    .schedule-grid-single td:first-child, .schedule-grid-single th:first-child { width: 44px; }
+    .schedule-window { font-size: 12px; color: var(--ink-3); }
+    .schedule-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; font-size: 11px; color: var(--ink-3); }
+    .calendar-controls { margin: 12px 0 6px; }
+    .calendar-controls button { min-height: 40px; padding: 8px 12px; font-size: 12px; }
+    .calendar-controls button:disabled { opacity: .5; cursor: not-allowed; }
+    .calendar-note, .calendar-counts { margin: 6px 0; font-size: 12px; line-height: 1.6; color: var(--ink-3); }
+    .calendar-counts { color: var(--ink-2); font-weight: 700; }
+    .agenda-list { margin: 10px 0 0; padding: 0; list-style: none; }
+    .agenda-item { display: grid; grid-template-columns: 76px minmax(0,1fr) auto; gap: 10px; align-items: start; padding: 10px 0; border-top: 1px solid var(--rule); font-size: 12px; }
+    .agenda-date { color: var(--navy); font-weight: 700; font-variant-numeric: tabular-nums; }
+    .agenda-title { color: var(--ink); font-weight: 700; overflow-wrap: anywhere; }
+    .agenda-detail { margin-top: 3px; color: var(--ink-3); line-height: 1.6; }
+    .agenda-item button { min-height: 36px; padding: 5px 8px; font-size: 12px; }
+    .calendar-review summary { cursor: pointer; padding: 10px 0 4px; font-size: 12px; color: var(--ink-2); }
+    .calendar-review ul { margin: 6px 0 0; padding-left: 18px; font-size: 12px; line-height: 1.7; color: var(--ink-3); }
+    .exam-facts { display: grid; grid-template-columns: 76px minmax(0,1fr); gap: 5px 10px; margin: 10px 0; font-size: 12px; }
+    .exam-facts dt { color: var(--ink-3); }
+    .exam-facts dd { margin: 0; color: var(--ink-2); overflow-wrap: anywhere; }
+    .field-state { margin-left: 7px; color: var(--ink-3); font-size: 11px; }
+    .field-state-unconfirmed { color: var(--ochre); }
+    .exam-card-detail { font-size: 11px; line-height: 1.5; color: var(--ink-3); overflow-wrap: anywhere; }
+    .family-save-state { margin: 0; font-size: 11px; color: var(--ink-3); }
+    .card-remove { opacity: 1 !important; min-width: 24px; min-height: 24px; }
+    @media (max-width: 767px) {
+      .schedule-toolbar { align-items: flex-start; }
+      .schedule-toolbar label { width: 100%; }
+      .schedule-toolbar select { width: 100%; margin-top: 4px; min-height: 42px; }
+      .calendar-controls { align-items: stretch; }
+      .calendar-controls label { flex: 1; }
+      .calendar-controls select { min-height: 42px; }
+      .calendar-controls button { width: 100%; min-height: 44px; }
+      .agenda-item { grid-template-columns: 65px minmax(0,1fr) auto; gap: 8px; }
+      .agenda-item button { min-height: 40px; }
+    }
+
     #printSheet { display: none; }
     @media print {
       @page { size: A4 landscape; margin: 8mm; }
@@ -321,7 +363,7 @@ __UI_LICENSES__
         <div class="flex items-center gap-2.5 py-2 shrink-0">
           <span class="w-1 h-5 bg-[#C93322] rounded-sm shrink-0" aria-hidden="true"></span>
           <h1 class="tracking-tight text-[#111318] whitespace-nowrap">併願設計室</h1>
-          <span class="text-xs font-bold text-[#5E6675] num">2027</span>
+          <span class="text-xs font-bold text-[#5E6675] num">__ADMISSION_YEAR__</span>
         </div>
 
         <!-- 4 Visual Mode Tabs -->
@@ -449,23 +491,43 @@ __UI_LICENSES__
 
           <!-- 1B. February 1-5+ Visual Timetable -->
           <div class="sheet">
+            <div class="schedule-toolbar">
+              <div><h2>日程ボード</h2><span class="schedule-window">1/15〜2/28・午前と午後で予定を組む</span></div>
+              <label for="boardDate">表示する日 <select id="boardDate" aria-label="日程ボードの日付"></select></label>
+            </div>
             <div class="flex items-center justify-between mb-2 flex-wrap gap-2">
-              <h2>2月 本戦ダイヤグラム</h2>
+              <span id="boardDateLabel" class="text-xs font-bold text-[#3E4552] num"></span>
               <!-- Compact Visual Legend (Replaces Instructional Sentences!) -->
-              <div class="flex items-center gap-3 text-[11px] text-[#5E6675]">
-                <span class="inline-flex items-center gap-1"><span class="dot dot-safe"></span>安全 85%+</span>
-                <span class="inline-flex items-center gap-1"><span class="dot dot-fit"></span>適正 65%+</span>
-                <span class="inline-flex items-center gap-1"><span class="dot dot-chal"></span>挑戦 40%+</span>
+              <div class="schedule-legend">
+                <span class="inline-flex items-center gap-1"><span class="dot dot-safe"></span>安全 ＋3以上</span>
+                <span class="inline-flex items-center gap-1"><span class="dot dot-fit"></span>適正 0〜＋3未満</span>
+                <span class="inline-flex items-center gap-1"><span class="dot dot-chal"></span>挑戦 −3〜0未満</span>
                 <span class="inline-flex items-center gap-1"><span class="dot dot-hard"></span>高挑戦</span>
               </div>
             </div>
             <div class="overflow-x-auto thin-scroll">
-              <table class="timetable-grid min-w-[720px]">
+              <table id="scheduleTable" class="timetable-grid schedule-grid-wide" aria-label="選択中の案の午前・午後の予定">
                 <thead id="febBoardThead"></thead>
                 <tbody id="febBoardTbody"></tbody>
               </table>
             </div>
+            <p class="calendar-note">色分けは四谷基準の偏差値差です。合格確率を表すものではありません。</p>
+            <div id="laterBoardWrap" class="hidden"><h3 class="mt-3 mb-2">2/6以降の予定</h3><div id="laterBoardGrid" class="grid grid-cols-1 sm:grid-cols-3 gap-2"></div></div>
           </div>
+
+          <section id="calendarPanel" class="sheet" aria-labelledby="calendarHeading">
+            <div class="flex items-center justify-between flex-wrap gap-2"><h2 id="calendarHeading">受験と締切</h2><span id="calendarPlanName" class="text-xs text-[#5E6675]"></span></div>
+            <p id="familySaveState" class="family-save-state" role="status">このブラウザに3案を保存します。</p>
+            <div class="calendar-controls">
+              <label for="calendarReminder">通知の目安 <select id="calendarReminder"><option value="1440">1日前</option><option value="120">2時間前</option><option value="60">1時間前</option><option value="0">予定時刻</option><option value="none">通知なし</option></select></label>
+              <button type="button" id="btnExportCalendar" class="btn-primary">スマホのカレンダーへ</button>
+            </div>
+            <p id="calendarCounts" class="calendar-counts num" aria-live="polite"></p>
+            <p class="calendar-note">選択中の案をカレンダーファイル（.ics）で保存します。日時を公式確認できた予定に通知設定を付けます。通知の表示・音は取り込み先のカレンダー設定に依存します。実機での通知確認は未実施です。</p>
+            <p class="calendar-note">登録済みの予定は自動更新されません。変更後は以前の予定を確認してから取り込み直してください。</p>
+            <ol id="upcomingAgenda" class="agenda-list" aria-label="直近の受験と締切"></ol>
+            <details id="calendarReview" class="calendar-review"><summary id="calendarReviewSummary">要項の確認が必要な予定</summary><ul id="calendarReviewList"></ul></details>
+          </section>
 
           <!-- 1C. Diagrammatic Signal Strip (Flow Visuals Instead of Prose Paragraphs!) -->
           <div id="diagnosisAnchor" class="sheet">
@@ -777,10 +839,17 @@ __UI_LICENSES__
   </script>
 
   <script>
+__CALENDAR_JS__
+  </script>
+
+  <script>
     (function () {
       "use strict";
 
-      const TODAY_ANCHOR = "2026-12-09";
+      const ADMISSION_YEAR = Number(MASTER_DATA.meta.year);
+      const scheduleDate = function (monthDay) { return ADMISSION_YEAR + "-" + monthDay; };
+      const SCHEDULE_START = scheduleDate("01-15");
+      const SCHEDULE_END = scheduleDate("02-28");
       const STORAGE_KEY = "juken_scheduler_2027_v8_state";
       const LEGACY_KEYS = ["juken_scheduler_2027_v7_state", "juken_scheduler_2027_v6_state"];
 
@@ -918,6 +987,8 @@ __UI_LICENSES__
           mobileSub: "board",
           activePatternId: "A",
           listSort: "fit",
+          boardDate: window.innerWidth < 768 ? scheduleDate("02-01") : "",
+          calendarReminder: 1440,
           checkedTodos: {},
           filters: {
             q: "",
@@ -968,6 +1039,7 @@ __UI_LICENSES__
       let undoStack = [];
       let previewScenario = null;
       let openedSharedPlan = false;
+      let saveStatus = "このブラウザに3案を保存します。家族への引継ぎは共有URL・保存ファイルをご利用ください。";
 
       function pushUndo(label) {
         undoStack.push({ label: label, state: JSON.parse(JSON.stringify(state)) });
@@ -987,11 +1059,14 @@ __UI_LICENSES__
       function saveState() {
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          saveStatus = "このブラウザに保存済み。家族への引継ぎは共有URL・保存ファイルをご利用ください。";
           if (openedSharedPlan) {
             window.history.replaceState(null, "", window.location.href.split("#")[0]);
             openedSharedPlan = false;
           }
-        } catch (e) {}
+        } catch (e) {
+          saveStatus = "このブラウザに保存できません。画面を閉じる前に保存ファイルを書き出してください。";
+        }
       }
 
       function normalizeSavedState(saved, strictKeys) {
@@ -1035,6 +1110,8 @@ __UI_LICENSES__
         }
         const score = Number(saved.myDev);
         if (Number.isFinite(score) && score > 0 && score <= 100) result.myDev = score;
+        if (saved.boardDate === "" || validScheduleDate(saved.boardDate)) result.boardDate = saved.boardDate;
+        if (saved.calendarReminder === null || [0, 60, 120, 1440].includes(saved.calendarReminder)) result.calendarReminder = saved.calendarReminder;
         const filters = saved.filters || {};
         for (const field of ["prefs", "slots", "zones", "tags"]) {
           if (Array.isArray(filters[field]) && filters[field].every(x => typeof x === "string")) {
@@ -1081,6 +1158,7 @@ __UI_LICENSES__
             const raw = localStorage.getItem(key);
             if (raw) {
               state = normalizeSavedState(JSON.parse(raw), false);
+              saveStatus = "このブラウザに保存済み。家族への引継ぎは共有URL・保存ファイルをご利用ください。";
               return;
             }
           } catch (e) {}
@@ -1239,6 +1317,119 @@ __UI_LICENSES__
           .trim() || lbl;
       }
 
+      function validScheduleDate(value) {
+        if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value) || value < SCHEDULE_START || value > SCHEDULE_END) return false;
+        const date = new Date(value + "T00:00:00Z");
+        return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value;
+      }
+
+      function verifiedExamField(exam, field) {
+        const evidence = exam.research_verification;
+        if (!evidence || exam.provisional === true || Number(evidence.admission_year) !== ADMISSION_YEAR || !/^https?:\/\/[^\s]+$/.test(evidence.source_url || "")) return false;
+        const checkedParts = /^(\d{4}-\d{2}-\d{2})(?:T(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d{1,9})?)?(Z|[+-](?:0\d|1[0-4]):[0-5]\d))?$/.exec(evidence.checked_at || "");
+        if (!checkedParts || (checkedParts[2] && /^[+-]14:/.test(checkedParts[2]) && checkedParts[2].slice(-2) !== "00")) return false;
+        const checkedDay = new Date(checkedParts[1] + "T00:00:00Z");
+        const checked = new Date(checkedParts[2] ? evidence.checked_at : evidence.checked_at + "T00:00:00+09:00");
+        if (!Number.isFinite(checkedDay.getTime()) || checkedDay.toISOString().slice(0, 10) !== checkedParts[1] || !Number.isFinite(checked.getTime()) || checked.getTime() > Date.now()) return false;
+        return Array.isArray(evidence.fields) && evidence.fields.includes(field) && !(Array.isArray(evidence.unconfirmed_fields) ? evidence.unconfirmed_fields : []).some(function (unconfirmed) {
+          if (typeof unconfirmed !== "string") return false;
+          return unconfirmed === field || unconfirmed.startsWith(field + ".") || field.startsWith(unconfirmed + ".");
+        });
+      }
+
+      function examFieldHtml(exam, field, value) {
+        if (value === null || value === undefined || value === "") return '<span class="field-state-unconfirmed">未確認</span>';
+        const confirmed = verifiedExamField(exam, field);
+        return esc(value) + '<span class="field-state' + (confirmed ? '' : ' field-state-unconfirmed') + '">' + (confirmed ? '公式確認' : '要項照合前') + '</span>';
+      }
+
+      function examDateTimeHtml(exam, dateField, timeField, fullField) {
+        const full = fullField && exam[fullField];
+        if (full && full.includes("T")) return examFieldHtml(exam, fullField, fmtDateTime(null, null, full));
+        return examFieldHtml(exam, dateField, exam[dateField] ? fmtShortDate(exam[dateField]) : null) + ' ／ ' +
+          (timeField && exam[timeField] ? examFieldHtml(exam, timeField, exam[timeField]) : '<span class="field-state-unconfirmed">時刻未確認</span>');
+      }
+
+      function examFactsHtml(exam) {
+        const assemblyField = exam.assembly_time ? "assembly_time" : "pm_assembly_time";
+        const rows = [
+          ["試験日", examFieldHtml(exam, "date", exam.date ? fmtShortDate(exam.date) : null)],
+          ["集合", examFieldHtml(exam, assemblyField, exam[assemblyField])],
+          ["受付締切", examFieldHtml(exam, "reception_closes", exam.reception_closes)],
+          ["開始", examFieldHtml(exam, "start_time", exam.start_time)],
+          ["終了", examFieldHtml(exam, "end_time", exam.end_time)],
+          ["会場", examFieldHtml(exam, "venue_note", exam.venue_note)],
+          ["出願締切", examDateTimeHtml(exam, "application_deadline", "application_deadline_time")],
+          ["合格発表", examDateTimeHtml(exam, "result_date", null, "result_datetime")],
+          ["手続締切", examDateTimeHtml(exam, "enrollment_deadline", "enrollment_deadline_time")]
+        ];
+        const evidence = exam.research_verification;
+        const source = evidence && /^https?:\/\/[^\s]+$/.test(evidence.source_url || "") ? '<p class="calendar-note"><a href="' + esc(evidence.source_url) + '" target="_blank" rel="noopener noreferrer" class="text-[#0B3B70] underline">' + esc(evidence.admission_year) + '年度 公式要項</a>・' + esc(evidence.checked_at) + '照合</p>' : '';
+        return '<dl class="exam-facts">' + rows.map(function (row) { return '<dt>' + row[0] + '</dt><dd>' + row[1] + '</dd>'; }).join("") + '</dl>' + source;
+      }
+
+      function examTimingText(exam) {
+        const assemblyField = exam.assembly_time ? "assembly_time" : "pm_assembly_time";
+        function timeText(label, field) {
+          return label + " " + (exam[field] ? exam[field] + (verifiedExamField(exam, field) ? "" : "（要項照合前）") : "未確認");
+        }
+        return timeText("集合", assemblyField) + "・" + timeText("終了", "end_time");
+      }
+
+      function getCalendarSnapshot(now) {
+        return window.JukenCalendar.buildCalendar({ entries: getActivePattern().entries, examByKey: EXAM_BY_KEY,
+          admissionYear: ADMISSION_YEAR, reminderMinutes: state.calendarReminder, now: now || new Date() });
+      }
+
+      function calendarLocalDate(event) {
+        return event.allDay ? event.start : new Date(new Date(event.start).getTime() + 9 * 3600000).toISOString().slice(0, 10);
+      }
+
+      function renderCalendarPanel() {
+        const snapshot = getCalendarSnapshot();
+        const pat = getActivePattern();
+        const included = snapshot.events;
+        const reference = included.filter(function (event) { return event.allDay || !event.verified; });
+        const excluded = snapshot.excluded.filter(function (item) { return item.code !== "skipped"; });
+        const alarms = included.filter(function (event) { return event.alarmMinutes !== null; });
+        const reviewCount = reference.length + excluded.length;
+        document.getElementById("calendarPlanName").textContent = pat.name;
+        document.getElementById("familySaveState").textContent = saveStatus;
+        document.getElementById("calendarReminder").value = state.calendarReminder === null ? "none" : String(state.calendarReminder);
+        document.getElementById("calendarCounts").textContent = "書き出し " + included.length + "件・通知設定 " + alarms.length + "件・日時要確認 " + reviewCount + "件";
+        document.getElementById("btnExportCalendar").disabled = included.length === 0;
+        const today = new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10);
+        const upcoming = included.filter(function (event) { return calendarLocalDate(event) >= today; }).sort(function (a, b) { return a.start.localeCompare(b.start); });
+        document.getElementById("upcomingAgenda").innerHTML = upcoming.slice(0, 6).map(function (event) {
+          const rec = EXAM_BY_KEY[event.key];
+          const clock = event.allDay ? "終日の参考予定" : new Date(new Date(event.start).getTime() + 9 * 3600000).toISOString().slice(11, 16);
+          const note = event.kind === "exam" && rec ? examTimingText(rec.exam) + "・会場 " + (rec.exam.venue_note ? rec.exam.venue_note + (verifiedExamField(rec.exam, "venue_note") ? "" : "（要項照合前）") : "未確認") : (event.allDay ? "時刻未確認・通知設定なし" : event.alarmMinutes !== null ? "通知設定あり" : event.alarmReason || "通知設定なし");
+          return '<li class="agenda-item" data-calendar-kind="' + esc(event.kind) + '"><div class="agenda-date">' + esc(fmtShortDate(calendarLocalDate(event))) + '<div class="agenda-detail">' + esc(clock) + '</div></div><div><div class="agenda-title">' + esc(event.summary) + '</div><div class="agenda-detail">' + esc(note) + '</div></div>' +
+            (rec ? '<button type="button" class="btn-outline" aria-label="' + esc(rec.school.name + ' ' + rec.exam.label + ' の詳細') + '" onclick="openSchoolDetail(\'' + rec.school.school_id + '\', \'' + rec.exam.exam_id + '\')">詳細</button>' : '') + '</li>';
+        }).join("") || '<li class="calendar-note">' + (pat.entries.some(function (en) { return en.result !== "skip"; }) ? 'この案に今後の書き出し対象の予定はありません。未確認の締切は下の一覧から要項をご確認ください。' : '候補を追加すると、この案の受験日と締切が表示されます。') + '</li>';
+        if (upcoming.length > 6) document.getElementById("upcomingAgenda").innerHTML += '<li class="calendar-note">直近6件を表示しています。書き出すファイルには対象の' + included.length + '件が入ります。</li>';
+        document.getElementById("calendarReviewSummary").textContent = "日時の確認が必要 " + reviewCount + "件（終日の参考予定 " + reference.length + "・書き出し対象外 " + excluded.length + "）";
+        document.getElementById("calendarReviewList").innerHTML = reference.map(function (event) {
+          return '<li>' + esc(event.summary) + ' — ' + esc(event.alarmReason || "時刻未確認のため通知設定なし") + '</li>';
+        }).concat(excluded.map(function (item) {
+          const rec = EXAM_BY_KEY[item.key];
+          return '<li>' + esc(rec ? rec.school.name + ' ' + rec.exam.label + ' — ' : '') + esc(item.reason) + '</li>';
+        })).join("") || '<li>書き出しに必要な日時の未確認項目はありません。通知の動作は取り込み先でご確認ください。</li>';
+      }
+
+      function exportActiveCalendar() {
+        const snapshot = getCalendarSnapshot();
+        if (!snapshot.events.length) { showToast("書き出せる予定がありません。日時をご確認ください。", "err"); return; }
+        const blob = new Blob([snapshot.ics], { type: "text/calendar;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = "juken-" + ADMISSION_YEAR + "-" + getActivePattern().id + ".ics";
+        document.body.appendChild(link); link.click(); document.body.removeChild(link);
+        setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+        showToast("カレンダーファイルを保存しました。取り込み先で通知設定をご確認ください。");
+      }
+
       // ================= FILTERING & COMPATIBILITY =================
       function isExamEligibleForGender(school, exam, gender) {
         if (gender === "all") return true;
@@ -1251,7 +1442,7 @@ __UI_LICENSES__
       function hasDeferOrLongGrace(exam) {
         const c = exam.costs;
         if (c && (c.defer_available || c.defer_until || c.facility_defer_until)) return true;
-        return Boolean(exam.enrollment_deadline && exam.enrollment_deadline >= "2027-02-05");
+        return Boolean(exam.enrollment_deadline && exam.enrollment_deadline >= scheduleDate("02-05"));
       }
 
       function isLateAppPossible(exam) {
@@ -1273,9 +1464,9 @@ __UI_LICENSES__
             if (!isExamEligibleForGender(s, e, state.gender)) return;
             if (!ignoreExactSlot && f.exactDate) {
               if (f.exactDate === "JAN") {
-                if (e.date >= "2027-02-01") return;
-              } else if (f.exactDate === "2027-02-05+") {
-                if (e.date < "2027-02-05") return;
+                if (e.date >= scheduleDate("02-01")) return;
+              } else if (f.exactDate === scheduleDate("02-05+")) {
+                if (e.date < scheduleDate("02-05")) return;
               } else if (e.date !== f.exactDate) {
                 return;
               }
@@ -1309,7 +1500,8 @@ __UI_LICENSES__
         if (am.full_day_constraint || am.am_restricts_pm === "tight_1400") {
           return { tone: "err", text: "午前校の終了・午後集合を要確認" };
         }
-        const assembly = pm.pm_assembly_time ? "（集合 " + pm.pm_assembly_time + "）" : "";
+        const assemblyField = pm.assembly_time ? "assembly_time" : "pm_assembly_time";
+        const assembly = pm[assemblyField] && verifiedExamField(pm, assemblyField) ? "（集合 " + pm[assemblyField] + "）" : "（集合時刻未確認）";
         return { tone: "warn", text: "移動時間を要確認" + assembly };
       }
 
@@ -1550,7 +1742,7 @@ __UI_LICENSES__
           if (en.result === "skip") return;
           const rec = EXAM_BY_KEY[en.key];
           if (!rec) return;
-          if (rec.school.funding === "公立" && (rec.school.prefecture === "東京" || rec.school.prefecture === "神奈川") && rec.exam.date === "2027-02-03") {
+          if (rec.school.funding === "公立" && (rec.school.prefecture === "東京" || rec.school.prefecture === "神奈川") && rec.exam.date === scheduleDate("02-03")) {
             pub203.push(shortSchoolName(rec.school.name));
           }
           otherStageDates(rec.exam).forEach(function (stage) {
@@ -1641,7 +1833,7 @@ __UI_LICENSES__
         });
 
         // 5. Stamina & Safety Net check
-        const febDates = ["2027-02-01", "2027-02-02", "2027-02-03", "2027-02-04", "2027-02-05"];
+        const febDates = [scheduleDate("02-01"), scheduleDate("02-02"), scheduleDate("02-03"), scheduleDate("02-04"), scheduleDate("02-05")];
         let dh = 0, maxDh = 0;
         febDates.forEach(function (d) {
           if (byDate[d] && byDate[d].AM.length > 0 && byDate[d].PM.length > 0) { dh++; if (dh > maxDh) maxDh = dh; }
@@ -1704,7 +1896,7 @@ __UI_LICENSES__
           pushUndo("追加");
           const myY = toYotsuya(state.myDev, state.moshi);
           const diff = myY - rec.exam.hensachi_yotsuya80;
-          let role = defaultRole || (rec.exam.date < "2027-02-01" ? (diff >= 2 ? "お守り" : "前受け") : diff <= -2 ? "挑戦" : diff >= 3 ? "お守り" : "本命");
+          let role = defaultRole || (rec.exam.date < scheduleDate("02-01") ? (diff >= 2 ? "お守り" : "前受け") : diff <= -2 ? "挑戦" : diff >= 3 ? "お守り" : "本命");
           pat.entries.push({
             key: key,
             priority: Math.min(8, Math.max(1, pat.entries.length + 1)),
@@ -1728,6 +1920,7 @@ __UI_LICENSES__
           state.filters.exactDate = same ? null : dateCode;
           state.filters.exactSlot = same ? null : slotCode;
           if (!same) state.filters.slots = ["AM", "PM"];
+          if (dateCode && /^\d{4}-\d{2}-\d{2}$/.test(dateCode) && dateCode >= SCHEDULE_START && dateCode <= SCHEDULE_END && (window.innerWidth < 768 || state.boardDate)) state.boardDate = dateCode;
         }
         state.activeView = "board";
         state.mobileSub = "finder";
@@ -1839,17 +2032,9 @@ __UI_LICENSES__
               '<span class="text-[#5E6675]">' + scoreDifference(z) + '</span>' +
             '</div>' +
 
-            /* Visual 3-Step Flow Strip: 願 → 発 → 手 */
-            '<div class="flex items-center justify-between gap-1 pt-1 text-[11px] text-[#3E4552] num">' +
-              '<span class="px-2 py-0.5 rounded bg-[#F3F5F8]">願 ' + esc(fmtCompactDT(e.application_deadline, e.application_deadline_time, null)) + '</span>' +
-              '<span class="text-[#B4BECB]">→</span>' +
-              '<span class="px-2 py-0.5 rounded bg-[#F3F5F8]">発 ' + esc(fmtCompactDT(e.result_date, null, e.result_datetime)) + '</span>' +
-              '<span class="text-[#B4BECB]">→</span>' +
-              '<span class="px-2 py-0.5 rounded bg-[#F3F5F8]">手 ' + esc(fmtCompactDT(e.enrollment_deadline, e.enrollment_deadline_time, null)) + '</span>' +
-            '</div>' +
+            '<details class="calendar-review"' + (isFocus ? ' open' : '') + '><summary>日時・会場と確認状況</summary>' + examFactsHtml(e) + '</details>' +
 
-            (badges.length > 0 || e.pm_assembly_time ? '<div class="flex flex-wrap gap-1.5 text-[11px]">' +
-              (e.pm_assembly_time ? '<span class="px-2 py-0.5 rounded bg-[#FBF3E4] text-[#8E5606] font-bold num">集合 ' + esc(e.pm_assembly_time) + '</span>' : '') +
+            (badges.length > 0 ? '<div class="flex flex-wrap gap-1.5 text-[11px]">' +
               badges.map(function (b) {
                 const cls = b.tone === "err" ? "bg-[#FCEEEB] text-[#C93322]" : b.tone === "warn" ? "bg-[#FBF3E4] text-[#8E5606]" : "bg-[#E8F5EE] text-[#136844]";
                 return '<span class="px-2 py-0.5 rounded font-bold ' + cls + '">' + esc(b.text) + '</span>';
@@ -1977,7 +2162,7 @@ __UI_LICENSES__
           "手続締切: " + fmtDateTime(e.enrollment_deadline, e.enrollment_deadline_time, null)
         ].join("\n");
 
-        return '<div class="group relative bg-[#FFFFFF] border ' + (isFirst ? 'border-[#111318] shadow-sm' : 'border-[#DCE2EC]') + ' rounded-[5px] p-2 space-y-1.5 overflow-hidden min-w-0 hover:border-[#0B3B70] transition ' + (en.result === "skip" ? "opacity-40" : "") + '" title="' + esc(tooltip) + '" onclick="event.stopPropagation()">' +
+        return '<div data-exam-key="' + esc(en.key) + '" class="group relative bg-[#FFFFFF] border ' + (isFirst ? 'border-[#111318] shadow-sm' : 'border-[#DCE2EC]') + ' rounded-[5px] p-2 space-y-1.5 overflow-hidden min-w-0 hover:border-[#0B3B70] transition ' + (en.result === "skip" ? "opacity-40" : "") + '" title="' + esc(tooltip) + '" onclick="event.stopPropagation()">' +
 
           /* Row 1: Priority Pill (#1) + School Name + Hover Remove */
           '<div class="flex items-center gap-1.5 min-w-0 pr-4">' +
@@ -1986,7 +2171,7 @@ __UI_LICENSES__
               esc(shortSchoolName(s.name)) +
             '</button>' +
           '</div>' +
-          '<button type="button" onclick="toggleExamInPattern(\'' + en.key + '\')" class="absolute top-1.5 right-1.5 text-[#94A0B2] hover:text-[#C93322] p-0.5 opacity-0 group-hover:opacity-100 focus:opacity-100 transition" aria-label="外す">' +
+          '<button type="button" onclick="toggleExamInPattern(\'' + en.key + '\')" class="card-remove absolute top-1.5 right-1.5 text-[#94A0B2] hover:text-[#C93322] p-0.5 transition" aria-label="' + esc(s.name + ' ' + e.label + ' を外す') + '">' +
             '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>' +
           '</button>' +
 
@@ -2003,11 +2188,11 @@ __UI_LICENSES__
               (e.provisional ? '<b class="text-[#8E5606]">暫定</b>' : '') +
               (postSt.code === "ok" ? '<span class="px-1.5 py-0.2 rounded bg-[#E8F5EE] text-[#136844] font-bold">後出し</span>' : '') +
               (postSt.code === "tight" ? '<span class="px-1.5 py-0.2 rounded bg-[#FBF3E4] text-[#8E5606] font-bold">直前</span>' : '') +
-              (e.pm_assembly_time ? '<span class="px-1 py-0.2 rounded bg-[#F3F5F8] text-[#3E4552]">' + esc(e.pm_assembly_time.slice(0, 5)) + '</span>' : '') +
               ((e.full_day_constraint || e.am_restricts_pm) ? '<span class="px-1 py-0.2 rounded bg-[#FCEEEB] text-[#C93322] font-bold">午後拘束注意</span>' : '') +
               (!postSt.code || postSt.code === "pre" ? (!e.pm_assembly_time && !e.am_restricts_pm ? '<span>発' + fmtMD(e.result_date || (e.result_datetime || "").split("T")[0]) + '</span>' : '') : '') +
             '</div>' +
           '</div>' +
+          '<div class="exam-card-detail">' + esc(examTimingText(e)) + '</div>' +
         '</div>';
       }
 
@@ -2018,7 +2203,7 @@ __UI_LICENSES__
         // 1A. January Compact Cards
         const janEntries = entries.filter(function (en) {
           const rec = EXAM_BY_KEY[en.key];
-          return rec && rec.exam.date < "2027-02-01";
+          return rec && rec.exam.date < scheduleDate("02-01");
         }).sort(function (a, b) {
           return EXAM_BY_KEY[a.key].exam.date.localeCompare(EXAM_BY_KEY[b.key].exam.date);
         });
@@ -2037,13 +2222,13 @@ __UI_LICENSES__
         document.getElementById("janBoardGrid").innerHTML = janHtml;
 
         // 1B. February 5-Day Visual Timetable
-        const FEB_COLS = [
-          { code: "2027-02-01", d: "2/1", w: "月" },
-          { code: "2027-02-02", d: "2/2", w: "火" },
-          { code: "2027-02-03", d: "2/3", w: "水" },
-          { code: "2027-02-04", d: "2/4", w: "木" },
-          { code: "2027-02-05+", d: "2/5〜", w: "金+" }
-        ];
+        const FEB_COLS = (state.boardDate ? [state.boardDate] : [1, 2, 3, 4, 5].map(function (day) { return scheduleDate("02-0" + day); })).map(function (day) {
+          return { code: day, d: fmtMD(day), w: WEEKDAYS[new Date(day + "T00:00:00Z").getUTCDay()] };
+        });
+        document.getElementById("boardDate").value = state.boardDate;
+        document.getElementById("boardDateLabel").textContent = state.boardDate ? fmtShortDate(state.boardDate) : "2/1〜2/5";
+        document.getElementById("scheduleTable").classList.toggle("schedule-grid-wide", !state.boardDate);
+        document.getElementById("scheduleTable").classList.toggle("schedule-grid-single", Boolean(state.boardDate));
 
         let thead = '<tr class="bg-[#F3F5F8]"><th class="p-2 w-11 text-center text-[11px] font-bold text-[#5E6675]"></th>';
         FEB_COLS.forEach(function (c) {
@@ -2059,7 +2244,7 @@ __UI_LICENSES__
           return entries.filter(function (en) {
             const rec = EXAM_BY_KEY[en.key];
             if (!rec || rec.exam.slot !== slotCode) return false;
-            return colCode === "2027-02-05+" ? rec.exam.date >= "2027-02-05" : rec.exam.date === colCode;
+            return rec.exam.date === colCode;
           });
         }
 
@@ -2070,8 +2255,8 @@ __UI_LICENSES__
         FEB_COLS.forEach(function (col) {
           const cellEntries = getCellEntries(col.code, "AM");
           const isTargeted = state.filters.exactDate === col.code && state.filters.exactSlot === "AM";
-          tbody += '<td onclick="targetSlot(\'' + col.code + '\', \'AM\')" class="p-2 space-y-1.5 cursor-pointer transition ' + (isTargeted ? 'slot-target-active' : 'hover:bg-[#F8FAFC]') + '">';
-          cellEntries.forEach(function (en) { tbody += buildVisualExamCard(en, entries, col.code === "2027-02-05+"); });
+          tbody += '<td data-slot-date="' + col.code + '" data-slot-time="AM" onclick="targetSlot(\'' + col.code + '\', \'AM\')" class="p-2 space-y-1.5 cursor-pointer transition ' + (isTargeted ? 'slot-target-active' : 'hover:bg-[#F8FAFC]') + '">';
+          cellEntries.forEach(function (en) { tbody += buildVisualExamCard(en, entries, false); });
           if (cellEntries.length === 0 || isTargeted) {
             tbody += '<button type="button" onclick="event.stopPropagation(); targetSlot(\'' + col.code + '\', \'AM\')" class="w-full h-11 rounded-[4px] border border-dashed ' +
               (isTargeted ? 'border-[#0B3B70] bg-white text-[#0B3B70] font-bold' : 'border-[#DCE2EC] hover:border-[#0B3B70] text-[#94A0B2] hover:text-[#0B3B70]') +
@@ -2111,8 +2296,8 @@ __UI_LICENSES__
         FEB_COLS.forEach(function (col) {
           const cellEntries = getCellEntries(col.code, "PM");
           const isTargeted = state.filters.exactDate === col.code && state.filters.exactSlot === "PM";
-          tbody += '<td onclick="targetSlot(\'' + col.code + '\', \'PM\')" class="p-2 space-y-1.5 cursor-pointer transition ' + (isTargeted ? 'slot-target-active' : 'hover:bg-[#F1F4F9]') + '">';
-          cellEntries.forEach(function (en) { tbody += buildVisualExamCard(en, entries, col.code === "2027-02-05+"); });
+          tbody += '<td data-slot-date="' + col.code + '" data-slot-time="PM" onclick="targetSlot(\'' + col.code + '\', \'PM\')" class="p-2 space-y-1.5 cursor-pointer transition ' + (isTargeted ? 'slot-target-active' : 'hover:bg-[#F1F4F9]') + '">';
+          cellEntries.forEach(function (en) { tbody += buildVisualExamCard(en, entries, false); });
           if (cellEntries.length === 0 || isTargeted) {
             tbody += '<button type="button" onclick="event.stopPropagation(); targetSlot(\'' + col.code + '\', \'PM\')" class="w-full h-11 rounded-[4px] border border-dashed ' +
               (isTargeted ? 'border-[#0B3B70] bg-white text-[#0B3B70] font-bold' : 'border-[#DCE2EC] hover:border-[#0B3B70] text-[#94A0B2] hover:text-[#0B3B70]') +
@@ -2124,6 +2309,10 @@ __UI_LICENSES__
         });
         tbody += '</tr>';
         document.getElementById("febBoardTbody").innerHTML = tbody;
+        const laterEntries = entries.filter(function (en) { return EXAM_BY_KEY[en.key] && EXAM_BY_KEY[en.key].exam.date >= scheduleDate("02-06"); }).sort(function (a, b) { return EXAM_BY_KEY[a.key].exam.date.localeCompare(EXAM_BY_KEY[b.key].exam.date); });
+        document.getElementById("laterBoardWrap").classList.toggle("hidden", Boolean(state.boardDate) || laterEntries.length === 0);
+        document.getElementById("laterBoardGrid").innerHTML = laterEntries.map(function (en) { return buildVisualExamCard(en, entries, true); }).join("");
+        renderCalendarPanel();
 
         // 1C. Diagrammatic Flow Signals (Visual Node -> Arrow -> Node Chips, ZERO Sentences!)
         const signals = runVisualSignals(pat);
@@ -2201,7 +2390,7 @@ __UI_LICENSES__
         if (state.filters.exactDate) {
           clearSlotBtn.classList.remove("hidden");
           const dLabel = state.filters.exactDate === "JAN" ? "1月までの入試" :
-                         state.filters.exactDate === "2027-02-05+" ? "2/5〜" : fmtShortDate(state.filters.exactDate);
+                         state.filters.exactDate === scheduleDate("02-05+") ? "2/5〜" : fmtShortDate(state.filters.exactDate);
           const sLabel = state.filters.exactSlot ? (" " + state.filters.exactSlot) : "";
           document.getElementById("finderTitle").textContent = dLabel + sLabel;
         } else {
@@ -2294,17 +2483,19 @@ __UI_LICENSES__
 
       // ================= VIEW 2: PANORAMA MATRIX =================
       const MATRIX_COLS = [
-        { id: "jan1", label: "〜1/19", match: function (e) { return e.date < "2027-01-20"; } },
-        { id: "jan2", label: "1/20〜31", match: function (e) { return e.date >= "2027-01-20" && e.date < "2027-02-01"; } },
-        { id: "0201_AM", label: "2/1 AM", match: function (e) { return e.date === "2027-02-01" && e.slot === "AM"; } },
-        { id: "0201_PM", label: "2/1 PM", pm: true, match: function (e) { return e.date === "2027-02-01" && e.slot === "PM"; } },
-        { id: "0202_AM", label: "2/2 AM", match: function (e) { return e.date === "2027-02-02" && e.slot === "AM"; } },
-        { id: "0202_PM", label: "2/2 PM", pm: true, match: function (e) { return e.date === "2027-02-02" && e.slot === "PM"; } },
-        { id: "0203_AM", label: "2/3 AM", match: function (e) { return e.date === "2027-02-03" && e.slot === "AM"; } },
-        { id: "0203_PM", label: "2/3 PM", pm: true, match: function (e) { return e.date === "2027-02-03" && e.slot === "PM"; } },
-        { id: "0204_AM", label: "2/4 AM", match: function (e) { return e.date === "2027-02-04" && e.slot === "AM"; } },
-        { id: "0204_PM", label: "2/4 PM", pm: true, match: function (e) { return e.date === "2027-02-04" && e.slot === "PM"; } },
-        { id: "0205_PLUS", label: "2/5〜", match: function (e) { return e.date >= "2027-02-05"; } }
+        { id: "jan1", label: "〜1/19", match: function (e) { return e.date < scheduleDate("01-20"); } },
+        { id: "jan2", label: "1/20〜31", match: function (e) { return e.date >= scheduleDate("01-20") && e.date < scheduleDate("02-01"); } },
+        { id: "0201_AM", label: "2/1 AM", match: function (e) { return e.date === scheduleDate("02-01") && e.slot === "AM"; } },
+        { id: "0201_PM", label: "2/1 PM", pm: true, match: function (e) { return e.date === scheduleDate("02-01") && e.slot === "PM"; } },
+        { id: "0202_AM", label: "2/2 AM", match: function (e) { return e.date === scheduleDate("02-02") && e.slot === "AM"; } },
+        { id: "0202_PM", label: "2/2 PM", pm: true, match: function (e) { return e.date === scheduleDate("02-02") && e.slot === "PM"; } },
+        { id: "0203_AM", label: "2/3 AM", match: function (e) { return e.date === scheduleDate("02-03") && e.slot === "AM"; } },
+        { id: "0203_PM", label: "2/3 PM", pm: true, match: function (e) { return e.date === scheduleDate("02-03") && e.slot === "PM"; } },
+        { id: "0204_AM", label: "2/4 AM", match: function (e) { return e.date === scheduleDate("02-04") && e.slot === "AM"; } },
+        { id: "0204_PM", label: "2/4 PM", pm: true, match: function (e) { return e.date === scheduleDate("02-04") && e.slot === "PM"; } },
+        { id: "0205_AM", label: "2/5 AM", match: function (e) { return e.date === scheduleDate("02-05") && e.slot === "AM"; } },
+        { id: "0205_PM", label: "2/5 PM", pm: true, match: function (e) { return e.date === scheduleDate("02-05") && e.slot === "PM"; } },
+        { id: "0206_PLUS", label: "2/6〜", match: function (e) { return e.date >= scheduleDate("02-06"); } }
       ];
       const MATRIX_BAND_STARTS = [68, 64, 60, 56, 52, 47, 41, -Infinity];
 
@@ -2368,7 +2559,7 @@ __UI_LICENSES__
               const conv = fromYotsuya(r.exam.hensachi_yotsuya80, state.moshi);
               const added = inPat.has(r.key);
               const exact = fmtMD(r.exam.date) + " " + r.exam.slot;
-              const roundLabel = (!date && (col.id === "jan1" || col.id === "jan2" || col.id === "0205_PLUS") ? exact + " " : "") + r.exam.label;
+              const roundLabel = (!date && (col.id === "jan1" || col.id === "jan2" || col.id === "0206_PLUS") ? exact + " " : "") + r.exam.label;
               const description = r.school.name + " " + exact + " " + r.exam.label;
               tbody += '<span class="max-w-full inline-flex items-stretch rounded-[4px] border text-[11px] leading-tight transition ' +
                 (added ? 'bg-[#0B3B70] text-white border-[#0B3B70] font-bold' : 'bg-white text-[#111318] border-[#DCE2EC] hover:border-[#0B3B70]') + '">' +
@@ -2394,8 +2585,8 @@ __UI_LICENSES__
       function previewEntry(en, scenario) {
         const rec = EXAM_BY_KEY[en.key];
         if (!scenario || !rec) return en;
-        const jan = rec.exam.date < "2027-02-01";
-        const firstMorning = rec.exam.date === "2027-02-01" && rec.exam.slot === "AM";
+        const jan = rec.exam.date < scheduleDate("02-01");
+        const firstMorning = rec.exam.date === scheduleDate("02-01") && rec.exam.slot === "AM";
         let result = "pending";
         if (scenario === "win_main" && (jan || en.priority === 1 || firstMorning)) result = "pass";
         if (scenario === "retry_feb2") result = jan ? "pass" : firstMorning ? "fail" : "pending";
@@ -2432,10 +2623,10 @@ __UI_LICENSES__
           if (fullIsoDt && fullIsoDt.indexOf("T") !== -1) dStr = fullIsoDt.split("T")[0];
           if (!dStr) return null;
           const tMin = toEpochMinutes(dStr, timeStr || "12:00", fullIsoDt, false);
-          const jan05 = toEpochMinutes("2027-01-05", "00:00", null, false);
-          const jan31 = toEpochMinutes("2027-01-31", "12:00", null, false);
-          const feb06 = toEpochMinutes("2027-02-06", "23:59", null, false);
-          const feb12 = toEpochMinutes("2027-02-12", "18:00", null, false);
+          const jan05 = toEpochMinutes(scheduleDate("01-05"), "00:00", null, false);
+          const jan31 = toEpochMinutes(scheduleDate("01-31"), "12:00", null, false);
+          const feb06 = toEpochMinutes(scheduleDate("02-06"), "23:59", null, false);
+          const feb12 = toEpochMinutes(scheduleDate("02-12"), "18:00", null, false);
           if (tMin <= jan31) {
             return Math.max(2, Math.min(26, ((tMin - jan05) / (jan31 - jan05)) * 26));
           } else if (tMin <= feb06) {
@@ -2774,8 +2965,10 @@ __UI_LICENSES__
           const conv = fromYotsuya(e.hensachi_yotsuya80, state.moshi);
           const z = getZoneInfo(myY, e.hensachi_yotsuya80);
           const pst = evalPostApplicationStatus(en, pat.entries);
+          const assemblyField = e.assembly_time ? "assembly_time" : "pm_assembly_time";
+          const assembly = e[assemblyField] && verifiedExamField(e, assemblyField) ? "集合 " + e[assemblyField] : "集合時刻未確認";
           return '<tr>' +
-            '<td class="num"><b>' + fmtShortDate(e.date) + ' ' + e.slot + '</b>' + (e.pm_assembly_time ? ' (' + esc(e.pm_assembly_time) + ')' : '') + '</td>' +
+            '<td class="num"><b>' + fmtShortDate(e.date) + ' ' + e.slot + '</b><br>' + esc(assembly) + '</td>' +
             '<td class="num">#' + en.priority + ' ' + esc(en.role) + '</td>' +
             '<td><b>' + esc(s.name) + '</b> ' + esc(e.label) + (e.provisional ? '［暫定］' : '') + (s.station ? ' / ' + esc(s.station) : '') + '</td>' +
             '<td>' + esc(e.subjects || "-") + '</td>' +
@@ -2790,7 +2983,7 @@ __UI_LICENSES__
         document.getElementById("printSheet").innerHTML =
           '<div style="border-bottom:2px solid #111318; padding-bottom:6px; margin-bottom:10px; display:flex; justify-content:space-between; align-items:flex-end;">' +
             '<div>' +
-              '<div style="font-size:14pt; font-weight:700;">2027年度 中学受験 併願スケジュール — ' + esc(pat.name) + '</div>' +
+              '<div style="font-size:14pt; font-weight:700;">' + ADMISSION_YEAR + '年度 中学受験 併願スケジュール — ' + esc(pat.name) + '</div>' +
               '<div style="font-size:9pt; color:#333;">' + esc(MOSHI_META[state.moshi].full) + ' <b>' + state.myDev + '</b>' + (pat.memo ? ' ｜ ' + esc(pat.memo) : '') + '</div>' +
             '</div>' +
             '<div style="font-size:9pt; text-align:right;">' +
@@ -2821,6 +3014,27 @@ __UI_LICENSES__
       // ================= EVENTS =================
       function bindEvents() {
         document.getElementById("btnUndo").addEventListener("click", function () { window.performUndo(); });
+        const boardDate = document.getElementById("boardDate");
+        boardDate.add(new Option("2/1〜2/5を並べて見る", ""));
+        for (let day = Date.parse(SCHEDULE_START + "T00:00:00Z"); day <= Date.parse(SCHEDULE_END + "T00:00:00Z"); day += 86400000) {
+          const iso = new Date(day).toISOString().slice(0, 10);
+          boardDate.add(new Option(fmtShortDate(iso), iso));
+        }
+        boardDate.addEventListener("change", function (event) {
+          const value = event.target.value;
+          if (value !== "" && !validScheduleDate(value)) return;
+          state.boardDate = value;
+          state.filters.exactDate = value || null;
+          state.filters.exactSlot = null;
+          saveState(); renderAll();
+        });
+        document.getElementById("calendarReminder").addEventListener("change", function (event) {
+          const value = event.target.value === "none" ? null : Number(event.target.value);
+          if (value !== null && ![0, 60, 120, 1440].includes(value)) return;
+          state.calendarReminder = value;
+          saveState(); renderCalendarPanel();
+        });
+        document.getElementById("btnExportCalendar").addEventListener("click", exportActiveCalendar);
 
         document.querySelectorAll(".main-tab").forEach(function (btn) {
           btn.addEventListener("click", function () { window.switchMainView(btn.getAttribute("data-view")); });
@@ -2922,7 +3136,7 @@ __UI_LICENSES__
         const dates = Array.from(new Set(Object.values(EXAM_BY_KEY).map(function (r) { return r.exam.date; }))).sort();
         dateSelect.add(new Option("全日程", ""));
         dates.forEach(function (d) { dateSelect.add(new Option(fmtShortDate(d), d)); });
-        if (window.innerWidth < 768 && dates.includes("2027-02-01")) dateSelect.value = "2027-02-01";
+        if (window.innerWidth < 768 && dates.includes(scheduleDate("02-01"))) dateSelect.value = scheduleDate("02-01");
         dateSelect.addEventListener("change", renderMatrixView);
         document.getElementById("matrixDeviationRange").addEventListener("change", renderMatrixView);
         document.getElementById("matrixClearFinderFilters").addEventListener("click", window.resetAllFilters);
@@ -3025,7 +3239,7 @@ __UI_LICENSES__
           const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
           const url = URL.createObjectURL(blob);
           const a = document.createElement("a");
-          a.href = url; a.download = "juken-schedule-2027.json";
+          a.href = url; a.download = "juken-schedule-" + ADMISSION_YEAR + ".json";
           document.body.appendChild(a); a.click(); document.body.removeChild(a);
           URL.revokeObjectURL(url);
           showToast("保存しました");
@@ -3132,8 +3346,11 @@ def build(dist_dir=None, extra_out=None, check_only=False):
     html_out = (HTML_TEMPLATE
                 .replace("__UTILITIES_CSS__", (ui_dir / "utilities.min.css").read_text(encoding="utf-8"))
                 .replace("__UI_LICENSES__", licenses)
+                .replace("__ADMISSION_YEAR__", str(master["meta"]["year"]))
+                .replace("__CALENDAR_JS__", (ui_dir / "calendar.js").read_text(encoding="utf-8").replace("</", "<\\/"))
                 .replace("__MASTER_JSON__", master_json))
-    assert "__MASTER_JSON__" not in html_out, "Unreplaced __MASTER_JSON__ placeholder"
+    for placeholder in ("__MASTER_JSON__", "__CALENDAR_JS__", "__ADMISSION_YEAR__"):
+        assert placeholder not in html_out, f"Unreplaced {placeholder} placeholder"
     if check_only:
         for path in (OUT_REPO_ROOT, OUT_REPO_APP):
             if not path.exists() or path.read_text(encoding="utf-8") != html_out:
