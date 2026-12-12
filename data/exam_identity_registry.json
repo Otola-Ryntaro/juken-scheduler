@@ -1,0 +1,622 @@
+{
+  "schema_version": "1.0",
+  "rounds": [
+    {
+      "school_id": "c80",
+      "source_round_key": "aptitude",
+      "official_round_id": "c80:aptitude",
+      "app_entries": [
+        {
+          "exam_id": "c80-r-aptitude",
+          "subject_scope": "official",
+          "retain_existing_score": false
+        }
+      ],
+      "created_in_run": "RUN-JUKEN-RESEARCH-005-20261211-01"
+    },
+    {
+      "school_id": "c80",
+      "source_round_key": "schedule_a1",
+      "official_round_id": "c80:schedule_a1",
+      "app_entries": [
+        {
+          "exam_id": "c80-1",
+          "subject_scope": "official",
+          "retain_existing_score": true
+        }
+      ],
+      "created_in_run": "RUN-JUKEN-RESEARCH-005-20261211-01"
+    },
+    {
+      "school_id": "c80",
+      "source_round_key": "schedule_a2",
+      "official_round_id": "c80:schedule_a2",
+      "app_entries": [
+        {
+          "exam_id": "c80-r-schedule-a2",
+          "subject_scope": "official",
+          "retain_existing_score": false
+        }
+      ],
+      "created_in_run": "RUN-JUKEN-RESEARCH-005-20261211-01"
+    },
+    {
+      "school_id": "c80",
+      "source_round_key": "schedule_b",
+      "official_round_id": "c80:schedule_b",
+      "app_entries": [
+        {
+          "exam_id": "c80-r-schedule-b",
+          "subject_scope": "official",
+          "retain_existing_score": false
+        }
+      ],
+      "created_in_run": "RUN-JUKEN-RESEARCH-005-20261211-01"
+    },
+    {
+      "school_id": "c80",
+      "source_round_key": "schedule_c",
+      "official_round_id": "c80:schedule_c",
+      "app_entries": [
+        {
+          "exam_id": "c80-r-schedule-c",
+          "subject_scope": "official",
+          "retain_existing_score": false
+        }
+      ],
+      "created_in_run": "RUN-JUKEN-RESEARCH-005-20261211-01"
+    },
+    {
+      "school_id": "c94",
+      "source_round_key": "general_1",
+      "official_round_id": "c94:general_1",
+      "app_entries": [
+        {
+          "exam_id": "c94-r-general-1",
+          "subject_scope": "official",
+          "retain_existing_score": false
+        }
+      ],
+      "created_in_run": "RUN-JUKEN-RESEARCH-005-20261211-01"
+    },
+    {
+      "school_id": "c94",
+      "source_round_key": "general_2",
+      "official_round_id": "c94:general_2",
+      "app_entries": [
+        {
+          "exam_id": "c94-r-general-2",
+          "subject_scope": "official",
+          "retain_existing_score": false
+        }
+      ],
+      "created_in_run": "RUN-JUKEN-RESEARCH-005-20261211-01"
+    },
+    {
+      "school_id": "c94",
+      "source_round_key": "general_3",
+      "official_round_id": "c94:general_3",
+      "app_entries": [
+        {
+          "exam_id": "c94-r-general-3",
+          "subject_scope": "official",
+          "retain_existing_score": false
+        }
+      ],
+      "created_in_run": "RUN-JUKEN-RESEARCH-005-20261211-01"
+    },
+    {
+      "school_id": "c94",
+      "source_round_key": "scholarship_1",
+      "official_round_id": "c94:scholarship_1",
+      "app_entries": [
+        {
+          "exam_id": "c94-r-scholarship-1",
+          "subject_scope": "official",
+          "retain_existing_score": false
+        }
+      ],
+      "created_in_run": "RUN-JUKEN-RESEARCH-005-20261211-01"
+    },
+    {
+      "school_id": "c94",
+      "source_round_key": "scholarship_2",
+      "official_round_id": "c94:scholarship_2",
+      "app_entries": [
+        {
+          "exam_id": "c94-r-scholarship-2",
+          "subject_scope": "official",
+          "retain_existing_score": false
+        }
+      ],
+      "created_in_run": "RUN-JUKEN-RESEARCH-005-20261211-01"
+    },
+    {
+      "school_id": "c94",
+      "source_round_key": "scholarship_3",
+      "official_round_id": "c94:scholarship_3",
+      "app_entries": [
+        {
+          "exam_id": "c94-r-scholarship-3",
+          "subject_scope": "official",
+          "retain_existing_score": false
+        }
+      ],
+      "created_in_run": "RUN-JUKEN-RESEARCH-005-20261211-01"
+    },
+    {
+      "school_id": "s39",
+      "source_round_key": "eiken_1",
+      "official_round_id": "s39:eiken_1",
+      "app_entries": [
+        {
+          "exam_id": "s39-r-eiken-1",
+          "subject_scope": "official",
+          "retain_existing_score": false
+        }
+      ],
+      "created_in_run": "RUN-JUKEN-RESEARCH-005-20261211-01"
+    },
+    {
+      "school_id": "s39",
+      "source_round_key": "eiken_2",
+      "official_round_id": "s39:eiken_2",
+      "app_entries": [
+        {
+          "exam_id": "s39-r-eiken-2",
+          "subject_scope": "official",
+          "retain_existing_score": false
+        }
+      ],
+      "created_in_run": "RUN-JUKEN-RESEARCH-005-20261211-01"
+    },
+    {
+      "school_id": "s39",
+      "source_round_key": "general_1",
+      "official_round_id": "s39:general_1",
+      "app_entries": [
+        {
+          "exam_id": "s39-r-general-1",
+          "subject_scope": "official",
+          "retain_existing_score": false
+        }
+      ],
+      "created_in_run": "RUN-JUKEN-RESEARCH-005-20261211-01"
+    },
+    {
+      "school_id": "s39",
+      "source_round_key": "general_2",
+      "official_round_id": "s39:general_2",
+      "app_entries": [
+        {
+          "exam_id": "s39-r-general-2",
+          "subject_scope": "official",
+          "retain_existing_score": false
+        }
+      ],
+      "created_in_run": "RUN-JUKEN-RESEARCH-005-20261211-01"
+    },
+    {
+      "school_id": "s39",
+      "source_round_key": "general_3",
+      "official_round_id": "s39:general_3",
+      "app_entries": [
+        {
+          "exam_id": "s39-x5",
+          "subject_scope": "4科",
+          "retain_existing_score": true
+        },
+        {
+          "exam_id": "s39-r-general-3-2k",
+          "subject_scope": "2科",
+          "retain_existing_score": false
+        }
+      ],
+      "created_in_run": "RUN-JUKEN-RESEARCH-005-20261211-01"
+    },
+    {
+      "school_id": "s39",
+      "source_round_key": "general_4",
+      "official_round_id": "s39:general_4",
+      "app_entries": [
+        {
+          "exam_id": "s39-r-general-4",
+          "subject_scope": "official",
+          "retain_existing_score": false
+        }
+      ],
+      "created_in_run": "RUN-JUKEN-RESEARCH-005-20261211-01"
+    },
+    {
+      "school_id": "s39",
+      "source_round_key": "general_5",
+      "official_round_id": "s39:general_5",
+      "app_entries": [
+        {
+          "exam_id": "s39-r-general-5",
+          "subject_scope": "official",
+          "retain_existing_score": false
+        }
+      ],
+      "created_in_run": "RUN-JUKEN-RESEARCH-005-20261211-01"
+    },
+    {
+      "school_id": "s39",
+      "source_round_key": "shiko_sakubun",
+      "official_round_id": "s39:shiko_sakubun",
+      "app_entries": [
+        {
+          "exam_id": "39-2",
+          "subject_scope": "official",
+          "retain_existing_score": true
+        }
+      ],
+      "created_in_run": "RUN-JUKEN-RESEARCH-005-20261211-01"
+    },
+    {
+      "school_id": "s39",
+      "source_round_key": "tokui",
+      "official_round_id": "s39:tokui",
+      "app_entries": [
+        {
+          "exam_id": "s39-r-tokui",
+          "subject_scope": "official",
+          "retain_existing_score": false
+        }
+      ],
+      "created_in_run": "RUN-JUKEN-RESEARCH-005-20261211-01"
+    },
+    {
+      "school_id": "s42",
+      "source_round_key": "general_english",
+      "official_round_id": "s42:general_english",
+      "app_entries": [
+        {
+          "exam_id": "s42-r-general-english",
+          "subject_scope": "official",
+          "retain_existing_score": false
+        }
+      ],
+      "created_in_run": "RUN-JUKEN-RESEARCH-005-20261211-01"
+    },
+    {
+      "school_id": "s42",
+      "source_round_key": "general_english_qual",
+      "official_round_id": "s42:general_english_qual",
+      "app_entries": [
+        {
+          "exam_id": "s42-r-general-english-qual",
+          "subject_scope": "official",
+          "retain_existing_score": false
+        }
+      ],
+      "created_in_run": "RUN-JUKEN-RESEARCH-005-20261211-01"
+    },
+    {
+      "school_id": "s42",
+      "source_round_key": "general_select_1",
+      "official_round_id": "s42:general_select_1",
+      "app_entries": [
+        {
+          "exam_id": "42-1",
+          "subject_scope": "4科",
+          "retain_existing_score": true
+        },
+        {
+          "exam_id": "s42-r-general-select-1-2k",
+          "subject_scope": "2科",
+          "retain_existing_score": false
+        }
+      ],
+      "created_in_run": "RUN-JUKEN-RESEARCH-005-20261211-01"
+    },
+    {
+      "school_id": "s42",
+      "source_round_key": "general_select_2",
+      "official_round_id": "s42:general_select_2",
+      "app_entries": [
+        {
+          "exam_id": "42-3",
+          "subject_scope": "4科",
+          "retain_existing_score": true
+        },
+        {
+          "exam_id": "s42-r-general-select-2-2k",
+          "subject_scope": "2科",
+          "retain_existing_score": false
+        }
+      ],
+      "created_in_run": "RUN-JUKEN-RESEARCH-005-20261211-01"
+    },
+    {
+      "school_id": "s42",
+      "source_round_key": "general_select_3",
+      "official_round_id": "s42:general_select_3",
+      "app_entries": [
+        {
+          "exam_id": "s42-r-general-select-3",
+          "subject_scope": "official",
+          "retain_existing_score": false
+        }
+      ],
+      "created_in_run": "RUN-JUKEN-RESEARCH-005-20261211-01"
+    },
+    {
+      "school_id": "s42",
+      "source_round_key": "general_select_4",
+      "official_round_id": "s42:general_select_4",
+      "app_entries": [
+        {
+          "exam_id": "s42-r-general-select-4",
+          "subject_scope": "official",
+          "retain_existing_score": false
+        }
+      ],
+      "created_in_run": "RUN-JUKEN-RESEARCH-005-20261211-01"
+    },
+    {
+      "school_id": "s42",
+      "source_round_key": "tokutai_english_qual",
+      "official_round_id": "s42:tokutai_english_qual",
+      "app_entries": [
+        {
+          "exam_id": "s42-r-tokutai-english-qual",
+          "subject_scope": "official",
+          "retain_existing_score": false
+        }
+      ],
+      "created_in_run": "RUN-JUKEN-RESEARCH-005-20261211-01"
+    },
+    {
+      "school_id": "s42",
+      "source_round_key": "tokutai_select_1",
+      "official_round_id": "s42:tokutai_select_1",
+      "app_entries": [
+        {
+          "exam_id": "42-2",
+          "subject_scope": "4科",
+          "retain_existing_score": true
+        },
+        {
+          "exam_id": "s42-r-tokutai-select-1-2k",
+          "subject_scope": "2科",
+          "retain_existing_score": false
+        }
+      ],
+      "created_in_run": "RUN-JUKEN-RESEARCH-005-20261211-01"
+    },
+    {
+      "school_id": "s42",
+      "source_round_key": "tokutai_select_2",
+      "official_round_id": "s42:tokutai_select_2",
+      "app_entries": [
+        {
+          "exam_id": "s42-r-tokutai-select-2",
+          "subject_scope": "official",
+          "retain_existing_score": false
+        }
+      ],
+      "created_in_run": "RUN-JUKEN-RESEARCH-005-20261211-01"
+    },
+    {
+      "school_id": "s72",
+      "source_round_key": "activity_appeal",
+      "official_round_id": "s72:activity_appeal",
+      "app_entries": [
+        {
+          "exam_id": "s72-r-activity-appeal",
+          "subject_scope": "official",
+          "retain_existing_score": false
+        }
+      ],
+      "created_in_run": "RUN-JUKEN-RESEARCH-005-20261211-01"
+    },
+    {
+      "school_id": "s72",
+      "source_round_key": "english_challenge",
+      "official_round_id": "s72:english_challenge",
+      "app_entries": [
+        {
+          "exam_id": "s72-r-english-challenge",
+          "subject_scope": "official",
+          "retain_existing_score": false
+        }
+      ],
+      "created_in_run": "RUN-JUKEN-RESEARCH-005-20261211-01"
+    },
+    {
+      "school_id": "s72",
+      "source_round_key": "general_1",
+      "official_round_id": "s72:general_1",
+      "app_entries": [
+        {
+          "exam_id": "72-1",
+          "subject_scope": "4科",
+          "retain_existing_score": true
+        },
+        {
+          "exam_id": "s72-r-general-1-2k",
+          "subject_scope": "2科",
+          "retain_existing_score": false
+        }
+      ],
+      "created_in_run": "RUN-JUKEN-RESEARCH-005-20261211-01"
+    },
+    {
+      "school_id": "s72",
+      "source_round_key": "general_2",
+      "official_round_id": "s72:general_2",
+      "app_entries": [
+        {
+          "exam_id": "s72-r-general-2",
+          "subject_scope": "official",
+          "retain_existing_score": false
+        }
+      ],
+      "created_in_run": "RUN-JUKEN-RESEARCH-005-20261211-01"
+    },
+    {
+      "school_id": "s72",
+      "source_round_key": "general_3",
+      "official_round_id": "s72:general_3",
+      "app_entries": [
+        {
+          "exam_id": "s72-r-general-3",
+          "subject_scope": "official",
+          "retain_existing_score": false
+        }
+      ],
+      "created_in_run": "RUN-JUKEN-RESEARCH-005-20261211-01"
+    },
+    {
+      "school_id": "s72",
+      "source_round_key": "kokusan_half_1",
+      "official_round_id": "s72:kokusan_half_1",
+      "app_entries": [
+        {
+          "exam_id": "s72-r-kokusan-half-1",
+          "subject_scope": "official",
+          "retain_existing_score": false
+        }
+      ],
+      "created_in_run": "RUN-JUKEN-RESEARCH-005-20261211-01"
+    },
+    {
+      "school_id": "s72",
+      "source_round_key": "kokusan_half_2",
+      "official_round_id": "s72:kokusan_half_2",
+      "app_entries": [
+        {
+          "exam_id": "s72-r-kokusan-half-2",
+          "subject_scope": "official",
+          "retain_existing_score": false
+        }
+      ],
+      "created_in_run": "RUN-JUKEN-RESEARCH-005-20261211-01"
+    },
+    {
+      "school_id": "s72",
+      "source_round_key": "select_1ka",
+      "official_round_id": "s72:select_1ka",
+      "app_entries": [
+        {
+          "exam_id": "s72-r-select-1ka",
+          "subject_scope": "official",
+          "retain_existing_score": false
+        }
+      ],
+      "created_in_run": "RUN-JUKEN-RESEARCH-005-20261211-01"
+    },
+    {
+      "school_id": "s72",
+      "source_round_key": "tokutai_aptitude",
+      "official_round_id": "s72:tokutai_aptitude",
+      "app_entries": [
+        {
+          "exam_id": "s72-r-tokutai-aptitude",
+          "subject_scope": "official",
+          "retain_existing_score": false
+        }
+      ],
+      "created_in_run": "RUN-JUKEN-RESEARCH-005-20261211-01"
+    }
+  ],
+  "legacy_exams": [
+    {
+      "school_id": "c80",
+      "exam_id": "c80-2",
+      "reason": "旧IDと公式の入試方式・日時の対応が未確定です。保存内容は保持し、公式の入試枠を選び直してください。",
+      "automatic_replacement": false
+    },
+    {
+      "school_id": "c80",
+      "exam_id": "c80-3",
+      "reason": "旧IDと公式の入試方式・日時の対応が未確定です。保存内容は保持し、公式の入試枠を選び直してください。",
+      "automatic_replacement": false
+    },
+    {
+      "school_id": "c80",
+      "exam_id": "c80-4",
+      "reason": "旧IDと公式の入試方式・日時の対応が未確定です。保存内容は保持し、公式の入試枠を選び直してください。",
+      "automatic_replacement": false
+    },
+    {
+      "school_id": "c94",
+      "exam_id": "c94-1",
+      "reason": "旧IDと公式の入試方式・日時の対応が未確定です。保存内容は保持し、公式の入試枠を選び直してください。",
+      "automatic_replacement": false
+    },
+    {
+      "school_id": "c94",
+      "exam_id": "c94-2",
+      "reason": "旧IDと公式の入試方式・日時の対応が未確定です。保存内容は保持し、公式の入試枠を選び直してください。",
+      "automatic_replacement": false
+    },
+    {
+      "school_id": "c94",
+      "exam_id": "c94-3",
+      "reason": "旧IDと公式の入試方式・日時の対応が未確定です。保存内容は保持し、公式の入試枠を選び直してください。",
+      "automatic_replacement": false
+    },
+    {
+      "school_id": "c94",
+      "exam_id": "c94-4",
+      "reason": "旧IDと公式の入試方式・日時の対応が未確定です。保存内容は保持し、公式の入試枠を選び直してください。",
+      "automatic_replacement": false
+    },
+    {
+      "school_id": "c94",
+      "exam_id": "c94-5",
+      "reason": "旧IDと公式の入試方式・日時の対応が未確定です。保存内容は保持し、公式の入試枠を選び直してください。",
+      "automatic_replacement": false
+    },
+    {
+      "school_id": "c94",
+      "exam_id": "c94-6",
+      "reason": "旧IDと公式の入試方式・日時の対応が未確定です。保存内容は保持し、公式の入試枠を選び直してください。",
+      "automatic_replacement": false
+    },
+    {
+      "school_id": "s39",
+      "exam_id": "39-1",
+      "reason": "旧IDと公式の入試方式・日時の対応が未確定です。保存内容は保持し、公式の入試枠を選び直してください。",
+      "automatic_replacement": false
+    },
+    {
+      "school_id": "s39",
+      "exam_id": "39-3",
+      "reason": "旧IDと公式の入試方式・日時の対応が未確定です。保存内容は保持し、公式の入試枠を選び直してください。",
+      "automatic_replacement": false
+    },
+    {
+      "school_id": "s39",
+      "exam_id": "39-4",
+      "reason": "旧IDと公式の入試方式・日時の対応が未確定です。保存内容は保持し、公式の入試枠を選び直してください。",
+      "automatic_replacement": false
+    },
+    {
+      "school_id": "s72",
+      "exam_id": "72-2",
+      "reason": "旧IDと公式の入試方式・日時の対応が未確定です。保存内容は保持し、公式の入試枠を選び直してください。",
+      "automatic_replacement": false
+    },
+    {
+      "school_id": "s72",
+      "exam_id": "72-3",
+      "reason": "旧IDと公式の入試方式・日時の対応が未確定です。保存内容は保持し、公式の入試枠を選び直してください。",
+      "automatic_replacement": false
+    },
+    {
+      "school_id": "s72",
+      "exam_id": "s72-x4",
+      "reason": "旧IDと公式の入試方式・日時の対応が未確定です。保存内容は保持し、公式の入試枠を選び直してください。",
+      "automatic_replacement": false
+    },
+    {
+      "school_id": "s72",
+      "exam_id": "s72-x5",
+      "reason": "旧IDと公式の入試方式・日時の対応が未確定です。保存内容は保持し、公式の入試枠を選び直してください。",
+      "automatic_replacement": false
+    }
+  ]
+}
