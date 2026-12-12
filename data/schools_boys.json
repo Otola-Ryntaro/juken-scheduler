@@ -562,7 +562,7 @@
           "date": "2027-02-01",
           "slot": "AM",
           "subjects": "4科",
-          "fee_jpy": 26000,
+          "fee_jpy": 25000,
           "application_deadline": "2027-01-31",
           "application_deadline_time": "23:59",
           "result_date": "2027-02-01",
@@ -574,13 +574,80 @@
             "facility_fee_jpy": 0,
             "first_year_total_jpy": 1141000,
             "defer_available": false,
-            "defer_note": "第1回は2/2 15:00締切、第2回は2/5 15:00締切"
+            "defer_note": "2027-02-02 15:00までにWeb決済で入学金300,000円を納入（窓口納入不可・期限超過は入学辞退扱い）",
+            "enrollment_payment_jpy": 300000
           },
           "provisional": false,
           "eiken": null,
           "returnee": false,
           "hensachi_yotsuya80": 61,
-          "deviation_for": "男子"
+          "deviation_for": "男子",
+          "assembly_time": "08:00",
+          "end_time": "12:20",
+          "additional_deadlines": [
+            {
+              "id": "returnee_privilege_doc_mail",
+              "label": "帰国子弟優遇（10点加点）証明書類 郵送必着期限",
+              "date": "2027-01-31",
+              "condition": "帰国子弟優遇希望者が海外在留証明書類を簡易書留・レターパック等で郵送提出する場合（試験前日必着）",
+              "note": "郵送しない場合は試験当日08:00までに本校企画管理部（事務室）窓口へ持参可",
+              "source_url": "https://www.hongo.ed.jp/wp/wp-content/uploads/2026/12/b3d5e5e170a04334a8ec9a2bb18ed13e.pdf",
+              "source_locator": "2027年度生徒募集要項PDF P.1・P.4（帰国子弟優遇・書類の提出）",
+              "checked_at": "2026-12-11T19:29:52+09:00",
+              "status": "confirmed",
+              "time": null
+            },
+            {
+              "id": "returnee_privilege_doc_handin",
+              "label": "帰国子弟優遇（10点加点）証明書類 当日窓口持参期限",
+              "date": "2027-02-01",
+              "time": "08:00",
+              "condition": "帰国子弟優遇希望者が海外在留証明書類を試験当日に本校企画管理部（事務室）窓口へ持参する場合",
+              "source_url": "https://www.hongo.ed.jp/wp/wp-content/uploads/2026/12/b3d5e5e170a04334a8ec9a2bb18ed13e.pdf",
+              "source_locator": "2027年度生徒募集要項PDF P.1・P.4（帰国子弟優遇・書類の提出）",
+              "checked_at": "2026-12-11T19:29:52+09:00",
+              "status": "confirmed"
+            }
+          ],
+          "research_verification": {
+            "admission_year": 2027,
+            "source_url": "https://www.hongo.ed.jp/wp/wp-content/uploads/2026/12/b3d5e5e170a04334a8ec9a2bb18ed13e.pdf",
+            "checked_at": "2026-12-11T19:29:52+09:00",
+            "fields": [
+              "additional_deadlines.returnee_privilege_doc_handin.date",
+              "additional_deadlines.returnee_privilege_doc_handin.time",
+              "additional_deadlines.returnee_privilege_doc_mail.date",
+              "application_deadline",
+              "application_deadline_time",
+              "assembly_time",
+              "costs.defer_note",
+              "costs.enrollment_payment_jpy",
+              "costs.entrance_fee_jpy",
+              "date",
+              "end_time",
+              "enrollment_deadline",
+              "enrollment_deadline_time",
+              "fee_jpy",
+              "label",
+              "result_date",
+              "slot",
+              "subjects"
+            ],
+            "unconfirmed_fields": [
+              "additional_deadlines.returnee_privilege_doc_mail.time",
+              "costs.defer_available",
+              "costs.defer_deposit_jpy",
+              "costs.defer_until",
+              "costs.facility_fee_jpy",
+              "costs.first_year_total_jpy",
+              "reception_closes",
+              "result_datetime",
+              "start_time",
+              "venue_note"
+            ]
+          },
+          "variants": [],
+          "lifecycle_status": "active"
         },
         {
           "exam_id": "b08-2",
@@ -588,7 +655,7 @@
           "date": "2027-02-02",
           "slot": "AM",
           "subjects": "4科",
-          "fee_jpy": 26000,
+          "fee_jpy": 25000,
           "application_deadline": "2027-02-01",
           "application_deadline_time": "23:59",
           "result_date": "2027-02-02",
@@ -600,13 +667,80 @@
             "facility_fee_jpy": 0,
             "first_year_total_jpy": 1141000,
             "defer_available": false,
-            "defer_note": "第1回は2/2 15:00締切、第2回は2/5 15:00締切"
+            "defer_note": "2027-02-05 15:00までにWeb決済で入学金300,000円を納入（窓口納入不可・期限超過は入学辞退扱い）",
+            "enrollment_payment_jpy": 300000
           },
           "provisional": false,
           "eiken": null,
           "returnee": false,
           "hensachi_yotsuya80": 65,
-          "deviation_for": "男子"
+          "deviation_for": "男子",
+          "assembly_time": "08:00",
+          "end_time": "12:20",
+          "additional_deadlines": [
+            {
+              "id": "returnee_privilege_doc_mail",
+              "label": "帰国子弟優遇（10点加点）証明書類 郵送必着期限",
+              "date": "2027-02-01",
+              "condition": "帰国子弟優遇希望者が海外在留証明書類を簡易書留・レターパック等で郵送提出する場合（試験前日必着）",
+              "note": "郵送しない場合は試験当日08:00までに本校企画管理部（事務室）窓口へ持参可",
+              "source_url": "https://www.hongo.ed.jp/wp/wp-content/uploads/2026/12/b3d5e5e170a04334a8ec9a2bb18ed13e.pdf",
+              "source_locator": "2027年度生徒募集要項PDF P.1・P.4（帰国子弟優遇・書類の提出）",
+              "checked_at": "2026-12-11T19:29:52+09:00",
+              "status": "confirmed",
+              "time": null
+            },
+            {
+              "id": "returnee_privilege_doc_handin",
+              "label": "帰国子弟優遇（10点加点）証明書類 当日窓口持参期限",
+              "date": "2027-02-02",
+              "time": "08:00",
+              "condition": "帰国子弟優遇希望者が海外在留証明書類を試験当日に本校企画管理部（事務室）窓口へ持参する場合",
+              "source_url": "https://www.hongo.ed.jp/wp/wp-content/uploads/2026/12/b3d5e5e170a04334a8ec9a2bb18ed13e.pdf",
+              "source_locator": "2027年度生徒募集要項PDF P.1・P.4（帰国子弟優遇・書類の提出）",
+              "checked_at": "2026-12-11T19:29:52+09:00",
+              "status": "confirmed"
+            }
+          ],
+          "research_verification": {
+            "admission_year": 2027,
+            "source_url": "https://www.hongo.ed.jp/wp/wp-content/uploads/2026/12/b3d5e5e170a04334a8ec9a2bb18ed13e.pdf",
+            "checked_at": "2026-12-11T19:29:52+09:00",
+            "fields": [
+              "additional_deadlines.returnee_privilege_doc_handin.date",
+              "additional_deadlines.returnee_privilege_doc_handin.time",
+              "additional_deadlines.returnee_privilege_doc_mail.date",
+              "application_deadline",
+              "application_deadline_time",
+              "assembly_time",
+              "costs.defer_note",
+              "costs.enrollment_payment_jpy",
+              "costs.entrance_fee_jpy",
+              "date",
+              "end_time",
+              "enrollment_deadline",
+              "enrollment_deadline_time",
+              "fee_jpy",
+              "label",
+              "result_date",
+              "slot",
+              "subjects"
+            ],
+            "unconfirmed_fields": [
+              "additional_deadlines.returnee_privilege_doc_mail.time",
+              "costs.defer_available",
+              "costs.defer_deposit_jpy",
+              "costs.defer_until",
+              "costs.facility_fee_jpy",
+              "costs.first_year_total_jpy",
+              "reception_closes",
+              "result_datetime",
+              "start_time",
+              "venue_note"
+            ]
+          },
+          "variants": [],
+          "lifecycle_status": "active"
         },
         {
           "exam_id": "b08-3",
@@ -614,7 +748,7 @@
           "date": "2027-02-05",
           "slot": "AM",
           "subjects": "4科",
-          "fee_jpy": 26000,
+          "fee_jpy": 25000,
           "application_deadline": "2027-02-04",
           "application_deadline_time": "23:59",
           "result_date": "2027-02-05",
@@ -626,13 +760,80 @@
             "facility_fee_jpy": 0,
             "first_year_total_jpy": 1141000,
             "defer_available": false,
-            "defer_note": "第1回は2/2 15:00締切、第2回は2/5 15:00締切"
+            "defer_note": "2027-02-06 15:00までにWeb決済で入学金300,000円を納入（窓口納入不可・期限超過は入学辞退扱い）",
+            "enrollment_payment_jpy": 300000
           },
           "provisional": false,
           "eiken": null,
           "returnee": false,
           "hensachi_yotsuya80": 66,
-          "deviation_for": "男子"
+          "deviation_for": "男子",
+          "assembly_time": "08:00",
+          "end_time": "12:20",
+          "additional_deadlines": [
+            {
+              "id": "returnee_privilege_doc_mail",
+              "label": "帰国子弟優遇（10点加点）証明書類 郵送必着期限",
+              "date": "2027-02-04",
+              "condition": "帰国子弟優遇希望者が海外在留証明書類を簡易書留・レターパック等で郵送提出する場合（試験前日必着）",
+              "note": "郵送しない場合は試験当日08:00までに本校企画管理部（事務室）窓口へ持参可",
+              "source_url": "https://www.hongo.ed.jp/wp/wp-content/uploads/2026/12/b3d5e5e170a04334a8ec9a2bb18ed13e.pdf",
+              "source_locator": "2027年度生徒募集要項PDF P.1・P.4（帰国子弟優遇・書類の提出）",
+              "checked_at": "2026-12-11T19:29:52+09:00",
+              "status": "confirmed",
+              "time": null
+            },
+            {
+              "id": "returnee_privilege_doc_handin",
+              "label": "帰国子弟優遇（10点加点）証明書類 当日窓口持参期限",
+              "date": "2027-02-05",
+              "time": "08:00",
+              "condition": "帰国子弟優遇希望者が海外在留証明書類を試験当日に本校企画管理部（事務室）窓口へ持参する場合",
+              "source_url": "https://www.hongo.ed.jp/wp/wp-content/uploads/2026/12/b3d5e5e170a04334a8ec9a2bb18ed13e.pdf",
+              "source_locator": "2027年度生徒募集要項PDF P.1・P.4（帰国子弟優遇・書類の提出）",
+              "checked_at": "2026-12-11T19:29:52+09:00",
+              "status": "confirmed"
+            }
+          ],
+          "research_verification": {
+            "admission_year": 2027,
+            "source_url": "https://www.hongo.ed.jp/wp/wp-content/uploads/2026/12/b3d5e5e170a04334a8ec9a2bb18ed13e.pdf",
+            "checked_at": "2026-12-11T19:29:52+09:00",
+            "fields": [
+              "additional_deadlines.returnee_privilege_doc_handin.date",
+              "additional_deadlines.returnee_privilege_doc_handin.time",
+              "additional_deadlines.returnee_privilege_doc_mail.date",
+              "application_deadline",
+              "application_deadline_time",
+              "assembly_time",
+              "costs.defer_note",
+              "costs.enrollment_payment_jpy",
+              "costs.entrance_fee_jpy",
+              "date",
+              "end_time",
+              "enrollment_deadline",
+              "enrollment_deadline_time",
+              "fee_jpy",
+              "label",
+              "result_date",
+              "slot",
+              "subjects"
+            ],
+            "unconfirmed_fields": [
+              "additional_deadlines.returnee_privilege_doc_mail.time",
+              "costs.defer_available",
+              "costs.defer_deposit_jpy",
+              "costs.defer_until",
+              "costs.facility_fee_jpy",
+              "costs.first_year_total_jpy",
+              "reception_closes",
+              "result_datetime",
+              "start_time",
+              "venue_note"
+            ]
+          },
+          "variants": [],
+          "lifecycle_status": "active"
         }
       ],
       "funding": "私立",
@@ -644,7 +845,30 @@
         "first_year_total_jpy": 1141000,
         "defer_available": false,
         "defer_note": "第1回は2/2 15:00締切、第2回は2/5 15:00締切"
-      }
+      },
+      "official_url": "https://www.hongo.ed.jp/",
+      "events_summary": [
+        {
+          "kind": "briefing",
+          "title": "学校見学会（冬・本校生徒による説明および校内見学ツアー）",
+          "date_text": "次回：2026年12月20日(日)（2026年度学校説明会は5・9・10月、小6入試説明会は11月実施済）",
+          "reference_year": 2026,
+          "public_access": "受験生・保護者対象（保護者のみの参加も可）",
+          "reservation_required": true,
+          "official_url": "https://www.hongo.ed.jp/admission/events/",
+          "checked_at": "2026-12-11T19:29:55+09:00"
+        },
+        {
+          "kind": "festival",
+          "title": "本郷祭（文化祭）",
+          "date_text": "2026年9月26日(土)・27日(日)（2026年度実施実績・次年度日程は未確認）",
+          "reference_year": 2026,
+          "public_access": "入場制限なし・一般公開（過去問解説授業のみ要事前予約）",
+          "reservation_required": false,
+          "official_url": "https://www.hongo.ed.jp/topics/news/30783/",
+          "checked_at": "2026-12-11T19:29:55+09:00"
+        }
+      ]
     },
     {
       "school_id": "b09",

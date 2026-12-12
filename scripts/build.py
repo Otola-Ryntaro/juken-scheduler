@@ -37,7 +37,12 @@ def validate_master():
             exam_ids.add(eid)
             if exam["slot"] not in {"AM", "PM"}:
                 raise ValueError(f"{sid}:{eid}: invalid slot")
-            if not isinstance(exam.get("fee_jpy"), int) or exam["fee_jpy"] < 0:
+            fee = exam.get("fee_jpy")
+            unknown_fee = fee is None and (
+                "fee_jpy" in exam.get("research_verification", {}).get("unconfirmed_fields", [])
+                or any("fee_jpy" in variant.get("values", {}) for variant in exam.get("variants", []))
+            )
+            if not unknown_fee and (isinstance(fee, bool) or not isinstance(fee, int) or fee < 0):
                 raise ValueError(f"{sid}:{eid}: missing or invalid exam fee")
             exam_day = date.fromisoformat(exam["date"])
             def optional_date(field):
@@ -227,6 +232,16 @@ __UI_LICENSES__
     .dot-fit  { background-color: var(--navy); }
     .dot-chal { background-color: var(--ochre); }
     .dot-hard { background-color: var(--vermilion); }
+    .dot-unknown, .bar-unknown { background-color: var(--ink-3); }
+    .tag-unknown { color: var(--ink-3); background: var(--paper); }
+    .legacy-panel { margin-bottom: 16px; border: 1px solid #D8BC83; background: #FFFBF2; }
+    .legacy-panel h2 { margin-bottom: 8px; }
+    .legacy-item { padding: 12px 0; border-top: 1px solid #E8DAC1; }
+    .legacy-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px; }
+    .legacy-controls select { max-width: 100%; flex: 1 1 260px; padding: 7px; border: 1px solid #BFC5CE; background: white; }
+    .legacy-meta { color: #5E6675; font-size: 12px; line-height: 1.6; margin: 4px 0; }
+    .legacy-history { margin-top: 10px; font-size: 12px; }
+    @media print { .legacy-panel { display: none; } }
 
     .bar-safe { background-color: var(--pine); }
     .bar-fit  { background-color: var(--navy); }
@@ -472,6 +487,12 @@ __UI_LICENSES__
     <main class="max-w-[1640px] w-full mx-auto px-3 sm:px-5 pt-3 flex-1">
 
       <!-- ================= VIEW 1: SCHEDULE DIAGRAM + VISUAL PICKER ================= -->
+      <section id="legacyPlanPanel" class="sheet legacy-panel hidden" aria-labelledby="legacyPlanHeading">
+        <h2 id="legacyPlanHeading">入試を選び直す</h2>
+        <p class="legacy-meta">以前の候補と公式の入試枠の対応を確認できませんでした。元の優先度・合否・メモは保存しています。以下の旧候補は日程・費用の計算とカレンダー書き出しに含めません。</p>
+        <p class="legacy-meta">以前取り込んだカレンダーの予定は自動取消されません。選び直した後に、取り込み先でも旧予定を確認してください。</p>
+        <div id="legacyPlanList"></div>
+      </section>
       <div id="viewBoard" class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
 
         <!-- Left 8 Cols: Visual Timetable + Diagrammatic Signals -->
@@ -864,7 +885,14 @@ __CALENDAR_JS__
         });
       });
 
-      const allExamRecords = Object.values(EXAM_BY_KEY);
+      function isLegacyExam(exam) { return Boolean(exam && exam.lifecycle_status === "legacy_unresolved"); }
+      function activeEntries(entries) {
+        return (entries || []).filter(function (entry) {
+          const rec = EXAM_BY_KEY[entry.key];
+          return rec && !isLegacyExam(rec.exam);
+        });
+      }
+      const allExamRecords = Object.values(EXAM_BY_KEY).filter(function (rec) { return !isLegacyExam(rec.exam); });
       const provisionalCount = allExamRecords.filter(function (r) { return r.exam.provisional; }).length;
       document.getElementById("dataCoverage").textContent =
         SCHOOLS.length + "校・" + allExamRecords.length + "回を収録。暫定データは" + provisionalCount +
@@ -906,14 +934,26 @@ __CALENDAR_JS__
       }
 
       function toYotsuya(val, moshi) { return interp1D(Number(val) || 55, MOSHI_IDX[moshi] || 0, 0); }
-      function fromYotsuya(yVal, moshi) { return moshi === "yotsuya" ? yVal : interp1D(Number(yVal) || 50, 0, MOSHI_IDX[moshi] || 0); }
+      function scoreValue(value) {
+        if (value === null || value === undefined || value === "") return null;
+        const number = Number(value);
+        return Number.isFinite(number) && number > 0 && number <= 100 ? number : null;
+      }
+      function fromYotsuya(yVal, moshi) {
+        const score = scoreValue(yVal);
+        return score === null ? null : moshi === "yotsuya" ? score : interp1D(score, 0, MOSHI_IDX[moshi] || 0);
+      }
+      function scoreText(value) { return value === null ? "未確認" : String(value); }
 
       function scoreDifference(zone) {
+        if (zone.diff === null) return "偏差値未確認";
         return "四谷基準差 " + (zone.diff > 0 ? "+" : "") + zone.diff;
       }
 
       function getZoneInfo(myYotsuya, examYotsuya) {
-        const diff = myYotsuya - examYotsuya;
+        const score = scoreValue(examYotsuya);
+        if (score === null) return { code: "unknown", short: "未確認", dotCls: "dot-unknown", barCls: "bar-unknown", tagCls: "tag-unknown", diff: null };
+        const diff = myYotsuya - score;
         if (diff >= 3) return { code: "safe", short: "安全", dotCls: "dot-safe", barCls: "bar-safe", tagCls: "tag-safe", diff: diff };
         if (diff >= 0) return { code: "fit",  short: "適正", dotCls: "dot-fit",  barCls: "bar-fit",  tagCls: "tag-fit",  diff: diff };
         if (diff >= -3) return { code: "chal", short: "挑戦", dotCls: "dot-chal", barCls: "bar-chal", tagCls: "tag-chal", diff: diff };
@@ -975,7 +1015,7 @@ __CALENDAR_JS__
       };
 
       function filterValidEntries(entries) {
-        return (entries || []).filter(function (en) { return Boolean(EXAM_BY_KEY[en.key]); });
+        return activeEntries(entries);
       }
 
       function createDefaultState() {
@@ -1094,7 +1134,12 @@ __CALENDAR_JS__
               key: item.key, priority: Number.isInteger(priority) && priority >= 1 && priority <= 8 ? priority : 3,
               role: typeof item.role === "string" ? item.role : "相応",
               branchRule: typeof item.branchRule === "string" ? item.branchRule : "always",
-              result: ["pending", "pass", "fail", "skip"].includes(item.result) ? item.result : "pending"
+              result: ["pending", "pass", "fail", "skip"].includes(item.result) ? item.result : "pending",
+              ...(typeof item.memo === "string" ? { memo: item.memo } : {}),
+              ...(isLegacyExam(EXAM_BY_KEY[item.key].exam) && typeof item.replacement_key === "string" &&
+                Object.hasOwn(EXAM_BY_KEY, item.replacement_key) && !isLegacyExam(EXAM_BY_KEY[item.replacement_key].exam) &&
+                EXAM_BY_KEY[item.key].school.school_id === EXAM_BY_KEY[item.replacement_key].school.school_id
+                  ? { replacement_key: item.replacement_key } : {})
             });
           }
           return { id, name: typeof pattern.name === "string" && pattern.name ? pattern.name : id + "案",
@@ -1136,7 +1181,7 @@ __CALENDAR_JS__
               gender: shared.g, moshi: shared.m, myDev: shared.d, activePatternId: shared.a,
               patterns: shared.p.map(function (pt) {
                 return { id: pt.id, name: pt.n, memo: pt.memo, entries: pt.e.map(function (entry) {
-                  return { key: entry[0], priority: entry[1], role: entry[2], branchRule: entry[3], result: entry[4] };
+                  return { key: entry[0], priority: entry[1], role: entry[2], branchRule: entry[3], result: entry[4], ...(entry[5] && typeof entry[5] === "object" ? { memo: entry[5].memo, replacement_key: entry[5].replacement_key } : {}) };
                 }) };
               })
             }, true);
@@ -1263,6 +1308,12 @@ __CALENDAR_JS__
         return "¥" + Math.round(Number(n)).toLocaleString("ja-JP");
       }
 
+      function feeTotalText(fees, compact) {
+        const amount = compact ? fmtManYen(fees.totalDiscounted) : fmtYen(fees.totalDiscounted);
+        if (fees.unknownFeeCount && fees.totalDiscounted === 0) return "金額未確認 " + fees.unknownFeeCount + "枠";
+        return fees.unknownFeeCount ? "判明分 " + amount + " ＋ 未確認 " + fees.unknownFeeCount + "枠" : amount;
+      }
+
       function fmtManYen(n) {
         if (n == null || !Number.isFinite(Number(n))) return "要項確認";
         if (n === 0) return "¥0";
@@ -1324,6 +1375,7 @@ __CALENDAR_JS__
       }
 
       function verifiedExamField(exam, field) {
+        if (isLegacyExam(exam)) return false;
         const evidence = exam.research_verification;
         if (!evidence || exam.provisional === true || Number(evidence.admission_year) !== ADMISSION_YEAR || !/^https?:\/\/[^\s]+$/.test(evidence.source_url || "")) return false;
         const checkedParts = /^(\d{4}-\d{2}-\d{2})(?:T(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d{1,9})?)?(Z|[+-](?:0\d|1[0-4]):[0-5]\d))?$/.exec(evidence.checked_at || "");
@@ -1338,7 +1390,7 @@ __CALENDAR_JS__
       }
 
       function examFieldHtml(exam, field, value) {
-        if (value === null || value === undefined || value === "") return '<span class="field-state-unconfirmed">未確認</span>';
+        if (value === null || value === undefined || value === "") return '<span class="field-state-unconfirmed">' + (hasVariantField(exam, field) ? '方式による（下の条件を確認）' : '未確認') + '</span>';
         const confirmed = verifiedExamField(exam, field);
         return esc(value) + '<span class="field-state' + (confirmed ? '' : ' field-state-unconfirmed') + '">' + (confirmed ? '公式確認' : '要項照合前') + '</span>';
       }
@@ -1351,7 +1403,7 @@ __CALENDAR_JS__
       }
 
       function examFactsHtml(exam) {
-        const assemblyField = exam.assembly_time ? "assembly_time" : "pm_assembly_time";
+        const assemblyField = exam.assembly_time || hasVariantField(exam, "assembly_time") ? "assembly_time" : "pm_assembly_time";
         const rows = [
           ["試験日", examFieldHtml(exam, "date", exam.date ? fmtShortDate(exam.date) : null)],
           ["集合", examFieldHtml(exam, assemblyField, exam[assemblyField])],
@@ -1361,17 +1413,37 @@ __CALENDAR_JS__
           ["会場", examFieldHtml(exam, "venue_note", exam.venue_note)],
           ["出願締切", examDateTimeHtml(exam, "application_deadline", "application_deadline_time")],
           ["合格発表", examDateTimeHtml(exam, "result_date", null, "result_datetime")],
-          ["手続締切", examDateTimeHtml(exam, "enrollment_deadline", "enrollment_deadline_time")]
+          ["手続締切", examDateTimeHtml(exam, "enrollment_deadline", "enrollment_deadline_time")],
+          ["受験料", examFieldHtml(exam, "fee_jpy", exam.fee_jpy == null ? null : fmtYen(exam.fee_jpy))]
         ];
         const evidence = exam.research_verification;
         const source = evidence && /^https?:\/\/[^\s]+$/.test(evidence.source_url || "") ? '<p class="calendar-note"><a href="' + esc(evidence.source_url) + '" target="_blank" rel="noopener noreferrer" class="text-[#0B3B70] underline">' + esc(evidence.admission_year) + '年度 公式要項</a>・' + esc(evidence.checked_at) + '照合</p>' : '';
-        return '<dl class="exam-facts">' + rows.map(function (row) { return '<dt>' + row[0] + '</dt><dd>' + row[1] + '</dd>'; }).join("") + '</dl>' + source;
+        return '<dl class="exam-facts">' + rows.map(function (row) { return '<dt>' + row[0] + '</dt><dd>' + row[1] + '</dd>'; }).join("") + '</dl>' + source + variantFactsHtml(exam);
+      }
+
+      function hasVariantField(exam, field) {
+        return (exam.variants || []).some(function (variant) { return variant.values && Object.hasOwn(variant.values, field); });
+      }
+
+      function variantFactsHtml(exam) {
+        const labels = { assembly_time: "集合", start_time: "開始", end_time: "終了", fee_jpy: "受験料" };
+        const items = (exam.variants || []).map(function (variant) {
+          const values = variant.values || {}, unconfirmed = variant.unconfirmed_fields || [];
+          const facts = Object.keys(labels).filter(function (field) { return Object.hasOwn(values, field); }).map(function (field) {
+            const value = values[field];
+            const text = value == null || value === "" ? "未確認" : field === "fee_jpy" ? fmtYen(value) : value;
+            return labels[field] + " " + esc(text) + (value != null && unconfirmed.includes(field) ? "（要確認）" : "");
+          });
+          if (!facts.length) return "";
+          return '<li><b>' + esc(variant.condition || "条件を確認") + '</b>：' + facts.join("・") + '</li>';
+        }).filter(Boolean);
+        return items.length ? '<details class="calendar-review"><summary>科目・方式別の時間と受験料</summary><p class="calendar-note">選ぶ方式によって異なります。方式別の値は通知時刻へ自動転用しません。</p><ul>' + items.join("") + '</ul></details>' : "";
       }
 
       function examTimingText(exam) {
-        const assemblyField = exam.assembly_time ? "assembly_time" : "pm_assembly_time";
+        const assemblyField = exam.assembly_time || hasVariantField(exam, "assembly_time") ? "assembly_time" : "pm_assembly_time";
         function timeText(label, field) {
-          return label + " " + (exam[field] ? exam[field] + (verifiedExamField(exam, field) ? "" : "（要項照合前）") : "未確認");
+          return label + " " + (exam[field] ? exam[field] + (verifiedExamField(exam, field) ? "" : "（要項照合前）") : hasVariantField(exam, field) ? "方式による" : "未確認");
         }
         return timeText("集合", assemblyField) + "・" + timeText("終了", "end_time");
       }
@@ -1439,10 +1511,23 @@ __CALENDAR_JS__
         return true;
       }
 
+      function usableCosts(exam) {
+        const c = Object.assign({}, exam.costs || {});
+        for (const field of ["defer_available", "defer_until", "facility_defer_until", "defer_deposit_jpy", "first_year_total_jpy"]) {
+          if (!verifiedExamField(exam, "costs." + field)) c[field] = null;
+        }
+        if (c.defer_available !== true) {
+          c.defer_until = null;
+          c.facility_defer_until = null;
+          c.defer_deposit_jpy = null;
+        }
+        return c;
+      }
+
       function hasDeferOrLongGrace(exam) {
-        const c = exam.costs;
-        if (c && (c.defer_available || c.defer_until || c.facility_defer_until)) return true;
-        return Boolean(exam.enrollment_deadline && exam.enrollment_deadline >= scheduleDate("02-05"));
+        const c = usableCosts(exam);
+        if (c.defer_available === true) return true;
+        return Boolean(verifiedExamField(exam, "enrollment_deadline") && exam.enrollment_deadline >= scheduleDate("02-05"));
       }
 
       function isLateAppPossible(exam) {
@@ -1461,6 +1546,7 @@ __CALENDAR_JS__
           if (f.prefs.indexOf(s.prefecture) === -1) return;
           const schoolText = [s.name, s.station || "", s.municipality || "", s.features || "", s.funding || ""].join(" ").toLowerCase();
           (s.exams || []).forEach(function (e) {
+            if (isLegacyExam(e)) return;
             if (!isExamEligibleForGender(s, e, state.gender)) return;
             if (!ignoreExactSlot && f.exactDate) {
               if (f.exactDate === "JAN") {
@@ -1517,6 +1603,7 @@ __CALENDAR_JS__
 
       // Compact visual badges for candidate rows (max 2-4 words per badge!)
       function evalCandidateBadges(school, exam, entries) {
+        entries = activeEntries(entries);
         const badges = [];
         if (exam.provisional) badges.push({ tone: "warn", text: "暫定" });
         entries.forEach(function (en) {
@@ -1533,15 +1620,16 @@ __CALENDAR_JS__
         if (pst.code === "ok") badges.push({ tone: "good", text: "後出しOK" });
         else if (pst.code === "tight") badges.push({ tone: "warn", text: "直前出願" });
 
-        const c = exam.costs || {};
-        if (c.defer_available) {
-          badges.push({ tone: "good", text: c.defer_deposit_jpy ? ("延納" + Math.round(c.defer_deposit_jpy / 10000) + "万") : "延納0円" });
+        const c = usableCosts(exam);
+        if (c.defer_available === true) {
+          badges.push({ tone: "good", text: c.defer_deposit_jpy === null ? "延納可・金額未確認" : c.defer_deposit_jpy === 0 ? "延納0円" : ("延納" + Math.round(c.defer_deposit_jpy / 10000) + "万") });
         }
         return badges;
       }
 
       // ================= FEE & POST-APPLICATION ENGINE =================
       function calcPatternFees(entries) {
+        entries = activeEntries(entries);
         const bySchool = {};
         entries.forEach(function (en) {
           const rec = EXAM_BY_KEY[en.key];
@@ -1551,16 +1639,23 @@ __CALENDAR_JS__
           bySchool[sid].push({ entry: en, school: rec.school, exam: rec.exam });
         });
 
-        let totalDiscounted = 0, totalRaw = 0, postSavable = 0, kaichiBilled = false;
+        let totalDiscounted = 0, totalRaw = 0, postSavable = 0, kaichiBilled = false, unknownFeeCount = 0;
         const schoolBreakdowns = [];
 
         Object.keys(bySchool).forEach(function (sid) {
           const items = bySchool[sid];
           const s = items[0].school, name = s.name, n = items.length;
+          const unknown = items.filter(function (it) { return typeof it.exam.fee_jpy !== "number" || !Number.isFinite(it.exam.fee_jpy); });
+          unknownFeeCount += unknown.length;
           const rawSum = items.reduce(function (acc, it) {
-            return acc + it.exam.fee_jpy;
+            return acc + (typeof it.exam.fee_jpy === "number" && Number.isFinite(it.exam.fee_jpy) ? it.exam.fee_jpy : 0);
           }, 0);
           totalRaw += rawSum;
+          if (unknown.length) {
+            totalDiscounted += rawSum;
+            schoolBreakdowns.push({ school: s, items: items, rawSum, discSum: rawSum, savedByBundle: 0, appliedRule: null, unknownFeeCount: unknown.length });
+            return;
+          }
 
           let discSum = rawSum, appliedRule = null;
           if (/^開智/.test(name)) {
@@ -1640,6 +1735,7 @@ __CALENDAR_JS__
 
         return {
           totalRaw: totalRaw,
+          unknownFeeCount: unknownFeeCount,
           totalDiscounted: totalDiscounted,
           bundleSavings: totalRaw - totalDiscounted,
           postSavable: postSavable,
@@ -1649,8 +1745,9 @@ __CALENDAR_JS__
       }
 
       function evalPostApplicationStatus(targetEntry, allEntries) {
+        allEntries = activeEntries(allEntries);
         const rec = EXAM_BY_KEY[targetEntry.key];
-        if (!rec) return { code: "unknown", label: "要項確認", fromLabel: "" };
+        if (!rec || isLegacyExam(rec.exam)) return { code: "unknown", label: "入試を選び直す", fromLabel: "" };
         const e = rec.exam, s = rec.school;
         if (s.funding === "国立" || s.funding === "公立") return { code: "pre", label: "事前出願", fromLabel: "" };
         if (e.mail_required) return { code: "pre", label: "郵送条件を確認", fromLabel: "" };
@@ -1695,7 +1792,7 @@ __CALENDAR_JS__
 
       // ================= VISUAL SIGNAL DIAGNOSTICS (DIAGRAM FLOWS, ZERO PROSE!) =================
       function runVisualSignals(pattern) {
-        const entries = pattern.entries || [];
+        const entries = activeEntries(pattern.entries);
         const myY = toYotsuya(state.myDev, state.moshi);
         const signals = []; // { level: 'high'|'warn'|'good'|'info', badge: str, leftNode: str, arrow: str, rightNode: str, verdict: str, actionFn?: str, actionText?: str }
 
@@ -1772,7 +1869,7 @@ __CALENDAR_JS__
           if (en.result === "skip") return;
           const rec = EXAM_BY_KEY[en.key];
           if (!rec || rec.school.funding === "国立" || rec.school.funding === "公立") return;
-          const e = rec.exam, c = e.costs || {};
+          const e = rec.exam, c = usableCosts(e);
           if (e.provisional) return;
           const higher = entries.filter(function (o) { return o.result !== "skip" && o.priority < en.priority && EXAM_BY_KEY[o.key] && EXAM_BY_KEY[o.key].school.school_id !== rec.school.school_id; });
           if (!higher.length) return;
@@ -1854,14 +1951,20 @@ __CALENDAR_JS__
           const rec = EXAM_BY_KEY[en.key];
           return rec && en.result !== "skip" && getZoneInfo(myY, rec.exam.hensachi_yotsuya80).code === "safe";
         });
-        if (entries.some(function (en) { return en.result !== "skip"; }) && !hasSafe) {
+        const hasKnownScore = entries.some(function (en) {
+          return en.result !== "skip" && scoreValue(EXAM_BY_KEY[en.key].exam.hensachi_yotsuya80) !== null;
+        });
+        const unknownScoreCount = entries.filter(function (en) {
+          return en.result !== "skip" && scoreValue(EXAM_BY_KEY[en.key].exam.hensachi_yotsuya80) === null;
+        }).length;
+        if (hasKnownScore && !hasSafe) {
           signals.push({
-            level: "high",
-            badge: "安全圏なし",
-            leftNode: "全枠",
+            level: unknownScoreCount ? "warn" : "high",
+            badge: unknownScoreCount ? "偏差値の確認待ち" : "安全圏なし",
+            leftNode: unknownScoreCount ? "確認済みの枠" : "全枠",
             arrow: "!",
             rightNode: "偏差値差＋3以上の候補なし",
-            verdict: "安全校を追加",
+            verdict: unknownScoreCount ? "未確認 " + unknownScoreCount + "枠は判定保留" : "安全校を追加",
             actionZone: "safe", actionText: "安全圏を見る"
           });
         }
@@ -1870,7 +1973,7 @@ __CALENDAR_JS__
       }
 
       function calcPortfolioStats(pattern) {
-        const active = (pattern.entries || []).filter(function (en) { return en.result !== "skip" && EXAM_BY_KEY[en.key]; });
+        const active = activeEntries(pattern.entries).filter(function (en) { return en.result !== "skip" && EXAM_BY_KEY[en.key]; });
         return {
           totalEntries: active.length,
           uniqueSchools: new Set(active.map(function (en) { return EXAM_BY_KEY[en.key].school.school_id; })).size,
@@ -1879,11 +1982,59 @@ __CALENDAR_JS__
         };
       }
 
+      function renderLegacyPanel() {
+        const pat = getActivePattern();
+        const legacy = pat.entries.filter(function (entry) { return EXAM_BY_KEY[entry.key] && isLegacyExam(EXAM_BY_KEY[entry.key].exam); });
+        document.getElementById("legacyPlanPanel").classList.toggle("hidden", legacy.length === 0);
+        const resultLabel = { pending: "未入力", pass: "合格", fail: "不合格", skip: "見送り" };
+        const blocks = legacy.map(function (entry) {
+          const rec = EXAM_BY_KEY[entry.key];
+          const choices = (rec.exam.replacement_exam_ids || []).map(function (examId) { return EXAM_BY_KEY[rec.school.school_id + ":" + examId]; })
+            .filter(function (candidate) { return candidate && !isLegacyExam(candidate.exam); });
+          const chosen = entry.replacement_key && EXAM_BY_KEY[entry.replacement_key];
+          const chosenIsInPlan = chosen && pat.entries.some(function (x) { return x.key === entry.replacement_key; });
+          const stored = '<b>' + esc(rec.school.name + " / 旧登録 " + rec.exam.label) + '</b>' +
+            '<p class="legacy-meta">以前の登録日 ' + esc(fmtShortDate(rec.exam.date) + " " + rec.exam.slot) + '・優先度 ' + entry.priority + '・' + esc(entry.role) + '・合否 ' + esc(resultLabel[entry.result] || entry.result) + '</p>' +
+            (entry.memo ? '<p class="legacy-meta">メモ：' + esc(entry.memo) + '</p>' : '');
+          if (chosen) return '<details class="legacy-history"><summary>' + esc(rec.school.name) + '：選び直し済みの元記録</summary><div class="legacy-item">' + stored +
+            '<p class="legacy-meta">選び直した入試：' + esc(chosen.exam.label + " " + fmtShortDate(chosen.exam.date) + " " + chosen.exam.slot) +
+            (chosenIsInPlan ? '' : '（現在の案からは外されています）') + '</p></div></details>';
+          const selectId = "legacy-choice-" + entry.key;
+          return '<div class="legacy-item">' + stored + '<p class="legacy-meta">' + esc(rec.exam.legacy_reason || "公式の入試枠を選び直してください。") + '</p>' +
+            (choices.length ? '<div class="legacy-controls"><select id="' + esc(selectId) + '" aria-label="' + esc(rec.school.name + "の公式入試候補") + '"><option value="">公式の入試枠を選ぶ</option>' +
+              choices.map(function (candidate) { return '<option value="' + esc(candidate.key) + '">' + esc(fmtShortDate(candidate.exam.date) + " " + candidate.exam.slot + " " + candidate.exam.label + " / " + (candidate.exam.subjects || "科目要確認")) + '</option>'; }).join("") +
+              '</select><button type="button" class="btn-outline" onclick="replaceLegacyEntry(\'' + entry.key + '\', document.getElementById(\'' + selectId + '\').value)">この入試を追加</button></div>' +
+              '<p class="legacy-meta">優先度・役割・メモを引き継ぎます。新しい入試の合否は未入力から始め、元の合否は履歴に残します。</p>'
+              : '<p class="legacy-meta">この学校の公式枠はまだ確認中です。元記録を保持してお待ちください。</p>') + '</div>';
+        });
+        document.getElementById("legacyPlanList").innerHTML = blocks.join("");
+      }
+
+      window.replaceLegacyEntry = function (oldKey, newKey) {
+        const pat = getActivePattern();
+        const old = pat.entries.find(function (entry) { return entry.key === oldKey; });
+        const source = EXAM_BY_KEY[oldKey], target = EXAM_BY_KEY[newKey];
+        if (!old || !source || !isLegacyExam(source.exam) || old.replacement_key || !target || isLegacyExam(target.exam) ||
+            source.school.school_id !== target.school.school_id || !(source.exam.replacement_exam_ids || []).includes(target.exam.exam_id)) {
+          showToast("この学校の公式入試枠を選択してください。", "err"); return false;
+        }
+        if (pat.entries.some(function (entry) { return entry.key === newKey; })) {
+          showToast("その入試は既にこの案にあります。保存済みの優先度・合否は変更していません。", "err"); return false;
+        }
+        pushUndo("入試の選び直し");
+        pat.entries.push({ key: newKey, priority: old.priority, role: old.role, branchRule: old.branchRule, result: "pending",
+          ...(typeof old.memo === "string" ? { memo: old.memo } : {}) });
+        old.replacement_key = newKey;
+        saveState(); renderAll();
+        showToast("公式の入試を追加しました。元の記録は履歴に保存しています。", "info", true);
+        return true;
+      };
+
       // ================= INTERACTIVE HANDLERS =================
       window.toggleExamInPattern = function (key, defaultRole) {
         const pat = getActivePattern();
         const rec = EXAM_BY_KEY[key];
-        if (!rec) return;
+        if (!rec || isLegacyExam(rec.exam)) return;
         const idx = pat.entries.findIndex(function (e) { return e.key === key; });
 
         if (idx !== -1) {
@@ -1895,11 +2046,12 @@ __CALENDAR_JS__
         } else {
           pushUndo("追加");
           const myY = toYotsuya(state.myDev, state.moshi);
-          const diff = myY - rec.exam.hensachi_yotsuya80;
-          let role = defaultRole || (rec.exam.date < scheduleDate("02-01") ? (diff >= 2 ? "お守り" : "前受け") : diff <= -2 ? "挑戦" : diff >= 3 ? "お守り" : "本命");
+          const examScore = scoreValue(rec.exam.hensachi_yotsuya80);
+          const diff = examScore === null ? null : myY - examScore;
+          let role = defaultRole || (diff === null ? "未分類" : null) || (rec.exam.date < scheduleDate("02-01") ? (diff >= 2 ? "お守り" : "前受け") : diff <= -2 ? "挑戦" : diff >= 3 ? "お守り" : "本命");
           pat.entries.push({
             key: key,
-            priority: Math.min(8, Math.max(1, pat.entries.length + 1)),
+            priority: Math.min(8, Math.max(1, activeEntries(pat.entries).length + 1)),
             role: role,
             branchRule: "always",
             result: "pending"
@@ -1968,7 +2120,8 @@ __CALENDAR_JS__
         const pat = getActivePattern();
         const inPatMap = {};
         pat.entries.forEach(function (en) { inPatMap[en.key] = en; });
-        const firstCost = (s.exams.find(function (e) { return e.costs; }) || {}).costs || null;
+        const firstCostExam = s.exams.find(function (e) { return !isLegacyExam(e) && e.costs; });
+        const firstCost = firstCostExam ? usableCosts(firstCostExam) : null;
 
         document.getElementById("schoolDrawerHeader").innerHTML =
           '<div class="min-w-0">' +
@@ -1983,7 +2136,7 @@ __CALENDAR_JS__
           '</button>';
 
         let html = '<div class="grid grid-cols-3 bg-[#F3F5F8] rounded-[5px] p-3 gap-2 text-xs">' +
-          '<div><div class="text-[#5E6675] text-[11px]">受験料</div><div class="font-bold text-[#111318] mt-0.5 num">' + (s.fee_discount_note ? esc(s.fee_discount_note) : fmtYen((s.exams[0] || {}).fee_jpy)) + '</div></div>' +
+          '<div><div class="text-[#5E6675] text-[11px]">受験料</div><div class="font-bold text-[#111318] mt-0.5 num">' + (s.fee_discount_note ? esc(s.fee_discount_note) : fmtYen((s.exams.find(function (e) { return !isLegacyExam(e); }) || {}).fee_jpy)) + '</div></div>' +
           '<div><div class="text-[#5E6675] text-[11px]">入学金</div><div class="font-bold text-[#111318] mt-0.5 num">' + (s.funding !== "私立" ? "¥0" : (firstCost && firstCost.entrance_fee_jpy != null ? fmtYen(firstCost.entrance_fee_jpy) : "要項確認")) + '</div></div>' +
           '<div><div class="text-[#5E6675] text-[11px]">初年度合計</div><div class="font-bold text-[#0B3B70] mt-0.5 num">' + (firstCost && firstCost.first_year_total_jpy > 0 ? fmtYen(firstCost.first_year_total_jpy) : "諸費用は要項確認") + '</div></div>' +
         '</div>';
@@ -1998,15 +2151,16 @@ __CALENDAR_JS__
         }
 
         if (firstCost && firstCost.defer_note) {
-          html += '<div class="px-3 py-2 rounded-[5px] bg-[#E8F5EE] text-[#136844] text-xs font-medium">' + esc(firstCost.defer_note) + '</div>';
+          html += '<div class="px-3 py-2 rounded-[5px] bg-[#F3F5F8] text-[#5E6675] text-xs font-medium">' + esc(firstCost.defer_note) + '</div>';
         }
 
         html += '<div class="divide-y divide-[#E6EAF0] border border-[#E6EAF0] rounded-[5px]">';
         s.exams.forEach(function (e) {
+          if (isLegacyExam(e)) return;
           if (!isExamEligibleForGender(s, e, state.gender) && e.exam_id !== focusExamId && !inPatMap[s.school_id + ":" + e.exam_id]) return;
           const key = s.school_id + ":" + e.exam_id;
           const isFocus = focusExamId && e.exam_id === focusExamId;
-          const convDev = fromYotsuya(e.hensachi_yotsuya80, state.moshi);
+          const convDev = scoreText(fromYotsuya(e.hensachi_yotsuya80, state.moshi));
           const z = getZoneInfo(myY, e.hensachi_yotsuya80);
           const added = Boolean(inPatMap[key]);
           const badges = evalCandidateBadges(s, e, pat.entries);
@@ -2106,14 +2260,14 @@ __CALENDAR_JS__
           '<span>第1・2志望 <b>' + stats.topCount + '回</b></span>' +
           '<span>受験日 <b>' + stats.examDays + '日</b></span>' +
           '<div class="px-2.5 py-1 rounded bg-[#F3F5F8] font-bold num text-[#111318]">' +
-            stats.totalEntries + '回 <span class="text-[#5E6675] font-normal">/</span> ' + fmtManYen(fees.totalDiscounted) +
+            stats.totalEntries + '回 <span class="text-[#5E6675] font-normal">/</span> ' + feeTotalText(fees, true) +
           '</div>';
 
         // Pattern A / B / C Pills
         document.getElementById("patternTabs").innerHTML = state.patterns.map(function (p) {
           const active = p.id === state.activePatternId;
           return '<button type="button" onclick="switchActivePattern(\'' + p.id + '\')" class="seg-btn ' + (active ? 'is-active' : '') + '" title="' + esc(p.name) + '">' +
-            esc(p.id) + ' <span class="num opacity-65">' + p.entries.length + '</span>' +
+            esc(p.id) + ' <span class="num opacity-65">' + activeEntries(p.entries).length + '</span>' +
           '</button>';
         }).join("");
 
@@ -2146,7 +2300,7 @@ __CALENDAR_JS__
         if (!rec) return "";
         const s = rec.school, e = rec.exam;
         const myY = toYotsuya(state.myDev, state.moshi);
-        const conv = fromYotsuya(e.hensachi_yotsuya80, state.moshi);
+        const conv = scoreText(fromYotsuya(e.hensachi_yotsuya80, state.moshi));
         const z = getZoneInfo(myY, e.hensachi_yotsuya80);
         const postSt = evalPostApplicationStatus(en, allEntries);
         const isFirst = Number(en.priority) === 1;
@@ -2198,7 +2352,7 @@ __CALENDAR_JS__
 
       function renderBoardView() {
         const pat = getActivePattern();
-        const entries = pat.entries || [];
+        const entries = activeEntries(pat.entries);
 
         // 1A. January Compact Cards
         const janEntries = entries.filter(function (en) {
@@ -2414,15 +2568,17 @@ __CALENDAR_JS__
 
         const sortMode = state.listSort || "fit";
         order.sort(function (a, b) {
-          const ay = a.exams[0].exam.hensachi_yotsuya80, by = b.exams[0].exam.hensachi_yotsuya80;
-          if (sortMode === "dev_desc") return by - ay;
-          if (sortMode === "date_asc") return a.exams[0].exam.date.localeCompare(b.exams[0].exam.date) || (by - ay);
+          const ay = scoreValue(a.exams[0].exam.hensachi_yotsuya80), by = scoreValue(b.exams[0].exam.hensachi_yotsuya80);
+          const unknownOrder = ay === null && by !== null ? 1 : by === null && ay !== null ? -1 : 0;
+          if (sortMode === "dev_desc") return unknownOrder || by - ay;
+          if (sortMode === "date_asc") return a.exams[0].exam.date.localeCompare(b.exams[0].exam.date) || unknownOrder || (by - ay);
           if (sortMode === "cost_asc") {
-            const ac = ((a.exams[0].exam.costs || {}).first_year_total_jpy) ?? (a.school.funding !== "私立" ? 0 : 9999999);
-            const bc = ((b.exams[0].exam.costs || {}).first_year_total_jpy) ?? (b.school.funding !== "私立" ? 0 : 9999999);
-            return ac - bc;
+            const av = usableCosts(a.exams[0].exam).first_year_total_jpy, bv = usableCosts(b.exams[0].exam).first_year_total_jpy;
+            const ac = typeof av === "number" && Number.isFinite(av) ? av : Infinity;
+            const bc = typeof bv === "number" && Number.isFinite(bv) ? bv : Infinity;
+            return ac === bc ? 0 : ac - bc;
           }
-          return Math.abs(myY - ay) - Math.abs(myY - by);
+          return unknownOrder || Math.abs(myY - ay) - Math.abs(myY - by);
         });
 
         const shown = order.slice(0, finderLimit);
@@ -2440,7 +2596,7 @@ __CALENDAR_JS__
           grp.exams.forEach(function (r) {
             const e = r.exam;
             const z = getZoneInfo(myY, e.hensachi_yotsuya80);
-            const conv = fromYotsuya(e.hensachi_yotsuya80, state.moshi);
+            const conv = scoreText(fromYotsuya(e.hensachi_yotsuya80, state.moshi));
             const added = inPat.has(r.key);
             const badges = evalCandidateBadges(s, e, pat.entries);
 
@@ -2507,7 +2663,7 @@ __CALENDAR_JS__
         }) : MATRIX_COLS;
         const records = getFilteredExamRecords(true).filter(function (r) {
           return (!date || r.exam.date === date) &&
-            (!radius || Math.abs(fromYotsuya(r.exam.hensachi_yotsuya80, state.moshi) - state.myDev) <= Number(radius));
+            (!radius || (fromYotsuya(r.exam.hensachi_yotsuya80, state.moshi) !== null && Math.abs(fromYotsuya(r.exam.hensachi_yotsuya80, state.moshi) - state.myDev) <= Number(radius)));
         });
         const uniq = new Set(records.map(function (r) { return r.school.school_id; })).size;
         document.getElementById("matrixCountBadge").textContent = uniq + "校・" + records.length + "入試回";
@@ -2537,16 +2693,18 @@ __CALENDAR_JS__
         const starts = MATRIX_BAND_STARTS.map(function (start) {
           return Number.isFinite(start) ? fromYotsuya(start, state.moshi) : start;
         });
+        starts.push(null); // Unknown scores have their own row, not a numerical band.
         starts.forEach(function (min, i) {
+          const unknownBand = min === null;
           const upper = i === 0 ? Infinity : starts[i - 1];
-          const dispRange = i === 0 ? min + "以上" : !Number.isFinite(min) ? upper + "未満" : min + "以上 " + upper + "未満";
+          const dispRange = unknownBand ? "偏差値未確認" : i === 0 ? min + "以上" : !Number.isFinite(min) ? upper + "未満" : min + "以上 " + upper + "未満";
           const bandRows = records.filter(function (r) {
             const dev = fromYotsuya(r.exam.hensachi_yotsuya80, state.moshi);
-            return dev >= min && dev < upper;
+            return unknownBand ? dev === null : dev !== null && dev >= min && dev < upper;
           });
           if (!bandRows.length) return;
 
-          const isMyBand = state.myDev >= min && state.myDev < upper;
+          const isMyBand = !unknownBand && state.myDev >= min && state.myDev < upper;
           tbody += '<tr class="border-b border-[#E6EAF0] ' + (isMyBand ? 'bg-[#E8F0FA]/35' : 'bg-white') + '">' +
             '<td class="sticky left-0 z-10 p-2 font-bold text-xs num border-r border-[#D5DCE6] align-top ' + (isMyBand ? 'bg-[#0B3B70] text-white' : 'bg-[#F8FAFC] text-[#111318]') + '">' + dispRange + '</td>';
 
@@ -2556,7 +2714,7 @@ __CALENDAR_JS__
             tbody += '<td class="p-1.5 border-r border-[#E6EAF0] align-top ' + (col.pm ? 'bg-[#FAFBFD]' : '') + '"><div class="flex flex-wrap gap-1">';
             cellItems.forEach(function (r) {
               const z = getZoneInfo(myY, r.exam.hensachi_yotsuya80);
-              const conv = fromYotsuya(r.exam.hensachi_yotsuya80, state.moshi);
+              const conv = scoreText(fromYotsuya(r.exam.hensachi_yotsuya80, state.moshi));
               const added = inPat.has(r.key);
               const exact = fmtMD(r.exam.date) + " " + r.exam.slot;
               const roundLabel = (!date && (col.id === "jan1" || col.id === "jan2" || col.id === "0206_PLUS") ? exact + " " : "") + r.exam.label;
@@ -2603,7 +2761,7 @@ __CALENDAR_JS__
         document.getElementById("scenarioStatus").textContent = previewScenario
           ? "仮の合否を表示中。「登録した合否」で実際の記録に戻れます。"
           : "登録した合否を表示中。各回の合否を変更できます。";
-        const entries = (pat.entries || []).map(function (en) { return previewEntry(en, previewScenario); }).filter(function (e) { return EXAM_BY_KEY[e.key]; }).sort(function (a, b) {
+        const entries = activeEntries(pat.entries).map(function (en) { return previewEntry(en, previewScenario); }).filter(function (e) { return EXAM_BY_KEY[e.key]; }).sort(function (a, b) {
           const ea = EXAM_BY_KEY[a.key].exam, eb = EXAM_BY_KEY[b.key].exam;
           return ea.date.localeCompare(eb.date) || (ea.slot === "AM" ? -1 : 1);
         });
@@ -2639,6 +2797,8 @@ __CALENDAR_JS__
         const topEntry = entries.find(function (e) { return Number(e.priority) === 1; }) || entries[0];
         const topRec = EXAM_BY_KEY[topEntry.key];
         const topResPct = dateToPct(topRec.exam.result_date, "14:00", topRec.exam.result_datetime);
+        const topResultExact = topRec.exam.result_datetime && verifiedExamField(topRec.exam, "result_datetime")
+          ? toEpochMinutes(null, null, topRec.exam.result_datetime, null) : null;
 
         const passed = entries.filter(function (e) { return e.result === "pass"; });
         const bestPassedPrio = passed.length ? Math.min.apply(null, passed.map(function (e) { return e.priority; })) : 99;
@@ -2687,15 +2847,20 @@ __CALENDAR_JS__
 
         entries.forEach(function (en) {
           const rec = EXAM_BY_KEY[en.key];
-          const s = rec.school, e = rec.exam, c = e.costs || {};
+          const s = rec.school, e = rec.exam, c = usableCosts(e);
           const appPct = dateToPct(e.application_deadline, e.application_deadline_time || "15:00", null);
           const exmPct = dateToPct(e.date, e.slot === "PM" ? "15:00" : "09:00", null);
           const resPct = dateToPct(e.result_date, "12:00", e.result_datetime);
           const enrPct = dateToPct(e.enrollment_deadline, e.enrollment_deadline_time || "16:00", c.defer_until);
 
           const suggestSkip = en.result === "pending" && en.priority > bestPassedPrio;
-          const graceSafe = topResPct !== null && enrPct !== null && enrPct >= topResPct;
-          const barColor = Number(en.priority) === 1 ? "bg-[#0B3B70]" : graceSafe ? "bg-[#136844]" : "bg-[#C93322]";
+          const enrollmentExact = c.defer_until
+            ? toEpochMinutes(null, null, c.defer_until, null)
+            : e.enrollment_deadline && e.enrollment_deadline_time && verifiedExamField(e, "enrollment_deadline") && verifiedExamField(e, "enrollment_deadline_time")
+              ? toEpochMinutes(e.enrollment_deadline, e.enrollment_deadline_time, null, null) : null;
+          const graceKnown = topResultExact !== null && enrollmentExact !== null;
+          const graceSafe = graceKnown && enrollmentExact >= topResultExact;
+          const barColor = Number(en.priority) === 1 ? "bg-[#0B3B70]" : !graceKnown ? "bg-[#5E6675]" : graceSafe ? "bg-[#136844]" : "bg-[#C93322]";
 
           const stateBtns = [
             { code: "pending", lbl: "未", cls: "bg-[#111318] text-white" },
@@ -2744,7 +2909,7 @@ __CALENDAR_JS__
         entries.forEach(function (en) {
           if (en.result === "skip") return;
           const rec = EXAM_BY_KEY[en.key];
-          const s = rec.school, e = rec.exam, c = e.costs || {};
+          const s = rec.school, e = rec.exam, c = usableCosts(e);
           if (e.application_deadline) {
             events.push({ id: "app_" + en.key, sortMin: toEpochMinutes(e.application_deadline, e.application_deadline_time || "15:00", null, false), dt: fmtCompactDT(e.application_deadline, e.application_deadline_time, null), tag: "願", cls: "bg-[#E6EAF0] text-[#3E4552]", label: shortSchoolName(s.name) + " " + shortRoundLabel(e.label) });
           }
@@ -2777,7 +2942,7 @@ __CALENDAR_JS__
       // ================= VIEW 4: VISUAL COST BARS & 3-PATTERN COMPARISON =================
       function renderCostAndCompareView() {
         const pat = getActivePattern();
-        const entries = (pat.entries || []).filter(function (e) { return e.result !== "skip" && EXAM_BY_KEY[e.key]; });
+        const entries = activeEntries(pat.entries).filter(function (e) { return e.result !== "skip" && EXAM_BY_KEY[e.key]; });
         const fees = calcPatternFees(pat.entries);
 
         const topEntries = entries.filter(function (e) { return e.priority === 1; });
@@ -2796,7 +2961,7 @@ __CALENDAR_JS__
         entries.forEach(function (en) {
           if (mainTarget && en.key === mainTarget.key) return;
           const rec = EXAM_BY_KEY[en.key];
-          const s = rec.school, e = rec.exam, c = e.costs || {};
+          const s = rec.school, e = rec.exam, c = usableCosts(e);
           if (s.funding !== "私立" || seenS.has(s.school_id) || (mainTarget && EXAM_BY_KEY[mainTarget.key].school.school_id === s.school_id)) return;
 
           const initMin = toEpochMinutes(e.enrollment_deadline, e.enrollment_deadline_time, null, null);
@@ -2836,7 +3001,7 @@ __CALENDAR_JS__
             '<div class="p-3.5 rounded-[5px] bg-[#F8FAFC] space-y-2">' +
               '<div class="flex items-baseline justify-between">' +
                 '<span class="text-xs font-bold text-[#3E4552]">受験料試算（割引は同時出願を想定）</span>' +
-                '<div class="num"><b class="text-lg text-[#111318]">' + fmtYen(fees.totalDiscounted) + '</b>' +
+                '<div class="num"><b class="text-lg text-[#111318]">' + feeTotalText(fees, false) + '</b>' +
                   (fees.bundleSavings > 0 ? '<span class="text-xs text-[#136844] font-bold ml-2">−' + fmtYen(fees.bundleSavings) + ' 割引</span>' : '') +
                 '</div>' +
               '</div>' +
@@ -2845,9 +3010,10 @@ __CALENDAR_JS__
                 '<div class="h-full bg-[#136844]" style="width:' + postPct + '%" title="後出し温存可"></div>' +
               '</div>' +
               '<div class="flex justify-between text-[11px] num text-[#5E6675]">' +
-                '<span><span class="inline-block w-2 h-2 rounded-sm bg-[#0B3B70] mr-1"></span>事前に用意する目安 ' + fmtYen(fees.preCommitted) + '</span>' +
-                '<span><span class="inline-block w-2 h-2 rounded-sm bg-[#136844] mr-1"></span>後出し温存可 ' + fmtYen(fees.postSavable) + '</span>' +
+                '<span><span class="inline-block w-2 h-2 rounded-sm bg-[#0B3B70] mr-1"></span>事前に用意する目安 ' + (fees.unknownFeeCount ? '判明分 ' : '') + fmtYen(fees.preCommitted) + '</span>' +
+                '<span><span class="inline-block w-2 h-2 rounded-sm bg-[#136844] mr-1"></span>後出し温存可 ' + (fees.unknownFeeCount ? '判明分 ' : '') + fmtYen(fees.postSavable) + '</span>' +
               '</div>' +
+              (fees.unknownFeeCount ? '<p class="text-[11px] text-[#5E6675]">金額未確認の ' + fees.unknownFeeCount + '枠は、この目安と割合に含みません。</p>' : '') +
             '</div>' +
 
             /* Sunk Deposit Visual Meter */
@@ -2871,7 +3037,7 @@ __CALENDAR_JS__
                     ? '<span class="text-[11px] text-[#5E6675]">午前は一般単独額で試算</span>' : '') +
                   (b.appliedRule ? '<span class="px-1.5 py-0.2 rounded bg-[#E8F5EE] text-[#136844] text-[10.5px] font-bold">' + esc(b.appliedRule) + '</span>' : '') +
                 '</div>' +
-                '<span class="font-bold num shrink-0">' + fmtYen(b.discSum) + '</span>' +
+                '<span class="font-bold num shrink-0">' + (b.unknownFeeCount ? (b.discSum === 0 ? "金額未確認 " : "判明分 " + fmtYen(b.discSum) + " ＋ 未確認 ") + b.unknownFeeCount + "枠" : fmtYen(b.discSum)) + '</span>' +
               '</div>';
             }).join("") +
           '</div>';
@@ -2889,7 +3055,7 @@ __CALENDAR_JS__
             '</thead>' +
             '<tbody class="divide-y divide-[#EDF0F5]">' +
               uniqList.map(function (rec) {
-                const s = rec.school, c = rec.exam.costs || {};
+                const s = rec.school, c = usableCosts(rec.exam);
                 const dr = deferRows.find(function (x) { return x.school.school_id === s.school_id; });
                 return '<tr>' +
                   '<td class="p-2 font-bold">' + esc(shortSchoolName(s.name)) + '</td>' +
@@ -2913,7 +3079,7 @@ __CALENDAR_JS__
               const hi = sigs.filter(function (a) { return a.level === "high"; }).length;
               const isCur = p.id === state.activePatternId;
               const myY = toYotsuya(state.myDev, state.moshi);
-              const sorted = (p.entries || []).filter(function (x) { return EXAM_BY_KEY[x.key]; }).sort(function (a, b) {
+              const sorted = activeEntries(p.entries).filter(function (x) { return EXAM_BY_KEY[x.key]; }).sort(function (a, b) {
                 return EXAM_BY_KEY[a.key].exam.date.localeCompare(EXAM_BY_KEY[b.key].exam.date) || (EXAM_BY_KEY[a.key].exam.slot === "AM" ? -1 : 1);
               });
 
@@ -2927,7 +3093,7 @@ __CALENDAR_JS__
                 '<div class="text-xs num">第1・2志望 ' + st.topCount + '回 ｜ 受験日 ' + st.examDays + '日</div>' +
 
                 '<div class="flex items-center justify-between text-xs num pt-1 border-t border-[#DCE2EC]">' +
-                  '<span><b>' + st.totalEntries + '回</b> / ' + fmtManYen(pf.totalDiscounted) + '</span>' +
+                  '<span><b>' + st.totalEntries + '回</b> / ' + feeTotalText(pf, true) + '</span>' +
                   '<span class="font-bold ' + (hi > 0 ? 'text-[#C93322]' : 'text-[#136844]') + '">' + (hi > 0 ? '要調整 ' + hi : 'OK') + '</span>' +
                 '</div>' +
 
@@ -2954,15 +3120,15 @@ __CALENDAR_JS__
         const fees = calcPatternFees(pat.entries);
         const myY = toYotsuya(state.myDev, state.moshi);
 
-        const sorted = (pat.entries || []).filter(function (e) { return EXAM_BY_KEY[e.key]; }).sort(function (a, b) {
+        const sorted = activeEntries(pat.entries).filter(function (e) { return EXAM_BY_KEY[e.key]; }).sort(function (a, b) {
           const ea = EXAM_BY_KEY[a.key].exam, eb = EXAM_BY_KEY[b.key].exam;
           return ea.date.localeCompare(eb.date) || (ea.slot === "AM" ? -1 : 1);
         });
 
         const rowsHtml = sorted.map(function (en) {
           const rec = EXAM_BY_KEY[en.key];
-          const s = rec.school, e = rec.exam, c = e.costs || {};
-          const conv = fromYotsuya(e.hensachi_yotsuya80, state.moshi);
+          const s = rec.school, e = rec.exam, c = usableCosts(e);
+          const conv = scoreText(fromYotsuya(e.hensachi_yotsuya80, state.moshi));
           const z = getZoneInfo(myY, e.hensachi_yotsuya80);
           const pst = evalPostApplicationStatus(en, pat.entries);
           const assemblyField = e.assembly_time ? "assembly_time" : "pm_assembly_time";
@@ -2987,7 +3153,7 @@ __CALENDAR_JS__
               '<div style="font-size:9pt; color:#333;">' + esc(MOSHI_META[state.moshi].full) + ' <b>' + state.myDev + '</b>' + (pat.memo ? ' ｜ ' + esc(pat.memo) : '') + '</div>' +
             '</div>' +
             '<div style="font-size:9pt; text-align:right;">' +
-              stats.totalEntries + '回 (' + stats.uniqueSchools + '校) ｜ 受験日 <b>' + stats.examDays + '日</b> ｜ 検定料計 <b>' + fmtYen(fees.totalDiscounted) + '</b>' +
+              stats.totalEntries + '回 (' + stats.uniqueSchools + '校) ｜ 受験日 <b>' + stats.examDays + '日</b> ｜ 検定料計 <b>' + feeTotalText(fees, false) + '</b>' +
             '</div>' +
           '</div>' +
           '<table class="print-table">' +
@@ -2998,6 +3164,7 @@ __CALENDAR_JS__
 
       function renderAll() {
         renderShell();
+        renderLegacyPanel();
         if (state.activeView === "board") {
           renderBoardView();
           renderCandidateFinder();
@@ -3271,7 +3438,7 @@ __CALENDAR_JS__
           const compact = {
             g: state.gender, m: state.moshi, d: state.myDev, a: state.activePatternId,
             p: state.patterns.map(function (pt) {
-              return { id: pt.id, n: pt.name, memo: pt.memo || "", e: pt.entries.map(function (x) { return [x.key, x.priority, x.role, x.branchRule, x.result]; }) };
+              return { id: pt.id, n: pt.name, memo: pt.memo || "", e: pt.entries.map(function (x) { return [x.key, x.priority, x.role, x.branchRule, x.result, { memo: x.memo, replacement_key: x.replacement_key }]; }) };
             })
           };
           const b64 = btoa(unescape(encodeURIComponent(JSON.stringify(compact))));

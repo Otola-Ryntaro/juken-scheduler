@@ -1,5 +1,21 @@
 # データ出典・監査履歴
 
+## 2026年12月12日 公式入試枠・旧予定互換の適用
+
+`JUKEN-RESEARCH-005 / 1` の公式38枠を、下記の2027年度一次資料と照合しました。第3回でレビュー済みの本郷・山手学院・市川8枠も適用し、今回の累積対象は8校・公式46枠・選択可能なアプリID51件です。対象外の学校の確認状態は変更していません。
+
+- 麹町学園女子9枠：[2027年度募集要項PDF](https://www.kojimachi.ed.jp/renewal/wp-content/themes/kojimachi/pdf/2027_kojimachi_junior_youkou.pdf)
+- 十文字9枠：[2027年度募集要項PDF](https://js.jumonji-u.ac.jp/0516_junior_boshu2027-3.pdf)
+- 淑徳巣鴨6枠：[学校公式案内](https://www.shukusu.ed.jp/blog/entry/entry002445.html)／[募集要項デジタルブック](https://my.ebook5.net/shukusu/WNNUAo/)
+- 日本大学（横浜・日吉）5枠：[2027年度募集要項PDF](https://www.yokohama.hs.nihon-u.ac.jp/assets/pdf/admission/junior_examination_2027.pdf)
+- 聖園女学院9枠：[2027年度募集要項PDF](https://www.misono.jp/examination/files/teisei_2027.pdf)
+
+日付に依存しないID対応を `exam_identity_registry.json` に保存しました。既存の4科5IDは科目範囲・偏差値を維持し、2科の兄弟IDを別に採番しています。新しいIDへ旧偏差値を流用しません。旧16IDは値を削除せず `legacy_unresolved` にし、家庭の保存記録から公式の枠へ明示的に選び直します。
+
+レビューで淑徳巣鴨スカラシップ第3回の英語免除条件を別variantにし、免除時の終了時刻は未確認としました。また第4回レビューで聖園女学院1次へ混入した特待免除注記を訂正しました。1次に上位10名免除は適用せず、2次・セレクト1科・特待適性それぞれの公式条件を保持します。日本大学の予定発表時刻、十文字の書類期限時刻の不一致などは引き続き保留です。
+
+原本SHA-256：`5533a715d9e0b6c9c4877b320fb5a88c8bc5b191ccfd450bbe0fc7f62c2b6f6a`。レビュー版：`12ef84498183336acc785f69127b1d83c09dedc64878c80aed563e05231fdccd`。取込仕様と年次更新方針は [official-rounds.md](../docs/official-rounds.md) を参照してください。
+
 ## 2026年12月11日 カレンダー試作への確認記録の再利用
 
 富士見（s15）・三輪田学園（s16）の既レビュー結果から、既存の8入試回に対応する正確な日時だけを再利用しました。試験日・出願締切・合格発表・入学手続期限の既存値は変更せず、各回に `research_verification` を付けています。対象年度、公式資料URL、実際の確認日時、確認済み項目、未確認項目を分けました。確認済み項目は合計70です。今回、2校の全行事や費用を再調査していません。

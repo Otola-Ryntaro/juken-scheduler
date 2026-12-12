@@ -1,0 +1,460 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Official February admission rounds 1.0",
+  "description": "調査済み5校の公式2月入試枠を再構成するJSON1本。新しいexam_id・旧IDへのaliasは作らない。出力は候補データでありアプリの自動更新入力ではない。",
+  "$comment": "JUKEN-RESEARCH-005 / 1: source_run_idの既存exams・check_notesを優先再利用。全体30分、追加の一次確認は1校5分まで。他校・行事・年間費用・12月帰国生入試の追加調査は対象外。source_round_keyの学校内一意性、schoolsとの参照整合、日付順序と対象年度、所要時間、予定時刻のnull化は意味検証で確認する。旧7件の科目範囲も含め、旧exam_idへの対応はChatGPTが別途判断する。check_notesは既存構造を維持し、exam_id=null、field=official_rounds.<source_round_key>.<field>で特定の公式枠を参照できる。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "request_id",
+    "request_version",
+    "run_id",
+    "source_run_id",
+    "admission_year",
+    "baseline_git_sha",
+    "started_at",
+    "finished_at",
+    "schools",
+    "official_rounds",
+    "check_notes"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "official-rounds-1.0"
+    },
+    "request_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "request_version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "run_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source_run_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "構造化に再利用した元調査run_id。今回の入力はRUN-JUKEN-RESEARCH-004-20261211-01。"
+    },
+    "admission_year": {
+      "type": "integer",
+      "minimum": 2000,
+      "maximum": 2100
+    },
+    "baseline_git_sha": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "started_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "finished_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "schools": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/school"
+      }
+    },
+    "official_rounds": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/official_round"
+      }
+    },
+    "check_notes": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/check_note"
+      }
+    }
+  },
+  "$defs": {
+    "text": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1
+    },
+    "url": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "uri",
+      "pattern": "^https?://"
+    },
+    "date": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date"
+    },
+    "time": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^(?:[01][0-9]|2[0-3]):[0-5][0-9]$"
+    },
+    "exam_datetime": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T(?:[01][0-9]|2[0-3]):[0-5][0-9](?::[0-5][0-9])?(?:\\+09:00)?$"
+    },
+    "checked_at": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time"
+    },
+    "money": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "field_list": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "costs": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "entrance_fee_jpy": {
+          "$ref": "#/$defs/money"
+        },
+        "facility_fee_jpy": {
+          "$ref": "#/$defs/money"
+        },
+        "first_year_total_jpy": {
+          "$ref": "#/$defs/money"
+        },
+        "enrollment_payment_jpy": {
+          "$ref": "#/$defs/money"
+        },
+        "defer_available": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "defer_deposit_jpy": {
+          "$ref": "#/$defs/money"
+        },
+        "defer_until": {
+          "$ref": "#/$defs/exam_datetime"
+        },
+        "defer_note": {
+          "$ref": "#/$defs/text"
+        }
+      }
+    },
+    "additional_deadline": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "label",
+        "date",
+        "time",
+        "condition",
+        "source_url",
+        "source_locator",
+        "checked_at",
+        "status"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_-]*$"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1
+        },
+        "date": {
+          "$ref": "#/$defs/date"
+        },
+        "time": {
+          "$ref": "#/$defs/time"
+        },
+        "condition": {
+          "$ref": "#/$defs/text"
+        },
+        "note": {
+          "$ref": "#/$defs/text"
+        },
+        "source_url": {
+          "$ref": "#/$defs/url"
+        },
+        "source_locator": {
+          "$ref": "#/$defs/text"
+        },
+        "checked_at": {
+          "$ref": "#/$defs/checked_at"
+        },
+        "status": {
+          "enum": [
+            "confirmed",
+            "unconfirmed",
+            "conflict"
+          ]
+        }
+      }
+    },
+    "values": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "date": {
+          "$ref": "#/$defs/date"
+        },
+        "slot": {
+          "enum": [
+            "AM",
+            "PM",
+            null
+          ]
+        },
+        "label": {
+          "$ref": "#/$defs/text"
+        },
+        "subjects": {
+          "$ref": "#/$defs/text"
+        },
+        "application_deadline": {
+          "$ref": "#/$defs/date"
+        },
+        "application_deadline_time": {
+          "$ref": "#/$defs/time"
+        },
+        "result_date": {
+          "$ref": "#/$defs/date"
+        },
+        "result_datetime": {
+          "$ref": "#/$defs/exam_datetime"
+        },
+        "enrollment_deadline": {
+          "$ref": "#/$defs/date"
+        },
+        "enrollment_deadline_time": {
+          "$ref": "#/$defs/time"
+        },
+        "reception_closes": {
+          "$ref": "#/$defs/time"
+        },
+        "assembly_time": {
+          "$ref": "#/$defs/time"
+        },
+        "start_time": {
+          "$ref": "#/$defs/time"
+        },
+        "end_time": {
+          "$ref": "#/$defs/time"
+        },
+        "venue_note": {
+          "$ref": "#/$defs/text"
+        },
+        "additional_deadlines": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/additional_deadline"
+          }
+        },
+        "fee_jpy": {
+          "$ref": "#/$defs/money"
+        },
+        "costs": {
+          "$ref": "#/$defs/costs"
+        }
+      }
+    },
+    "variant": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "condition",
+        "values",
+        "source_url",
+        "source_locator",
+        "checked_at",
+        "unconfirmed_fields"
+      ],
+      "properties": {
+        "condition": {
+          "type": "string",
+          "minLength": 1
+        },
+        "values": {
+          "$ref": "#/$defs/values",
+          "minProperties": 1
+        },
+        "source_url": {
+          "$ref": "#/$defs/url"
+        },
+        "source_locator": {
+          "$ref": "#/$defs/text"
+        },
+        "checked_at": {
+          "$ref": "#/$defs/checked_at"
+        },
+        "unconfirmed_fields": {
+          "$ref": "#/$defs/field_list"
+        }
+      }
+    },
+    "check_note": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "school_id",
+        "exam_id",
+        "field",
+        "reason",
+        "source_url"
+      ],
+      "properties": {
+        "school_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "exam_id": {
+          "$ref": "#/$defs/text"
+        },
+        "field": {
+          "type": "string",
+          "minLength": 1
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_url": {
+          "$ref": "#/$defs/url"
+        },
+        "status": {
+          "enum": [
+            "unconfirmed",
+            "conflict",
+            "warning"
+          ]
+        }
+      }
+    },
+    "school": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "school_id",
+        "school_name",
+        "elapsed_minutes"
+      ],
+      "properties": {
+        "school_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "school_name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "elapsed_minutes": {
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    },
+    "official_round": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "school_id",
+        "source_round_key",
+        "official_label",
+        "values",
+        "source_url",
+        "source_locator",
+        "checked_at",
+        "unconfirmed_fields"
+      ],
+      "properties": {
+        "school_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_round_key": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_-]*$",
+          "description": "学校内で一意の調査用キー。例 general_1。アプリのexam_idではなく、旧ID対応やaliasを表さない。日付は含めない。"
+        },
+        "official_label": {
+          "type": "string",
+          "minLength": 1,
+          "description": "公式資料にある回次・選考方式の名称。values.labelは同じ名称またはその表示用略称。"
+        },
+        "values": {
+          "$ref": "#/$defs/values",
+          "required": [
+            "date",
+            "slot",
+            "label",
+            "subjects",
+            "application_deadline",
+            "application_deadline_time",
+            "result_date",
+            "result_datetime",
+            "enrollment_deadline",
+            "enrollment_deadline_time"
+          ]
+        },
+        "source_url": {
+          "$ref": "#/$defs/url"
+        },
+        "source_locator": {
+          "$ref": "#/$defs/text"
+        },
+        "checked_at": {
+          "$ref": "#/$defs/checked_at"
+        },
+        "unconfirmed_fields": {
+          "$ref": "#/$defs/field_list"
+        },
+        "variants": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/variant"
+          }
+        }
+      }
+    }
+  }
+}

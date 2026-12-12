@@ -197,6 +197,11 @@
       }
       const school = record.school;
       const exam = record.exam;
+      if (exam.lifecycle_status === "legacy_unresolved") {
+        omit(key, "exam", "legacy_unresolved", "公式の入試枠を選び直す必要がある旧候補です。保存内容は保持し、予定・通知を書き出しません。");
+        warn("選び直しが必要な旧候補は書き出しから除外しました。以前取り込んだ予定は自動取消されないため、取り込み先でも旧予定を確認してください。");
+        continue;
+      }
       if (!nonempty(school.school_id) || !nonempty(exam.exam_id)) {
         omit(key, "exam", "missing_identity", "学校ID・入試回IDがないため、安定した予定IDを作成できません。");
         continue;

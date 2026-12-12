@@ -2179,27 +2179,86 @@
           "application_deadline": "2027-01-31",
           "application_deadline_time": "16:00",
           "result_date": "2027-02-01",
-          "result_datetime": "2027-02-01T20:00",
+          "result_datetime": "2027-02-01T20:00+09:00",
           "enrollment_deadline": "2027-02-06",
           "enrollment_deadline_time": "12:00",
           "costs": {
-            "entrance_fee_jpy": 230000,
-            "facility_fee_jpy": 200000,
+            "entrance_fee_jpy": 260000,
+            "facility_fee_jpy": 240000,
             "first_year_total_jpy": 1084000,
             "defer_available": true,
             "defer_deposit_jpy": 0,
             "defer_until": "2027-02-06T12:00",
-            "defer_note": "全回2/6 12:00まで手続猶予"
+            "defer_note": "全日程とも2027-02-06 12:00までに入学金260,000円のWeb納入で手続完了（分納延納制度の記載なし。海外在住で本帰国時期未定者の入学延期申請のみ2027-02-10期限）",
+            "enrollment_payment_jpy": 260000
           },
           "provisional": false,
           "eiken": null,
           "returnee": false,
           "hensachi_yotsuya80": 51,
-          "deviation_for": "共通"
+          "deviation_for": "共通",
+          "assembly_time": "08:00",
+          "start_time": "08:15",
+          "research_verification": {
+            "admission_year": 2027,
+            "source_url": "https://www.yamate-gakuin.ac.jp/shared/pdf/bosyuu_j.pdf",
+            "checked_at": "2026-12-11T19:30:02+09:00",
+            "fields": [
+              "application_deadline",
+              "application_deadline_time",
+              "assembly_time",
+              "costs.defer_note",
+              "costs.enrollment_payment_jpy",
+              "costs.entrance_fee_jpy",
+              "costs.facility_fee_jpy",
+              "date",
+              "enrollment_deadline",
+              "enrollment_deadline_time",
+              "fee_jpy",
+              "label",
+              "result_date",
+              "result_datetime",
+              "slot",
+              "start_time",
+              "subjects"
+            ],
+            "unconfirmed_fields": [
+              "costs.defer_available",
+              "costs.defer_deposit_jpy",
+              "costs.defer_until",
+              "costs.first_year_total_jpy",
+              "end_time",
+              "reception_closes",
+              "venue_note"
+            ]
+          },
+          "variants": [
+            {
+              "condition": "2科受験（国語・算数）",
+              "values": {
+                "end_time": "10:20"
+              },
+              "source_url": "https://www.yamate-gakuin.ac.jp/shared/pdf/bosyuu_j.pdf",
+              "source_locator": "2027年度募集要項PDF P.3（本文2頁・入学試験時間割：10:10算数終了、10:10〜10:20諸連絡後退室）",
+              "checked_at": "2026-12-11T19:30:02+09:00",
+              "unconfirmed_fields": []
+            },
+            {
+              "condition": "4科受験（国語・算数・社会・理科）",
+              "values": {
+                "end_time": "12:10"
+              },
+              "source_url": "https://www.yamate-gakuin.ac.jp/shared/pdf/bosyuu_j.pdf",
+              "source_locator": "2027年度募集要項PDF P.3（本文2頁・入学試験時間割：12:00理科終了、12:00〜12:10諸連絡後退室）",
+              "checked_at": "2026-12-11T19:30:02+09:00",
+              "unconfirmed_fields": []
+            }
+          ],
+          "lifecycle_status": "active"
         },
         {
           "exam_id": "c23-p",
-          "label": "特待選抜（午後）",
+          "label": "特待選抜",
           "date": "2027-02-01",
           "slot": "PM",
           "subjects": "2科",
@@ -2207,24 +2266,85 @@
           "application_deadline": "2027-01-31",
           "application_deadline_time": "23:59",
           "result_date": "2027-02-01",
-          "result_datetime": "2027-02-01T23:00",
+          "result_datetime": "2027-02-01T23:00+09:00",
           "enrollment_deadline": "2027-02-06",
           "enrollment_deadline_time": "12:00",
           "costs": {
-            "entrance_fee_jpy": 230000,
-            "facility_fee_jpy": 200000,
+            "entrance_fee_jpy": 260000,
+            "facility_fee_jpy": 240000,
             "first_year_total_jpy": 1084000,
             "defer_available": true,
             "defer_deposit_jpy": 0,
             "defer_until": "2027-02-06T12:00",
-            "defer_note": "全回2/6 12:00まで手続猶予"
+            "defer_note": "全日程とも2027-02-06 12:00までに入学金260,000円のWeb納入で手続完了（分納延納制度の記載なし。海外在住で本帰国時期未定者の入学延期申請のみ2027-02-10期限）",
+            "enrollment_payment_jpy": 260000
           },
           "provisional": false,
           "eiken": null,
           "returnee": false,
           "hensachi_yotsuya80": 60,
           "deviation_for": "共通",
-          "pm_assembly_time": "16:00 / 17:05"
+          "pm_assembly_time": "16:00 / 17:05",
+          "research_verification": {
+            "admission_year": 2027,
+            "source_url": "https://www.yamate-gakuin.ac.jp/shared/pdf/bosyuu_j.pdf",
+            "checked_at": "2026-12-11T19:30:02+09:00",
+            "fields": [
+              "application_deadline",
+              "application_deadline_time",
+              "costs.defer_note",
+              "costs.enrollment_payment_jpy",
+              "costs.entrance_fee_jpy",
+              "costs.facility_fee_jpy",
+              "date",
+              "enrollment_deadline",
+              "enrollment_deadline_time",
+              "fee_jpy",
+              "label",
+              "result_date",
+              "result_datetime",
+              "slot",
+              "subjects"
+            ],
+            "unconfirmed_fields": [
+              "assembly_time",
+              "costs.defer_available",
+              "costs.defer_deposit_jpy",
+              "costs.defer_until",
+              "costs.first_year_total_jpy",
+              "end_time",
+              "reception_closes",
+              "start_time",
+              "venue_note"
+            ]
+          },
+          "variants": [
+            {
+              "condition": "グループ①（標準集合）",
+              "values": {
+                "assembly_time": "16:00",
+                "start_time": "16:15",
+                "end_time": "18:20"
+              },
+              "source_url": "https://www.yamate-gakuin.ac.jp/shared/pdf/bosyuu_j.pdf",
+              "source_locator": "2027年度募集要項PDF P.3（本文2頁・入学試験時間割【グループ①】15:30入室開始、16:00集合、18:10〜18:20諸連絡後退室）",
+              "checked_at": "2026-12-11T19:30:02+09:00",
+              "unconfirmed_fields": []
+            },
+            {
+              "condition": "グループ②（グループ①の集合時間に間に合わない場合・事前申請不要）",
+              "values": {
+                "assembly_time": "17:05",
+                "start_time": "17:20",
+                "end_time": "19:25"
+              },
+              "source_url": "https://www.yamate-gakuin.ac.jp/shared/pdf/bosyuu_j.pdf",
+              "source_locator": "2027年度募集要項PDF P.3（本文2頁・入学試験時間割【グループ②】16:30入室開始、17:05集合、19:15〜19:25諸連絡後退室）",
+              "checked_at": "2026-12-11T19:30:02+09:00",
+              "unconfirmed_fields": []
+            }
+          ],
+          "lifecycle_status": "active"
         },
         {
           "exam_id": "c23-2",
@@ -2236,23 +2356,82 @@
           "application_deadline": "2027-02-02",
           "application_deadline_time": "23:59",
           "result_date": "2027-02-03",
-          "result_datetime": "2027-02-03T17:00",
+          "result_datetime": "2027-02-03T17:00+09:00",
           "enrollment_deadline": "2027-02-06",
           "enrollment_deadline_time": "12:00",
           "costs": {
-            "entrance_fee_jpy": 230000,
-            "facility_fee_jpy": 200000,
+            "entrance_fee_jpy": 260000,
+            "facility_fee_jpy": 240000,
             "first_year_total_jpy": 1084000,
             "defer_available": true,
             "defer_deposit_jpy": 0,
             "defer_until": "2027-02-06T12:00",
-            "defer_note": "全回2/6 12:00まで手続猶予"
+            "defer_note": "全日程とも2027-02-06 12:00までに入学金260,000円のWeb納入で手続完了（分納延納制度の記載なし。海外在住で本帰国時期未定者の入学延期申請のみ2027-02-10期限）",
+            "enrollment_payment_jpy": 260000
           },
           "provisional": false,
           "eiken": null,
           "returnee": false,
           "hensachi_yotsuya80": 53,
-          "deviation_for": "共通"
+          "deviation_for": "共通",
+          "assembly_time": "08:00",
+          "start_time": "08:15",
+          "research_verification": {
+            "admission_year": 2027,
+            "source_url": "https://www.yamate-gakuin.ac.jp/shared/pdf/bosyuu_j.pdf",
+            "checked_at": "2026-12-11T19:30:02+09:00",
+            "fields": [
+              "application_deadline",
+              "application_deadline_time",
+              "assembly_time",
+              "costs.defer_note",
+              "costs.enrollment_payment_jpy",
+              "costs.entrance_fee_jpy",
+              "costs.facility_fee_jpy",
+              "date",
+              "enrollment_deadline",
+              "enrollment_deadline_time",
+              "fee_jpy",
+              "label",
+              "result_date",
+              "result_datetime",
+              "slot",
+              "start_time",
+              "subjects"
+            ],
+            "unconfirmed_fields": [
+              "costs.defer_available",
+              "costs.defer_deposit_jpy",
+              "costs.defer_until",
+              "costs.first_year_total_jpy",
+              "end_time",
+              "reception_closes",
+              "venue_note"
+            ]
+          },
+          "variants": [
+            {
+              "condition": "2科受験（国語・算数）",
+              "values": {
+                "end_time": "10:20"
+              },
+              "source_url": "https://www.yamate-gakuin.ac.jp/shared/pdf/bosyuu_j.pdf",
+              "source_locator": "2027年度募集要項PDF P.3（本文2頁・入学試験時間割：10:10算数終了、10:10〜10:20諸連絡後退室）",
+              "checked_at": "2026-12-11T19:30:02+09:00",
+              "unconfirmed_fields": []
+            },
+            {
+              "condition": "4科受験（国語・算数・社会・理科）",
+              "values": {
+                "end_time": "12:10"
+              },
+              "source_url": "https://www.yamate-gakuin.ac.jp/shared/pdf/bosyuu_j.pdf",
+              "source_locator": "2027年度募集要項PDF P.3（本文2頁・入学試験時間割：12:00理科終了、12:00〜12:10諸連絡後退室）",
+              "checked_at": "2026-12-11T19:30:02+09:00",
+              "unconfirmed_fields": []
+            }
+          ],
+          "lifecycle_status": "active"
         }
       ],
       "funding": "私立",
@@ -2266,7 +2445,40 @@
         "defer_deposit_jpy": 0,
         "defer_until": "2027-02-06T12:00",
         "defer_note": "全回2/6 12:00まで手続猶予"
-      }
+      },
+      "official_url": "https://www.yamate-gakuin.ac.jp/",
+      "events_summary": [
+        {
+          "kind": "briefing",
+          "title": "入試直前説明会（来校型/オンライン型）",
+          "date_text": "次回：2027年1月9日(土) 10:00〜12:00（2026年12月20日 10:00予約受付開始）",
+          "reference_year": 2027,
+          "public_access": "受験生・保護者対象（来校型は小学6年生対象）",
+          "reservation_required": true,
+          "official_url": "https://www.yamate-gakuin.ac.jp/examinee/j_setsumeikai/",
+          "checked_at": "2026-12-11T19:30:05+09:00"
+        },
+        {
+          "kind": "briefing",
+          "title": "春休み学校見学会",
+          "date_text": "次回：2027年3月27日(土)・28日(日) 10:00〜15:00（2027年3月7日 10:00予約受付開始）",
+          "reference_year": 2027,
+          "public_access": "新小学1年生〜6年生および保護者対象",
+          "reservation_required": true,
+          "official_url": "https://www.yamate-gakuin.ac.jp/examinee/j_setsumeikai/",
+          "checked_at": "2026-12-11T19:30:05+09:00"
+        },
+        {
+          "kind": "festival",
+          "title": "山手祭（文化祭）",
+          "date_text": "2026年10月3日(土)・4日(日) 10:00〜15:00（2026年度実施実績・次年度日程は未確認）",
+          "reference_year": 2026,
+          "public_access": "入退場自由の公開行事",
+          "reservation_required": false,
+          "official_url": "https://www.yamate-gakuin.ac.jp/examinee/j_setsumeikai/",
+          "checked_at": "2026-12-11T19:30:05+09:00"
+        }
+      ]
     },
     {
       "school_id": "c24",
@@ -2286,7 +2498,7 @@
       "exams": [
         {
           "exam_id": "c24-1",
-          "label": "第1回（幕張メッセ）",
+          "label": "第1回",
           "date": "2027-01-20",
           "slot": "AM",
           "subjects": "4科",
@@ -2294,23 +2506,78 @@
           "application_deadline": "2027-01-16",
           "application_deadline_time": "15:00",
           "result_date": "2027-01-22",
-          "result_datetime": "2027-01-22T12:00",
+          "result_datetime": "2027-01-22T12:00+09:00",
           "enrollment_deadline": "2027-01-25",
           "enrollment_deadline_time": "15:00",
           "costs": {
             "entrance_fee_jpy": 330000,
-            "facility_fee_jpy": 0,
+            "facility_fee_jpy": 30000,
             "first_year_total_jpy": 1057600,
             "defer_available": true,
             "defer_deposit_jpy": 150000,
-            "defer_until": "2027-02-03T17:30",
-            "defer_note": "第1回は1/25 15:00迄に150,000円納入で残180,000円を2/3 17:30まで分納延納可（第2回は2/5 14:00一括）"
+            "defer_until": "2027-02-03T17:30+09:00",
+            "defer_note": "1/25 15:00までに入学金330,000円を一括納入、または150,000円納入により残金180,000円を2/3 17:30まで延納可",
+            "enrollment_payment_jpy": 330000
           },
           "provisional": false,
           "eiken": null,
           "returnee": false,
           "hensachi_yotsuya80": 65,
-          "deviation_for": "共通"
+          "deviation_for": "共通",
+          "assembly_time": "08:15",
+          "start_time": "08:35",
+          "end_time": "12:55",
+          "venue_note": "幕張メッセ国際展示場（JR海浜幕張駅徒歩15〜20分。12:55試験終了後、答案回収を経て13:15〜13:45頃に受験番号順で分散退場）",
+          "additional_deadlines": [
+            {
+              "id": "defer_balance_due",
+              "label": "第1回延納手続利用者の残金完納締切",
+              "date": "2027-02-03",
+              "time": "17:30",
+              "condition": "2027-01-25 15:00までに入学金のうち150,000円を納入して延納手続を行った場合（残金180,000円）",
+              "source_url": "https://www.ichigaku.ac.jp/wp-content/uploads/2026/09/2027%E4%B8%AD%E5%AD%A6%E5%8B%9F%E9%9B%86%E8%A6%81%E9%A0%85.pdf",
+              "source_locator": "2027年度生徒募集要項PDF P.2・P.5（本文p.1・p.4 ３．入学手続）",
+              "checked_at": "2026-12-11T19:30:11+09:00",
+              "status": "confirmed"
+            }
+          ],
+          "research_verification": {
+            "admission_year": 2027,
+            "source_url": "https://www.ichigaku.ac.jp/wp-content/uploads/2026/09/2027%E4%B8%AD%E5%AD%A6%E5%8B%9F%E9%9B%86%E8%A6%81%E9%A0%85.pdf",
+            "checked_at": "2026-12-11T19:30:11+09:00",
+            "fields": [
+              "additional_deadlines.defer_balance_due.date",
+              "additional_deadlines.defer_balance_due.time",
+              "application_deadline",
+              "application_deadline_time",
+              "assembly_time",
+              "costs.defer_available",
+              "costs.defer_deposit_jpy",
+              "costs.defer_note",
+              "costs.defer_until",
+              "costs.enrollment_payment_jpy",
+              "costs.entrance_fee_jpy",
+              "costs.facility_fee_jpy",
+              "date",
+              "end_time",
+              "enrollment_deadline",
+              "enrollment_deadline_time",
+              "fee_jpy",
+              "label",
+              "result_date",
+              "result_datetime",
+              "slot",
+              "start_time",
+              "subjects",
+              "venue_note"
+            ],
+            "unconfirmed_fields": [
+              "costs.first_year_total_jpy",
+              "reception_closes"
+            ]
+          },
+          "variants": [],
+          "lifecycle_status": "active"
         },
         {
           "exam_id": "c24-2",
@@ -2322,23 +2589,62 @@
           "application_deadline": "2027-02-03",
           "application_deadline_time": "17:00",
           "result_date": "2027-02-04",
-          "result_datetime": "2027-02-04T17:00",
+          "result_datetime": "2027-02-04T17:00+09:00",
           "enrollment_deadline": "2027-02-05",
           "enrollment_deadline_time": "14:00",
           "costs": {
             "entrance_fee_jpy": 330000,
-            "facility_fee_jpy": 0,
+            "facility_fee_jpy": 30000,
             "first_year_total_jpy": 1057600,
             "defer_available": false,
-            "defer_deposit_jpy": 150000,
-            "defer_until": "2027-02-03T17:30",
-            "defer_note": "第2回は2/5 14:00一括納入（延納不可）"
+            "defer_deposit_jpy": null,
+            "defer_until": null,
+            "defer_note": "2/5 14:00までに入学金330,000円を一括納入（第2回は延納手続不可）",
+            "enrollment_payment_jpy": 330000
           },
           "provisional": false,
           "eiken": null,
           "returnee": false,
           "hensachi_yotsuya80": 65,
-          "deviation_for": "共通"
+          "deviation_for": "共通",
+          "assembly_time": "08:15",
+          "start_time": "08:40",
+          "end_time": "12:55",
+          "research_verification": {
+            "admission_year": 2027,
+            "source_url": "https://www.ichigaku.ac.jp/wp-content/uploads/2026/09/2027%E4%B8%AD%E5%AD%A6%E5%8B%9F%E9%9B%86%E8%A6%81%E9%A0%85.pdf",
+            "checked_at": "2026-12-11T19:30:11+09:00",
+            "fields": [
+              "application_deadline",
+              "application_deadline_time",
+              "assembly_time",
+              "costs.defer_available",
+              "costs.defer_deposit_jpy",
+              "costs.defer_note",
+              "costs.defer_until",
+              "costs.enrollment_payment_jpy",
+              "costs.entrance_fee_jpy",
+              "costs.facility_fee_jpy",
+              "date",
+              "end_time",
+              "enrollment_deadline",
+              "enrollment_deadline_time",
+              "fee_jpy",
+              "label",
+              "result_date",
+              "result_datetime",
+              "slot",
+              "start_time",
+              "subjects"
+            ],
+            "unconfirmed_fields": [
+              "costs.first_year_total_jpy",
+              "reception_closes",
+              "venue_note"
+            ]
+          },
+          "variants": [],
+          "lifecycle_status": "active"
         }
       ],
       "funding": "私立",
@@ -2352,7 +2658,30 @@
         "defer_deposit_jpy": 150000,
         "defer_until": "2027-02-03T17:30",
         "defer_note": "第1回は1/25 15:00迄に150,000円納入で残180,000円を2/3 17:30まで分納延納可（第2回は2/5 14:00一括）"
-      }
+      },
+      "official_url": "https://www.ichigaku.ac.jp/",
+      "events_summary": [
+        {
+          "kind": "briefing",
+          "title": "中学校説明会（2027年3月 現小学5年生以下対象回）",
+          "date_text": "次回：2027年3月開催予定・詳細日時未定（2026年5・7・10月説明会および6〜12月抽選制スクールツアーは終了）",
+          "reference_year": 2027,
+          "public_access": "現小学5年生以下対象（保護者1名、または保護者1名＋受験生本人）",
+          "reservation_required": null,
+          "official_url": "https://www.ichigaku.ac.jp/junior-information/",
+          "checked_at": "2026-12-11T19:30:23+09:00"
+        },
+        {
+          "kind": "festival",
+          "title": "なずな祭（文化祭）",
+          "date_text": "2026年9月19日(土)・20日(日)（2026年度実施実績・次年度日程は未確認）",
+          "reference_year": 2026,
+          "public_access": "人数制限なしの公開行事（Webサイトteketにて来場者1名ずつの入場券事前発行が必要・先着順ではない）",
+          "reservation_required": true,
+          "official_url": "https://www.ichigaku.ac.jp/news/2026%E5%B9%B4%E5%BA%A6%E3%81%AA%E3%81%9A%E3%81%AA%E7%A5%AD%EF%BC%88%E6%96%87%E5%8C%96%E7%A5%AD%EF%BC%89%E3%81%AE%E3%81%94%E6%A1%88%E5%86%85%EF%BC%9A%E7%AC%AC%EF%BC%92%E5%A0%B1/",
+          "checked_at": "2026-12-11T19:30:23+09:00"
+        }
+      ]
     },
     {
       "school_id": "c25",
@@ -7388,23 +7717,76 @@
       "exams": [
         {
           "exam_id": "c80-1",
-          "label": "第1回",
+          "label": "A-1日程",
           "date": "2027-02-01",
           "slot": "AM",
-          "subjects": "4科/2科",
+          "subjects": "4科（国語・算数・理科・社会）",
           "fee_jpy": 25000,
-          "application_deadline": null,
-          "result_date": null,
-          "enrollment_deadline": null,
+          "application_deadline": "2027-01-31",
+          "result_date": "2027-02-01",
+          "enrollment_deadline": "2027-02-04",
           "result_datetime": null,
-          "application_deadline_time": null,
-          "enrollment_deadline_time": null,
-          "costs": null,
-          "provisional": true,
+          "application_deadline_time": "09:00",
+          "enrollment_deadline_time": "13:00",
+          "costs": {
+            "entrance_fee_jpy": 230000,
+            "facility_fee_jpy": 192000,
+            "first_year_total_jpy": null,
+            "enrollment_payment_jpy": 230000,
+            "defer_available": null,
+            "defer_deposit_jpy": null,
+            "defer_until": null,
+            "defer_note": "2027-02-04 13:00までに入学金230,000円を納入し手続完了（2月各日程に分納・延納制度の記載なし；12月帰国生入試のみ分納制度あり）。施設設備資金192,000円は年額・学期ごとの分割納入で、入学手続時の230,000円とは別。"
+          },
+          "provisional": false,
           "eiken": null,
           "returnee": false,
           "hensachi_yotsuya80": 44,
-          "deviation_for": "共通"
+          "deviation_for": "共通",
+          "reception_closes": null,
+          "assembly_time": "08:15",
+          "start_time": "08:30",
+          "end_time": "12:30",
+          "venue_note": null,
+          "lifecycle_status": "active",
+          "subject_scope": "official",
+          "source_round_key": "schedule_a1",
+          "official_round_id": "c80:schedule_a1",
+          "variants": [],
+          "research_verification": {
+            "admission_year": 2027,
+            "source_url": "https://www.yokohama.hs.nihon-u.ac.jp/assets/pdf/admission/junior_examination_2027.pdf",
+            "source_locator": "2027年度日本大学中学校募集要項PDF P.4・P.7（頁5-6・11-12 A-1日程）",
+            "checked_at": "2026-12-11T22:15:00+09:00",
+            "fields": [
+              "application_deadline",
+              "application_deadline_time",
+              "assembly_time",
+              "costs.defer_note",
+              "costs.enrollment_payment_jpy",
+              "costs.entrance_fee_jpy",
+              "costs.facility_fee_jpy",
+              "date",
+              "end_time",
+              "enrollment_deadline",
+              "enrollment_deadline_time",
+              "fee_jpy",
+              "label",
+              "result_date",
+              "slot",
+              "start_time",
+              "subjects"
+            ],
+            "unconfirmed_fields": [
+              "costs.defer_available",
+              "costs.defer_deposit_jpy",
+              "costs.defer_until",
+              "costs.first_year_total_jpy",
+              "reception_closes",
+              "result_datetime",
+              "venue_note"
+            ]
+          }
         },
         {
           "exam_id": "c80-2",
@@ -7424,7 +7806,16 @@
           "eiken": null,
           "returnee": false,
           "hensachi_yotsuya80": 44,
-          "deviation_for": "共通"
+          "deviation_for": "共通",
+          "lifecycle_status": "legacy_unresolved",
+          "legacy_reason": "旧IDと公式の入試方式・日時の対応が未確定です。保存内容は保持し、公式の入試枠を選び直してください。",
+          "replacement_exam_ids": [
+            "c80-1",
+            "c80-r-aptitude",
+            "c80-r-schedule-a2",
+            "c80-r-schedule-b",
+            "c80-r-schedule-c"
+          ]
         },
         {
           "exam_id": "c80-3",
@@ -7444,7 +7835,16 @@
           "eiken": null,
           "returnee": false,
           "hensachi_yotsuya80": 32,
-          "deviation_for": "共通"
+          "deviation_for": "共通",
+          "lifecycle_status": "legacy_unresolved",
+          "legacy_reason": "旧IDと公式の入試方式・日時の対応が未確定です。保存内容は保持し、公式の入試枠を選び直してください。",
+          "replacement_exam_ids": [
+            "c80-1",
+            "c80-r-aptitude",
+            "c80-r-schedule-a2",
+            "c80-r-schedule-b",
+            "c80-r-schedule-c"
+          ]
         },
         {
           "exam_id": "c80-4",
@@ -7464,13 +7864,388 @@
           "eiken": null,
           "returnee": false,
           "hensachi_yotsuya80": 32,
+          "deviation_for": "共通",
+          "lifecycle_status": "legacy_unresolved",
+          "legacy_reason": "旧IDと公式の入試方式・日時の対応が未確定です。保存内容は保持し、公式の入試枠を選び直してください。",
+          "replacement_exam_ids": [
+            "c80-1",
+            "c80-r-aptitude",
+            "c80-r-schedule-a2",
+            "c80-r-schedule-b",
+            "c80-r-schedule-c"
+          ]
+        },
+        {
+          "exam_id": "c80-r-aptitude",
+          "hensachi_yotsuya80": null,
+          "eiken": null,
+          "returnee": false,
+          "date": "2027-02-01",
+          "slot": "AM",
+          "label": "適性検査型",
+          "subjects": "適性検査Ⅰ・Ⅱ",
+          "application_deadline": "2027-01-31",
+          "application_deadline_time": "09:00",
+          "result_date": "2027-02-02",
+          "result_datetime": null,
+          "enrollment_deadline": "2027-02-10",
+          "enrollment_deadline_time": "15:00",
+          "reception_closes": null,
+          "assembly_time": "08:15",
+          "start_time": "08:30",
+          "end_time": "10:30",
+          "venue_note": null,
+          "fee_jpy": 25000,
+          "costs": {
+            "entrance_fee_jpy": 230000,
+            "facility_fee_jpy": 192000,
+            "first_year_total_jpy": null,
+            "enrollment_payment_jpy": 230000,
+            "defer_available": null,
+            "defer_deposit_jpy": null,
+            "defer_until": null,
+            "defer_note": "2027-02-10 15:00までに入学金230,000円を納入し手続完了（2月各日程に分納・延納制度の記載なし；12月帰国生入試のみ分納制度あり）。施設設備資金192,000円は年額・学期ごとの分割納入で、入学手続時の230,000円とは別。"
+          },
+          "provisional": false,
+          "lifecycle_status": "active",
+          "subject_scope": "official",
+          "source_round_key": "aptitude",
+          "official_round_id": "c80:aptitude",
+          "variants": [],
+          "research_verification": {
+            "admission_year": 2027,
+            "source_url": "https://www.yokohama.hs.nihon-u.ac.jp/assets/pdf/admission/junior_examination_2027.pdf",
+            "source_locator": "2027年度日本大学中学校募集要項PDF P.5・P.7（頁7・11-12 適性検査型）",
+            "checked_at": "2026-12-11T23:06:00+09:00",
+            "fields": [
+              "application_deadline",
+              "application_deadline_time",
+              "assembly_time",
+              "costs.defer_note",
+              "costs.enrollment_payment_jpy",
+              "costs.entrance_fee_jpy",
+              "costs.facility_fee_jpy",
+              "date",
+              "end_time",
+              "enrollment_deadline",
+              "enrollment_deadline_time",
+              "fee_jpy",
+              "label",
+              "result_date",
+              "slot",
+              "start_time",
+              "subjects"
+            ],
+            "unconfirmed_fields": [
+              "costs.defer_available",
+              "costs.defer_deposit_jpy",
+              "costs.defer_until",
+              "costs.first_year_total_jpy",
+              "reception_closes",
+              "result_datetime",
+              "venue_note"
+            ]
+          },
+          "deviation_for": "共通"
+        },
+        {
+          "exam_id": "c80-r-schedule-a2",
+          "hensachi_yotsuya80": null,
+          "eiken": null,
+          "returnee": false,
+          "date": "2027-02-01",
+          "slot": "PM",
+          "label": "A-2日程",
+          "subjects": "2科（国語または英語・算数）",
+          "application_deadline": "2027-01-31",
+          "application_deadline_time": "09:00",
+          "result_date": "2027-02-01",
+          "result_datetime": null,
+          "enrollment_deadline": "2027-02-04",
+          "enrollment_deadline_time": "13:00",
+          "reception_closes": null,
+          "assembly_time": null,
+          "start_time": null,
+          "end_time": "17:30",
+          "venue_note": null,
+          "additional_deadlines": [
+            {
+              "id": "english_exemption_doc_mail",
+              "label": "A-2日程 英語試験免除願・英検2級以上合格証明書 郵送必着期限",
+              "date": "2027-01-30",
+              "time": null,
+              "condition": "A-2日程（英語選択）で英検2級以上取得による英語試験免除希望者",
+              "note": "要項PDF P.4（頁5）・P.8（頁13）に「2027年1月7日（木）から1月30日（土）まで［郵送必着］（簡易書留）」と記載（必着時刻の明記なし）。Web出願締切は1月31日（日）09:00。",
+              "source_url": "https://www.yokohama.hs.nihon-u.ac.jp/assets/pdf/admission/junior_examination_2027.pdf",
+              "source_locator": "2027年度日本大学中学校募集要項PDF P.4・P.8（頁5・13 英語試験免除に係る手続き）",
+              "checked_at": "2026-12-11T23:06:00+09:00",
+              "status": "unconfirmed"
+            }
+          ],
+          "fee_jpy": 25000,
+          "costs": {
+            "entrance_fee_jpy": 230000,
+            "facility_fee_jpy": 192000,
+            "first_year_total_jpy": null,
+            "enrollment_payment_jpy": 230000,
+            "defer_available": null,
+            "defer_deposit_jpy": null,
+            "defer_until": null,
+            "defer_note": "2027-02-04 13:00までに入学金230,000円を納入し手続完了（2月各日程に分納・延納制度の記載なし；12月帰国生入試のみ分納制度あり）。施設設備資金192,000円は年額・学期ごとの分割納入で、入学手続時の230,000円とは別。"
+          },
+          "provisional": false,
+          "lifecycle_status": "active",
+          "subject_scope": "official",
+          "source_round_key": "schedule_a2",
+          "official_round_id": "c80:schedule_a2",
+          "variants": [
+            {
+              "condition": "通常受験（国語選択・英語試験受験）",
+              "values": {
+                "assembly_time": "15:15",
+                "start_time": "15:30",
+                "end_time": "17:30"
+              },
+              "source_url": "https://www.yokohama.hs.nihon-u.ac.jp/assets/pdf/admission/junior_examination_2027.pdf",
+              "source_locator": "2027年度日本大学中学校募集要項PDF P.4（頁5 A-2日程 集合15:15・1時間目15:30〜16:20・2時間目16:40〜17:30）",
+              "checked_at": "2026-12-11T23:06:00+09:00",
+              "unconfirmed_fields": []
+            },
+            {
+              "condition": "英語試験免除者（英検2級以上取得・1/30郵送必着で免除申請した受験生）",
+              "values": {
+                "assembly_time": "16:00",
+                "start_time": "16:40",
+                "end_time": "17:30"
+              },
+              "source_url": "https://www.yokohama.hs.nihon-u.ac.jp/assets/pdf/admission/junior_examination_2027.pdf",
+              "source_locator": "2027年度日本大学中学校募集要項PDF P.4（頁5 A-2日程 英語試験の免除者 16:00集合・2時間目算数16:40〜17:30）",
+              "checked_at": "2026-12-11T23:06:00+09:00",
+              "unconfirmed_fields": []
+            }
+          ],
+          "research_verification": {
+            "admission_year": 2027,
+            "source_url": "https://www.yokohama.hs.nihon-u.ac.jp/assets/pdf/admission/junior_examination_2027.pdf",
+            "source_locator": "2027年度日本大学中学校募集要項PDF P.4・P.7-8（頁5-6・11-13 A-2日程）",
+            "checked_at": "2026-12-11T23:06:00+09:00",
+            "fields": [
+              "application_deadline",
+              "application_deadline_time",
+              "costs.defer_note",
+              "costs.enrollment_payment_jpy",
+              "costs.entrance_fee_jpy",
+              "costs.facility_fee_jpy",
+              "date",
+              "end_time",
+              "enrollment_deadline",
+              "enrollment_deadline_time",
+              "fee_jpy",
+              "label",
+              "result_date",
+              "slot",
+              "subjects"
+            ],
+            "unconfirmed_fields": [
+              "additional_deadlines.english_exemption_doc_mail.date",
+              "additional_deadlines.english_exemption_doc_mail.time",
+              "assembly_time",
+              "costs.defer_available",
+              "costs.defer_deposit_jpy",
+              "costs.defer_until",
+              "costs.first_year_total_jpy",
+              "reception_closes",
+              "result_datetime",
+              "start_time",
+              "venue_note"
+            ]
+          },
+          "deviation_for": "共通"
+        },
+        {
+          "exam_id": "c80-r-schedule-b",
+          "hensachi_yotsuya80": null,
+          "eiken": null,
+          "returnee": false,
+          "date": "2027-02-02",
+          "slot": "PM",
+          "label": "B日程",
+          "subjects": "2科（国語・算数）",
+          "application_deadline": "2027-02-02",
+          "application_deadline_time": "09:00",
+          "result_date": "2027-02-02",
+          "result_datetime": null,
+          "enrollment_deadline": "2027-02-04",
+          "enrollment_deadline_time": "13:00",
+          "reception_closes": null,
+          "assembly_time": "15:15",
+          "start_time": "15:30",
+          "end_time": "17:30",
+          "venue_note": null,
+          "fee_jpy": 25000,
+          "costs": {
+            "entrance_fee_jpy": 230000,
+            "facility_fee_jpy": 192000,
+            "first_year_total_jpy": null,
+            "enrollment_payment_jpy": 230000,
+            "defer_available": null,
+            "defer_deposit_jpy": null,
+            "defer_until": null,
+            "defer_note": "2027-02-04 13:00までに入学金230,000円を納入し手続完了（2月各日程に分納・延納制度の記載なし；12月帰国生入試のみ分納制度あり）。施設設備資金192,000円は年額・学期ごとの分割納入で、入学手続時の230,000円とは別。"
+          },
+          "provisional": false,
+          "lifecycle_status": "active",
+          "subject_scope": "official",
+          "source_round_key": "schedule_b",
+          "official_round_id": "c80:schedule_b",
+          "variants": [],
+          "research_verification": {
+            "admission_year": 2027,
+            "source_url": "https://www.yokohama.hs.nihon-u.ac.jp/assets/pdf/admission/junior_examination_2027.pdf",
+            "source_locator": "2027年度日本大学中学校募集要項PDF P.4・P.7（頁5-6・11-12 B日程）",
+            "checked_at": "2026-12-11T23:06:00+09:00",
+            "fields": [
+              "application_deadline",
+              "application_deadline_time",
+              "assembly_time",
+              "costs.defer_note",
+              "costs.enrollment_payment_jpy",
+              "costs.entrance_fee_jpy",
+              "costs.facility_fee_jpy",
+              "date",
+              "end_time",
+              "enrollment_deadline",
+              "enrollment_deadline_time",
+              "fee_jpy",
+              "label",
+              "result_date",
+              "slot",
+              "start_time",
+              "subjects"
+            ],
+            "unconfirmed_fields": [
+              "costs.defer_available",
+              "costs.defer_deposit_jpy",
+              "costs.defer_until",
+              "costs.first_year_total_jpy",
+              "reception_closes",
+              "result_datetime",
+              "venue_note"
+            ]
+          },
+          "deviation_for": "共通"
+        },
+        {
+          "exam_id": "c80-r-schedule-c",
+          "hensachi_yotsuya80": null,
+          "eiken": null,
+          "returnee": false,
+          "date": "2027-02-05",
+          "slot": "AM",
+          "label": "C日程",
+          "subjects": "4科（国語・算数・理科・社会）",
+          "application_deadline": "2027-02-05",
+          "application_deadline_time": "00:00",
+          "result_date": "2027-02-05",
+          "result_datetime": null,
+          "enrollment_deadline": "2027-02-07",
+          "enrollment_deadline_time": "13:00",
+          "reception_closes": null,
+          "assembly_time": "08:15",
+          "start_time": "08:30",
+          "end_time": "12:30",
+          "venue_note": null,
+          "fee_jpy": 25000,
+          "costs": {
+            "entrance_fee_jpy": 230000,
+            "facility_fee_jpy": 192000,
+            "first_year_total_jpy": null,
+            "enrollment_payment_jpy": 230000,
+            "defer_available": null,
+            "defer_deposit_jpy": null,
+            "defer_until": null,
+            "defer_note": "2027-02-07 13:00までに入学金230,000円を納入し手続完了（2月各日程に分納・延納制度の記載なし；12月帰国生入試のみ分納制度あり）。施設設備資金192,000円は年額・学期ごとの分割納入で、入学手続時の230,000円とは別。"
+          },
+          "provisional": false,
+          "lifecycle_status": "active",
+          "subject_scope": "official",
+          "source_round_key": "schedule_c",
+          "official_round_id": "c80:schedule_c",
+          "variants": [],
+          "research_verification": {
+            "admission_year": 2027,
+            "source_url": "https://www.yokohama.hs.nihon-u.ac.jp/assets/pdf/admission/junior_examination_2027.pdf",
+            "source_locator": "2027年度日本大学中学校募集要項PDF P.4・P.7（頁6・11-12 C日程）",
+            "checked_at": "2026-12-11T23:06:00+09:00",
+            "fields": [
+              "application_deadline",
+              "application_deadline_time",
+              "assembly_time",
+              "costs.defer_note",
+              "costs.enrollment_payment_jpy",
+              "costs.entrance_fee_jpy",
+              "costs.facility_fee_jpy",
+              "date",
+              "end_time",
+              "enrollment_deadline",
+              "enrollment_deadline_time",
+              "fee_jpy",
+              "label",
+              "result_date",
+              "slot",
+              "start_time",
+              "subjects"
+            ],
+            "unconfirmed_fields": [
+              "costs.defer_available",
+              "costs.defer_deposit_jpy",
+              "costs.defer_until",
+              "costs.first_year_total_jpy",
+              "reception_closes",
+              "result_datetime",
+              "venue_note"
+            ]
+          },
           "deviation_for": "共通"
         }
       ],
       "funding": "私立",
       "station": "日吉駅",
       "fee_discount_note": null,
-      "school_costs": null
+      "school_costs": null,
+      "official_url": "https://www.yokohama.hs.nihon-u.ac.jp/",
+      "events_summary": [
+        {
+          "kind": "briefing",
+          "title": "ミニ説明会（12月開催分）",
+          "date_text": "2026年12月19日(土) 9:15〜10:15（適性検査型）・11:00〜12:00／12月26日(土) 9:15〜10:15",
+          "reference_year": 2026,
+          "public_access": "中学受験生・保護者向け",
+          "reservation_required": true,
+          "official_url": "https://www.yokohama.hs.nihon-u.ac.jp/junior/info-session/",
+          "checked_at": "2026-12-11T22:15:00+09:00"
+        },
+        {
+          "kind": "briefing",
+          "title": "ミニ説明会【6年生限定】（1月開催分）",
+          "date_text": "2027年1月9日(土)・1月16日(土・適性検査型)・1月23日(土) 各9:15〜10:15",
+          "reference_year": 2027,
+          "public_access": "小学6年生限定・保護者向け",
+          "reservation_required": true,
+          "official_url": "https://www.yokohama.hs.nihon-u.ac.jp/junior/info-session/",
+          "checked_at": "2026-12-11T22:15:00+09:00"
+        },
+        {
+          "kind": "festival",
+          "title": "桜苑祭（文化祭）",
+          "date_text": "2026年9月12日(土) 9:00〜15:45・13日(日) 9:00〜14:00（2026年度実施実績・2027年度日程は未確認）",
+          "reference_year": 2026,
+          "public_access": "一般公開（各日Web申込リンク設置）",
+          "reservation_required": true,
+          "official_url": "https://www.yokohama.hs.nihon-u.ac.jp/junior/info-session/",
+          "checked_at": "2026-12-11T22:15:00+09:00"
+        }
+      ]
     },
     {
       "school_id": "c81",
@@ -9369,7 +10144,17 @@
           "eiken": null,
           "returnee": false,
           "hensachi_yotsuya80": 41,
-          "deviation_for": "共通"
+          "deviation_for": "共通",
+          "lifecycle_status": "legacy_unresolved",
+          "legacy_reason": "旧IDと公式の入試方式・日時の対応が未確定です。保存内容は保持し、公式の入試枠を選び直してください。",
+          "replacement_exam_ids": [
+            "c94-r-general-1",
+            "c94-r-general-2",
+            "c94-r-general-3",
+            "c94-r-scholarship-1",
+            "c94-r-scholarship-2",
+            "c94-r-scholarship-3"
+          ]
         },
         {
           "exam_id": "c94-2",
@@ -9389,7 +10174,17 @@
           "eiken": null,
           "returnee": false,
           "hensachi_yotsuya80": 41,
-          "deviation_for": "共通"
+          "deviation_for": "共通",
+          "lifecycle_status": "legacy_unresolved",
+          "legacy_reason": "旧IDと公式の入試方式・日時の対応が未確定です。保存内容は保持し、公式の入試枠を選び直してください。",
+          "replacement_exam_ids": [
+            "c94-r-general-1",
+            "c94-r-general-2",
+            "c94-r-general-3",
+            "c94-r-scholarship-1",
+            "c94-r-scholarship-2",
+            "c94-r-scholarship-3"
+          ]
         },
         {
           "exam_id": "c94-3",
@@ -9409,7 +10204,17 @@
           "eiken": null,
           "returnee": false,
           "hensachi_yotsuya80": 41,
-          "deviation_for": "共通"
+          "deviation_for": "共通",
+          "lifecycle_status": "legacy_unresolved",
+          "legacy_reason": "旧IDと公式の入試方式・日時の対応が未確定です。保存内容は保持し、公式の入試枠を選び直してください。",
+          "replacement_exam_ids": [
+            "c94-r-general-1",
+            "c94-r-general-2",
+            "c94-r-general-3",
+            "c94-r-scholarship-1",
+            "c94-r-scholarship-2",
+            "c94-r-scholarship-3"
+          ]
         },
         {
           "exam_id": "c94-4",
@@ -9429,7 +10234,17 @@
           "eiken": null,
           "returnee": false,
           "hensachi_yotsuya80": 41,
-          "deviation_for": "共通"
+          "deviation_for": "共通",
+          "lifecycle_status": "legacy_unresolved",
+          "legacy_reason": "旧IDと公式の入試方式・日時の対応が未確定です。保存内容は保持し、公式の入試枠を選び直してください。",
+          "replacement_exam_ids": [
+            "c94-r-general-1",
+            "c94-r-general-2",
+            "c94-r-general-3",
+            "c94-r-scholarship-1",
+            "c94-r-scholarship-2",
+            "c94-r-scholarship-3"
+          ]
         },
         {
           "exam_id": "c94-5",
@@ -9449,7 +10264,17 @@
           "eiken": null,
           "returnee": false,
           "hensachi_yotsuya80": 41,
-          "deviation_for": "共通"
+          "deviation_for": "共通",
+          "lifecycle_status": "legacy_unresolved",
+          "legacy_reason": "旧IDと公式の入試方式・日時の対応が未確定です。保存内容は保持し、公式の入試枠を選び直してください。",
+          "replacement_exam_ids": [
+            "c94-r-general-1",
+            "c94-r-general-2",
+            "c94-r-general-3",
+            "c94-r-scholarship-1",
+            "c94-r-scholarship-2",
+            "c94-r-scholarship-3"
+          ]
         },
         {
           "exam_id": "c94-6",
@@ -9469,13 +10294,600 @@
           "eiken": null,
           "returnee": false,
           "hensachi_yotsuya80": 41,
+          "deviation_for": "共通",
+          "lifecycle_status": "legacy_unresolved",
+          "legacy_reason": "旧IDと公式の入試方式・日時の対応が未確定です。保存内容は保持し、公式の入試枠を選び直してください。",
+          "replacement_exam_ids": [
+            "c94-r-general-1",
+            "c94-r-general-2",
+            "c94-r-general-3",
+            "c94-r-scholarship-1",
+            "c94-r-scholarship-2",
+            "c94-r-scholarship-3"
+          ]
+        },
+        {
+          "exam_id": "c94-r-general-1",
+          "hensachi_yotsuya80": null,
+          "eiken": null,
+          "returnee": false,
+          "date": "2027-02-01",
+          "slot": "AM",
+          "label": "第1回 一般",
+          "subjects": "2科（国語・算数）",
+          "application_deadline": "2027-01-31",
+          "application_deadline_time": "23:59",
+          "result_date": "2027-02-01",
+          "result_datetime": "2027-02-01T18:00+09:00",
+          "enrollment_deadline": "2027-02-04",
+          "enrollment_deadline_time": "12:00",
+          "reception_closes": null,
+          "assembly_time": "08:30",
+          "start_time": "09:10",
+          "end_time": "11:05",
+          "venue_note": null,
+          "fee_jpy": 25000,
+          "costs": {
+            "entrance_fee_jpy": 250000,
+            "facility_fee_jpy": 50000,
+            "first_year_total_jpy": null,
+            "enrollment_payment_jpy": 300000,
+            "defer_available": null,
+            "defer_deposit_jpy": null,
+            "defer_until": null,
+            "defer_note": "手続締切日時までに300,000円（入学金250,000円＋施設費50,000円）をWeb納入。奨学生A・B・C合格者は手続時納入金の支払不要。公立中高一貫校合格に伴う辞退は2/9 12:00までに合格通知提示で300,000円全額返金、一般辞退は施設費50,000円のみ返金。一般的な延納制度の明記なし。"
+          },
+          "provisional": false,
+          "lifecycle_status": "active",
+          "subject_scope": "official",
+          "source_round_key": "general_1",
+          "official_round_id": "c94:general_1",
+          "variants": [],
+          "research_verification": {
+            "admission_year": 2027,
+            "source_url": "https://my.ebook5.net/shukusu/WNNUAo/",
+            "source_locator": "2027年度入学試験実施要項デジタルブックPDF P.5・P.9-10（冊子P.3・P.7-8 第1回 一般入試）",
+            "checked_at": "2026-12-11T23:06:00+09:00",
+            "fields": [
+              "application_deadline",
+              "application_deadline_time",
+              "assembly_time",
+              "costs.defer_note",
+              "costs.enrollment_payment_jpy",
+              "costs.entrance_fee_jpy",
+              "costs.facility_fee_jpy",
+              "date",
+              "end_time",
+              "enrollment_deadline",
+              "enrollment_deadline_time",
+              "fee_jpy",
+              "label",
+              "result_date",
+              "result_datetime",
+              "slot",
+              "start_time",
+              "subjects"
+            ],
+            "unconfirmed_fields": [
+              "costs.defer_available",
+              "costs.defer_deposit_jpy",
+              "costs.defer_until",
+              "costs.first_year_total_jpy",
+              "reception_closes",
+              "venue_note"
+            ]
+          },
+          "deviation_for": "共通"
+        },
+        {
+          "exam_id": "c94-r-general-2",
+          "hensachi_yotsuya80": null,
+          "eiken": null,
+          "returnee": false,
+          "date": "2027-02-02",
+          "slot": "AM",
+          "label": "第2回 一般（未来力）",
+          "subjects": "総合（思考の基礎力・展開力）または算数1科",
+          "application_deadline": "2027-02-01",
+          "application_deadline_time": "23:59",
+          "result_date": "2027-02-02",
+          "result_datetime": "2027-02-02T18:00+09:00",
+          "enrollment_deadline": "2027-02-09",
+          "enrollment_deadline_time": "12:00",
+          "reception_closes": null,
+          "assembly_time": "08:30",
+          "start_time": "09:10",
+          "end_time": null,
+          "venue_note": null,
+          "fee_jpy": 25000,
+          "costs": {
+            "entrance_fee_jpy": 250000,
+            "facility_fee_jpy": 50000,
+            "first_year_total_jpy": null,
+            "enrollment_payment_jpy": 300000,
+            "defer_available": null,
+            "defer_deposit_jpy": null,
+            "defer_until": null,
+            "defer_note": "手続締切日時までに300,000円（入学金250,000円＋施設費50,000円）をWeb納入。奨学生A・B・C合格者は手続時納入金の支払不要。公立中高一貫校合格に伴う辞退は2/9 12:00までに合格通知提示で300,000円全額返金、一般辞退は施設費50,000円のみ返金。一般的な延納制度の明記なし。"
+          },
+          "provisional": false,
+          "lifecycle_status": "active",
+          "subject_scope": "official",
+          "source_round_key": "general_2",
+          "official_round_id": "c94:general_2",
+          "variants": [
+            {
+              "condition": "算数1科目選択（得点を2倍換算し総合受験生と併せて合否判定）",
+              "values": {
+                "end_time": "10:00"
+              },
+              "source_url": "https://my.ebook5.net/shukusu/WNNUAo/",
+              "source_locator": "2027年度入学試験実施要項デジタルブックPDF P.5（冊子P.3 〔算数1科目〕9:10〜10:00）",
+              "checked_at": "2026-12-11T23:06:00+09:00",
+              "unconfirmed_fields": []
+            },
+            {
+              "condition": "総合選択（思考の基礎力検査50分＋思考の展開力検査50分）",
+              "values": {
+                "end_time": "11:05"
+              },
+              "source_url": "https://my.ebook5.net/shukusu/WNNUAo/",
+              "source_locator": "2027年度入学試験実施要項デジタルブックPDF P.5（冊子P.3 〔総合〕9:10〜11:05）",
+              "checked_at": "2026-12-11T23:06:00+09:00",
+              "unconfirmed_fields": []
+            }
+          ],
+          "research_verification": {
+            "admission_year": 2027,
+            "source_url": "https://my.ebook5.net/shukusu/WNNUAo/",
+            "source_locator": "2027年度入学試験実施要項デジタルブックPDF P.5・P.8-10（冊子P.3・P.6-8 第2回 一般入試 未来力入試）",
+            "checked_at": "2026-12-11T23:06:00+09:00",
+            "fields": [
+              "application_deadline",
+              "application_deadline_time",
+              "assembly_time",
+              "costs.defer_note",
+              "costs.enrollment_payment_jpy",
+              "costs.entrance_fee_jpy",
+              "costs.facility_fee_jpy",
+              "date",
+              "enrollment_deadline",
+              "enrollment_deadline_time",
+              "fee_jpy",
+              "label",
+              "result_date",
+              "result_datetime",
+              "slot",
+              "start_time",
+              "subjects"
+            ],
+            "unconfirmed_fields": [
+              "costs.defer_available",
+              "costs.defer_deposit_jpy",
+              "costs.defer_until",
+              "costs.first_year_total_jpy",
+              "end_time",
+              "reception_closes",
+              "venue_note"
+            ]
+          },
+          "deviation_for": "共通"
+        },
+        {
+          "exam_id": "c94-r-general-3",
+          "hensachi_yotsuya80": null,
+          "eiken": null,
+          "returnee": false,
+          "date": "2027-02-04",
+          "slot": "AM",
+          "label": "第3回 一般",
+          "subjects": "2科（国語・算数）",
+          "application_deadline": "2027-02-03",
+          "application_deadline_time": "23:59",
+          "result_date": "2027-02-04",
+          "result_datetime": "2027-02-04T18:00+09:00",
+          "enrollment_deadline": "2027-02-09",
+          "enrollment_deadline_time": "12:00",
+          "reception_closes": null,
+          "assembly_time": "08:30",
+          "start_time": "09:10",
+          "end_time": "11:05",
+          "venue_note": null,
+          "fee_jpy": 25000,
+          "costs": {
+            "entrance_fee_jpy": 250000,
+            "facility_fee_jpy": 50000,
+            "first_year_total_jpy": null,
+            "enrollment_payment_jpy": 300000,
+            "defer_available": null,
+            "defer_deposit_jpy": null,
+            "defer_until": null,
+            "defer_note": "手続締切日時までに300,000円（入学金250,000円＋施設費50,000円）をWeb納入。奨学生A・B・C合格者は手続時納入金の支払不要。公立中高一貫校合格に伴う辞退は2/9 12:00までに合格通知提示で300,000円全額返金、一般辞退は施設費50,000円のみ返金。一般的な延納制度の明記なし。"
+          },
+          "provisional": false,
+          "lifecycle_status": "active",
+          "subject_scope": "official",
+          "source_round_key": "general_3",
+          "official_round_id": "c94:general_3",
+          "variants": [],
+          "research_verification": {
+            "admission_year": 2027,
+            "source_url": "https://my.ebook5.net/shukusu/WNNUAo/",
+            "source_locator": "2027年度入学試験実施要項デジタルブックPDF P.5・P.9-10（冊子P.3・P.7-8 第3回 一般入試）",
+            "checked_at": "2026-12-11T23:06:00+09:00",
+            "fields": [
+              "application_deadline",
+              "application_deadline_time",
+              "assembly_time",
+              "costs.defer_note",
+              "costs.enrollment_payment_jpy",
+              "costs.entrance_fee_jpy",
+              "costs.facility_fee_jpy",
+              "date",
+              "end_time",
+              "enrollment_deadline",
+              "enrollment_deadline_time",
+              "fee_jpy",
+              "label",
+              "result_date",
+              "result_datetime",
+              "slot",
+              "start_time",
+              "subjects"
+            ],
+            "unconfirmed_fields": [
+              "costs.defer_available",
+              "costs.defer_deposit_jpy",
+              "costs.defer_until",
+              "costs.first_year_total_jpy",
+              "reception_closes",
+              "venue_note"
+            ]
+          },
+          "deviation_for": "共通"
+        },
+        {
+          "exam_id": "c94-r-scholarship-1",
+          "hensachi_yotsuya80": null,
+          "eiken": null,
+          "returnee": false,
+          "date": "2027-02-01",
+          "slot": "PM",
+          "label": "第1回 スカラシップ",
+          "subjects": "4科/2科",
+          "application_deadline": "2027-01-31",
+          "application_deadline_time": "23:59",
+          "result_date": "2027-02-01",
+          "result_datetime": "2027-02-01T23:00+09:00",
+          "enrollment_deadline": "2027-02-04",
+          "enrollment_deadline_time": "12:00",
+          "reception_closes": null,
+          "assembly_time": "14:50",
+          "start_time": "15:30",
+          "end_time": null,
+          "venue_note": null,
+          "fee_jpy": 25000,
+          "costs": {
+            "entrance_fee_jpy": 250000,
+            "facility_fee_jpy": 50000,
+            "first_year_total_jpy": null,
+            "enrollment_payment_jpy": 300000,
+            "defer_available": null,
+            "defer_deposit_jpy": null,
+            "defer_until": null,
+            "defer_note": "手続締切日時までに300,000円（入学金250,000円＋施設費50,000円）をWeb納入。奨学生A・B・C合格者は手続時納入金の支払不要。公立中高一貫校合格に伴う辞退は2/9 12:00までに合格通知提示で300,000円全額返金、一般辞退は施設費50,000円のみ返金。一般的な延納制度の明記なし。"
+          },
+          "provisional": false,
+          "lifecycle_status": "active",
+          "subject_scope": "official",
+          "source_round_key": "scholarship_1",
+          "official_round_id": "c94:scholarship_1",
+          "variants": [
+            {
+              "condition": "2科目選択（国語・算数）",
+              "values": {
+                "end_time": "17:25"
+              },
+              "source_url": "https://my.ebook5.net/shukusu/WNNUAo/",
+              "source_locator": "2027年度入学試験実施要項デジタルブックPDF P.4（冊子P.2 〔2科目〕15:30〜17:25）",
+              "checked_at": "2026-12-11T23:06:00+09:00",
+              "unconfirmed_fields": []
+            },
+            {
+              "condition": "4科目選択（国語・算数・社会・理科）",
+              "values": {
+                "end_time": "18:35"
+              },
+              "source_url": "https://my.ebook5.net/shukusu/WNNUAo/",
+              "source_locator": "2027年度入学試験実施要項デジタルブックPDF P.4（冊子P.2 〔4科目〕15:30〜18:35）",
+              "checked_at": "2026-12-11T23:06:00+09:00",
+              "unconfirmed_fields": []
+            }
+          ],
+          "research_verification": {
+            "admission_year": 2027,
+            "source_url": "https://my.ebook5.net/shukusu/WNNUAo/",
+            "source_locator": "2027年度入学試験実施要項デジタルブックPDF P.4・P.9-10（冊子P.2・P.7-8 第1回 スカラシップ入試）",
+            "checked_at": "2026-12-11T23:06:00+09:00",
+            "fields": [
+              "application_deadline",
+              "application_deadline_time",
+              "assembly_time",
+              "costs.defer_note",
+              "costs.enrollment_payment_jpy",
+              "costs.entrance_fee_jpy",
+              "costs.facility_fee_jpy",
+              "date",
+              "enrollment_deadline",
+              "enrollment_deadline_time",
+              "fee_jpy",
+              "label",
+              "result_date",
+              "result_datetime",
+              "slot",
+              "start_time",
+              "subjects"
+            ],
+            "unconfirmed_fields": [
+              "costs.defer_available",
+              "costs.defer_deposit_jpy",
+              "costs.defer_until",
+              "costs.first_year_total_jpy",
+              "end_time",
+              "reception_closes",
+              "venue_note"
+            ]
+          },
+          "deviation_for": "共通"
+        },
+        {
+          "exam_id": "c94-r-scholarship-2",
+          "hensachi_yotsuya80": null,
+          "eiken": null,
+          "returnee": false,
+          "date": "2027-02-02",
+          "slot": "PM",
+          "label": "第2回 スカラシップ",
+          "subjects": "4科/2科",
+          "application_deadline": "2027-02-01",
+          "application_deadline_time": "23:59",
+          "result_date": "2027-02-02",
+          "result_datetime": "2027-02-02T23:00+09:00",
+          "enrollment_deadline": "2027-02-09",
+          "enrollment_deadline_time": "12:00",
+          "reception_closes": null,
+          "assembly_time": "14:50",
+          "start_time": "15:30",
+          "end_time": null,
+          "venue_note": null,
+          "fee_jpy": 25000,
+          "costs": {
+            "entrance_fee_jpy": 250000,
+            "facility_fee_jpy": 50000,
+            "first_year_total_jpy": null,
+            "enrollment_payment_jpy": 300000,
+            "defer_available": null,
+            "defer_deposit_jpy": null,
+            "defer_until": null,
+            "defer_note": "手続締切日時までに300,000円（入学金250,000円＋施設費50,000円）をWeb納入。奨学生A・B・C合格者は手続時納入金の支払不要。公立中高一貫校合格に伴う辞退は2/9 12:00までに合格通知提示で300,000円全額返金、一般辞退は施設費50,000円のみ返金。一般的な延納制度の明記なし。"
+          },
+          "provisional": false,
+          "lifecycle_status": "active",
+          "subject_scope": "official",
+          "source_round_key": "scholarship_2",
+          "official_round_id": "c94:scholarship_2",
+          "variants": [
+            {
+              "condition": "2科目選択（国語・算数）",
+              "values": {
+                "end_time": "17:25"
+              },
+              "source_url": "https://my.ebook5.net/shukusu/WNNUAo/",
+              "source_locator": "2027年度入学試験実施要項デジタルブックPDF P.4（冊子P.2 〔2科目〕15:30〜17:25）",
+              "checked_at": "2026-12-11T23:06:00+09:00",
+              "unconfirmed_fields": []
+            },
+            {
+              "condition": "4科目選択（国語・算数・社会・理科）",
+              "values": {
+                "end_time": "18:35"
+              },
+              "source_url": "https://my.ebook5.net/shukusu/WNNUAo/",
+              "source_locator": "2027年度入学試験実施要項デジタルブックPDF P.4（冊子P.2 〔4科目〕15:30〜18:35）",
+              "checked_at": "2026-12-11T23:06:00+09:00",
+              "unconfirmed_fields": []
+            }
+          ],
+          "research_verification": {
+            "admission_year": 2027,
+            "source_url": "https://my.ebook5.net/shukusu/WNNUAo/",
+            "source_locator": "2027年度入学試験実施要項デジタルブックPDF P.4・P.9-10（冊子P.2・P.7-8 第2回 スカラシップ入試）",
+            "checked_at": "2026-12-11T23:06:00+09:00",
+            "fields": [
+              "application_deadline",
+              "application_deadline_time",
+              "assembly_time",
+              "costs.defer_note",
+              "costs.enrollment_payment_jpy",
+              "costs.entrance_fee_jpy",
+              "costs.facility_fee_jpy",
+              "date",
+              "enrollment_deadline",
+              "enrollment_deadline_time",
+              "fee_jpy",
+              "label",
+              "result_date",
+              "result_datetime",
+              "slot",
+              "start_time",
+              "subjects"
+            ],
+            "unconfirmed_fields": [
+              "costs.defer_available",
+              "costs.defer_deposit_jpy",
+              "costs.defer_until",
+              "costs.first_year_total_jpy",
+              "end_time",
+              "reception_closes",
+              "venue_note"
+            ]
+          },
+          "deviation_for": "共通"
+        },
+        {
+          "exam_id": "c94-r-scholarship-3",
+          "hensachi_yotsuya80": null,
+          "eiken": null,
+          "returnee": false,
+          "date": "2027-02-03",
+          "slot": "AM",
+          "label": "第3回 スカラシップ",
+          "subjects": "4科/3科（国算英）/2科",
+          "application_deadline": "2027-02-02",
+          "application_deadline_time": "23:59",
+          "result_date": "2027-02-03",
+          "result_datetime": "2027-02-03T18:00+09:00",
+          "enrollment_deadline": "2027-02-09",
+          "enrollment_deadline_time": "12:00",
+          "reception_closes": null,
+          "assembly_time": "08:30",
+          "start_time": "09:10",
+          "end_time": null,
+          "venue_note": null,
+          "fee_jpy": 25000,
+          "costs": {
+            "entrance_fee_jpy": 250000,
+            "facility_fee_jpy": 50000,
+            "first_year_total_jpy": null,
+            "enrollment_payment_jpy": 300000,
+            "defer_available": null,
+            "defer_deposit_jpy": null,
+            "defer_until": null,
+            "defer_note": "手続締切日時までに300,000円（入学金250,000円＋施設費50,000円）をWeb納入。奨学生A・B・C合格者は手続時納入金の支払不要。公立中高一貫校合格に伴う辞退は2/9 12:00までに合格通知提示で300,000円全額返金、一般辞退は施設費50,000円のみ返金。一般的な延納制度の明記なし。"
+          },
+          "provisional": false,
+          "lifecycle_status": "active",
+          "subject_scope": "official",
+          "source_round_key": "scholarship_3",
+          "official_round_id": "c94:scholarship_3",
+          "variants": [
+            {
+              "condition": "2科目選択（国語・算数）",
+              "values": {
+                "end_time": "11:05"
+              },
+              "source_url": "https://my.ebook5.net/shukusu/WNNUAo/",
+              "source_locator": "2027年度入学試験実施要項デジタルブックPDF P.4（冊子P.2 〔2科目〕9:10〜11:05）",
+              "checked_at": "2026-12-11T23:06:00+09:00",
+              "unconfirmed_fields": []
+            },
+            {
+              "condition": "3科目選択（国語・算数・英語を当日受験。英検3級・準2級等のみなし得点利用者を含む。英語試験免除者を除く）",
+              "values": {
+                "end_time": "12:10"
+              },
+              "source_url": "https://my.ebook5.net/shukusu/WNNUAo/",
+              "source_locator": "2027年度実施要項デジタルブック画像000004（冊子P.2 通常3科目 9:10〜12:10）",
+              "checked_at": "2026-12-12T14:41:53+09:00",
+              "unconfirmed_fields": []
+            },
+            {
+              "condition": "4科目選択（国語・算数・社会・理科）",
+              "values": {
+                "end_time": "12:15"
+              },
+              "source_url": "https://my.ebook5.net/shukusu/WNNUAo/",
+              "source_locator": "2027年度入学試験実施要項デジタルブックPDF P.4（冊子P.2 〔4科目〕9:10〜12:15）",
+              "checked_at": "2026-12-11T23:06:00+09:00",
+              "unconfirmed_fields": []
+            },
+            {
+              "condition": "3科目選択の英語試験免除（英検2級以上。当日試験会場で合格証書等のコピー提出）",
+              "values": {
+                "end_time": null
+              },
+              "source_url": "https://my.ebook5.net/shukusu/WNNUAo/",
+              "source_locator": "2027年度実施要項デジタルブック画像000004（冊子P.2 選抜方法の英語免除注記。免除者の終了・退出時刻の明記なし）",
+              "checked_at": "2026-12-12T14:41:53+09:00",
+              "unconfirmed_fields": [
+                "end_time"
+              ]
+            }
+          ],
+          "research_verification": {
+            "admission_year": 2027,
+            "source_url": "https://my.ebook5.net/shukusu/WNNUAo/",
+            "source_locator": "2027年度入学試験実施要項デジタルブックPDF P.4・P.9-10（冊子P.2・P.7-8 第3回 スカラシップ入試）",
+            "checked_at": "2026-12-11T23:06:00+09:00",
+            "fields": [
+              "application_deadline",
+              "application_deadline_time",
+              "assembly_time",
+              "costs.defer_note",
+              "costs.enrollment_payment_jpy",
+              "costs.entrance_fee_jpy",
+              "costs.facility_fee_jpy",
+              "date",
+              "enrollment_deadline",
+              "enrollment_deadline_time",
+              "fee_jpy",
+              "label",
+              "result_date",
+              "result_datetime",
+              "slot",
+              "start_time",
+              "subjects"
+            ],
+            "unconfirmed_fields": [
+              "costs.defer_available",
+              "costs.defer_deposit_jpy",
+              "costs.defer_until",
+              "costs.first_year_total_jpy",
+              "end_time",
+              "reception_closes",
+              "venue_note"
+            ]
+          },
           "deviation_for": "共通"
         }
       ],
       "funding": "私立",
       "station": "西巣鴨駅・板橋駅",
       "fee_discount_note": "複数回出願でも受験料25,000円",
-      "school_costs": null
+      "school_costs": null,
+      "official_url": "https://www.shukusu.ed.jp/",
+      "events_summary": [
+        {
+          "kind": "briefing",
+          "title": "第5回 学校説明会",
+          "date_text": "2026年12月12日(土) 14:00〜15:20（約2週間前よりmiraicompass予約開始）",
+          "reference_year": 2026,
+          "public_access": "小学生全学年・保護者対象",
+          "reservation_required": true,
+          "official_url": "https://www.shukusu.ed.jp/jhs/event.html",
+          "checked_at": "2026-12-11T22:15:00+09:00"
+        },
+        {
+          "kind": "briefing",
+          "title": "第2回 入試対策説明会",
+          "date_text": "2027年1月9日(土) 14:00〜15:20（約2週間前よりmiraicompass予約開始）",
+          "reference_year": 2027,
+          "public_access": "小学6年生（予定）・保護者対象",
+          "reservation_required": true,
+          "official_url": "https://www.shukusu.ed.jp/jhs/event.html",
+          "checked_at": "2026-12-11T22:15:00+09:00"
+        },
+        {
+          "kind": "festival",
+          "title": "淑鴨祭（文化祭）",
+          "date_text": "2026年9月19日(土) 9:00〜15:00・20日(日) 9:00〜16:00（2026年度実施実績・2027年度日程は未確認）",
+          "reference_year": 2026,
+          "public_access": "入場制限あり・小学生/中学生とその家族に公開（miraicompassで事前パス発行が必要）",
+          "reservation_required": true,
+          "official_url": "https://www.shukusu.ed.jp/blog/entry/entry002391.html",
+          "checked_at": "2026-12-11T22:15:00+09:00"
+        }
+      ]
     },
     {
       "school_id": "c95",
